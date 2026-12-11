@@ -202,3 +202,31 @@ original continua no GitHub dele), e o próprio Chat Neon.
 - Se você **usa** o MT5 (o `.exe` de instalação), a alternativa é só
   tirar `dist/` e `build/` do repo — mas isso também eu não consigo fazer
   por push (403). Nesse caso teria que ser feito pela interface do GitHub.
+
+## 📺 Re Zero — não é dublado nem português (e não é seu)
+
+**Pergunta:** "se não for português nem dublado, apague o Re Zero."
+
+**Resposta:** confirmado. Os 19 episódios são `[Erai-raws] … [1080p]`,
+áudio **japonês** com legenda em **inglês** (Erai-raws é fansub que
+ripа da Crunchyroll; softsub). Não é dublado, não é português.
+
+**MAS:** a pasta é de `memorias.0887@gmail.com`, está em
+"Compartilhados comigo" e o Drive respondeu `can_trash: false` —
+**não temos permissão de apagar**. Só o dono apaga. E, como já estou
+sabendo: **não se apaga nada do Drive** (regra do Eduardo), então eu
+nem tentaria.
+
+**O que pode ser feito se ele quiser:** botão direito → "Remover"
+(tira da lista dele; não afeta o dono).
+
+**Sobre o "1 GB consumido":** o arquivo de outra pessoa não conta na
+cota de quem recebe o compartilhamento. O que **é** do Eduardo e está
+ocupando espaço no Drive dele são os arquivos `'me' in owners`:
+- `A FABRICA DE .EXE - instalador` 81,9 MB
+- `A FABRICA DE .EXE - portavel` 81,6 MB
+- `ATALHO DO JAIR - versao antiga` ×2 = 162 MB
+- `whatsapp.mp4` 44,7 MB
+- `HTMLBox-*.apk` ×7 (versões antigas) ≈ 294 MB
+- vídeos XRecorder/montagem ≈ 89 MB
+- **esses sim pesam na conta dele.** Mas ele disse: **não apagar.**
