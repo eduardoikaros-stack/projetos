@@ -181,3 +181,24 @@ Nenhum dos 5 repositórios do GitHub tem nada com "neon" no nome.
 **O que eu NÃO apago sem você dizer:** `jair-media` (seu PWA usa), o
 fork do MT5 (é de outro autor — se apagar, some o seu fork, mas o
 original continua no GitHub dele), e o próprio Chat Neon.
+
+## 🔒 11/dez (segunda parte) — regra nova: NADA do Drive se apaga
+
+**Você:** "Não é para apagar nada do Drive, tem espaço. O GitHub não tem."
+
+**Eu (corrigido de vez):**
+- **Drive:** só leitura daqui pra frente. A "fábrica de .exe" e tudo mais
+  **fica** onde está. Já estava tudo indo pra lixeira do Drive por conta
+  do teste — nada disso se apaga, e eu não mexo.
+- **GitHub:** o problema é a conta, e o único grandão é o
+  **MT5_copy_manual (166 MB)** — fork com `dist/` + `build/` commitados.
+- **Não consigo apagar repositório daqui:** o token desta sessão é de
+  integração e o GitHub bloqueia (`403 Resource not accessible by
+  integration`), inclusive o push. Testei num fork de teste: mesma coisa.
+- **O que resolve:** você apagar o MT5 pelo site (Settings → Danger Zone
+  → Delete this repository) — libera 166 MB de uma vez e o original do
+  `adrian38` continua no GitHub dele. Ou me reconectar com um token
+  pessoal com o escopo `delete_repo`, aí eu apago daqui.
+- Se você **usa** o MT5 (o `.exe` de instalação), a alternativa é só
+  tirar `dist/` e `build/` do repo — mas isso também eu não consigo fazer
+  por push (403). Nesse caso teria que ser feito pela interface do GitHub.
