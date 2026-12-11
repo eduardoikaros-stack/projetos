@@ -264,3 +264,106 @@ O HTML em si está perfeito (rodei em DOM real: 3 botões, zero erro de JS).
 
 Não copiei código do APK — o `betty.html` é o SEU arquivo. O servidor
 Python é nova implementação, seguindo o mesmo contrato das rotas.
+
+## 🎬 11/dez (terceira parte) — a aba **Criar** do Betty, consertada
+
+Você perguntou "Consegue arrumar?". A resposta curta: **sim, agora funciona.**
+
+### O que estava errado
+
+Na primeira tentativa eu fiz o `.betty` de um jeito que *parecia* certo e não era.
+Eu pegava o MP4 e **copiava os pedaços como estavam**:
+
+- o cabeçalho do arquivo (`ftyp` + `moov`) ia inteiro para o `init`
+- o conteúdo do `mdat` ia cru para os "segmentos"
+
+O arquivo abria, decifrava, contava os pedaços certinho… e **o vídeo não tocava**.
+Pior: o MP4 que saía na volta tinha md5 diferente do original
+(`66be6c36…` contra `86179f7a…`) e o `cmp` acusava diferença no byte 11.809.
+
+### Por que
+
+Fui ler o `index.html` de novo, com calma, e achei a função `remuxNonFragmented`.
+O Betty **não copia** o MP4 — ele **remonta**. Ele transforma o MP4 num
+**MP4 fragmentado** (`fMP4`), que é outro jeito de guardar o mesmo vídeo:
+
+| parte | o que é |
+|---|---|
+| `init` | `ftyp` + um `moov` **limpo** (tabelas vazias + `mvex`/`trex`) |
+| segmento | `moof` (o "índice" do pedaço) + `mdat` (os quadros) |
+
+O `moov` original tem `stts`, `stsc`, `stsz`, `stco`, `stss` — tabelas que dizem
+onde cada quadro está. No fragmentado, quem diz isso é o `moof` de cada pedaço.
+São formatos diferentes: copiar um não vira o outro.
+
+### O que fiz
+
+Escrevi o **`mp4remux.py`** (`betty-app/mp4remux.py`, 504 linhas), que repete
+o que o Betty faz, em Python:
+
+1. **lê o `moov`** — `stts` (durações), `ctts` (composição), `stsc` + `stco`/`co64`
+   (onde cada amostra mora), `stsz` (tamanho), `stss` (keyframes), `mdhd`/`tkhd`
+2. **monta o `moov` limpo** — com `mvex`, `mehd` e um `trex` por faixa
+3. **corta em fragmentos** — começa um pedaço novo a cada keyframe, quando
+   passou de **2 s** ou de **12 MB**
+4. **monta `moof` + `mdat`** — `mfhd`, e por faixa `tfhd` + `tfdt` + `trun`,
+   com o `data_offset` de cada `trun` calculado e corrigido depois (é o passo
+   que mais dá errado à mão: o `trun` fica **antes** do `mdat`, então o
+   deslocamento depende do tamanho do próprio `moof`)
+
+O `criar_betty.py` passou a **chamar o remux** em vez de copiar. E arquivos que
+**não** são vídeo (dentro do `.bettya`) vão em pedaços crus de 4 MB (`kind: "file"`),
+porque não há o que remuxar num `.txt`.
+
+### De brinde: um bug de 2 bytes no `.bettya`
+
+O `payloadOffset` (onde começa o conteúdo da pasta) era calculado **antes** de o
+cabeçalho estar pronto. O número final de bytes mudava e o offset ficava errado
+por 2 bytes — o extrator lia `"\xd5BETTYV1` em vez de `BETTYV1`.
+Agora ele é calculado por convergência: repete até o número parar de mudar.
+
+### Como provei
+
+Instalei o **ffmpeg** de verdade e mandei ele ler o MP4 que saiu de volta do `.betty`:
+
+```
+Duration: 00:00:10.07
+Video: h264 (High) 1280x720, 30 fps
+Audio: aac (LC) 44100 Hz, stereo
+```
+
+**Zero erros.** Se o remux estivesse errado, o ffmpeg cuspia erro de `moof`/`trun`
+na primeira linha.
+
+Bateria completa — **8 de 8**:
+
+| # | teste | resultado |
+|---|---|---|
+| 1 | criar `.betty` sem senha | ✅ |
+| 2 | abrir e o MP4 tocar no ffmpeg | ✅ sem erro |
+| 3 | `.betty` com senha recusar quem não tem senha | ✅ |
+| 4 | abrir com a senha certa | ✅ |
+| 5 | `.bettya` criar / listar / extrair | ✅ 3 de 3 arquivos |
+| 6 | texto volta idêntico | ✅ |
+| 7 | **vídeo byte a byte idêntico** | ✅ md5 igual |
+| 8 | ponte Python `/api/ping` | ✅ |
+
+### O que ficou salvo
+
+```
+betty-app/
+├── criar_betty.py      ← criar/abrir/listar .betty e .bettya
+├── mp4remux.py         ← o remuxador (novo)
+├── requirements.txt    ← cryptography>=42
+└── LEIA-ME.md          ← seção "🎬 Criar/abrir .betty e .bettya — em Python"
+```
+
+Commit **`b547399`**, no GitHub. Os arquivos de exemplo (`.mp4`, `.betty`) ficaram
+**fora** do repositório pelo `.gitignore` — só o código sobe.
+
+### O que ainda falta provar
+
+Validei que o arquivo é um MP4 fragmentado **válido e tocável** — mas não
+consegui rodar o `decodeBetty` do `index.html` para ter certeza de que **o app**
+aceita (não há navegador no ambiente). Falta abrir um `.betty` gerado aqui
+**no Betty de verdade**. É o único teste que sobrou.
