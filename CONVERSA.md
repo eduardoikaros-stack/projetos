@@ -149,3 +149,35 @@ Deixei tudo explicado em `nossodrop/LEIA-DE-MANHA.md`. Bom descanso!
   funciona de verdade. Travou? Manda foto da tela.
 - O link antigo do GitHub Pages agora aceita `?servidor=endereço`
   pra apontar pra nuvem (fica salvo no aparelho).
+
+## 💾 11/dez — "o git tá sem espaço, mas sem perder o Neon"
+
+**Eu (medi tudo de verdade):** O problema **não é o `projetos`** — ele tem
+só **165 KB** (1 commit, sem releases, sem Actions guardadas). O que enche
+a conta do GitHub é outro repositório:
+
+| repositório | pesa | o que é |
+|---|---|---|
+| **MT5_copy_manual** | **166,6 MB** | fork do `adrian38/MT5_copy_manual`, e com o `dist/` + `build/` commitados: `cv2.pyd` (71 MB), `Setup_1.0.0.exe` (44 MB), dlls do numpy/opencv (36 + 27 MB)… |
+| jair-media | 1,5 MB | foto do chat (a TV baixa pelo CDN — tem gente usando) |
+| G0DM0D3 | 0,9 MB | código |
+| Gemini-api- | 0,3 MB | código |
+| projetos | 0,2 MB | **o Neon mora aqui** |
+
+**O Neon não está em risco:** ele vive em `jair-neon-app.html` e
+`jair-neon-app-patch-v2.html`, dentro da pasta
+`Backup Jair Neon / 2 · ARQUIVO` **no Drive** (o seu Google Drive, 15 GB).
+Nenhum dos 5 repositórios do GitHub tem nada com "neon" no nome.
+
+**O que dá para apagar sem perder o Neon:**
+- **166 MB do MT5_copy_manual** → apagar o `dist/` e o `build/` do
+  repositório (o `.gitignore` do próprio dono já pede isso), e/ou
+  desfazer o fork se não estiver usando. O código-fonte (`src/`, `mql5/`,
+  `config/`, `installer.iss`) fica e continua vindo do autor original.
+- No Drive: os 2 `.exe` da "versão antiga do Jair" (154 MB) e 2 das 3
+  fotos repetidas — **mas isso não libera GitHub**, é só limpeza do Drive.
+- Nada do `projetos` precisa sair; 165 KB não atrapalha ninguém.
+
+**O que eu NÃO apago sem você dizer:** `jair-media` (seu PWA usa), o
+fork do MT5 (é de outro autor — se apagar, some o seu fork, mas o
+original continua no GitHub dele), e o próprio Chat Neon.
