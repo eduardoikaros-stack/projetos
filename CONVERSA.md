@@ -230,3 +230,37 @@ ocupando espaço no Drive dele são os arquivos `'me' in owners`:
 - `HTMLBox-*.apk` ×7 (versões antigas) ≈ 294 MB
 - vídeos XRecorder/montagem ≈ 89 MB
 - **esses sim pesam na conta dele.** Mas ele disse: **não apagar.**
+
+## 🐍 11/dez — Betty recriado em Python (a versão que NÃO fecha)
+
+**Você pediu:** "crie o sistema no seu computador então, use python".
+
+**Eu fiz e testei de verdade.** A pasta nova é `betty-app/`:
+
+| arquivo | o que é |
+|---|---|
+| `betty_bridge.py` | a ponte em Python — serve o Betty e faz FTP/HTTP/scan/ping |
+| `index.html` | o mesmo Betty do APK (extraído de `assets/betty.html`) |
+| `LEIA-ME.md` | explicação e como usar |
+| `INICIAR-WINDOWS.bat` | duplo clique no Windows |
+| `iniciar.sh` | Linux/Mac |
+
+**O diagnóstico que eu achei no APK:** o `MainActivity.onCreate` chama
+`bettyServer.start()` **na thread da interface**. O `bind("127.0.0.1", 8760)`
+falha/demora → Android ANR → **mata o app**. É o "abre e fecha".
+O HTML em si está perfeito (rodei em DOM real: 3 botões, zero erro de JS).
+
+**Como usar:** `python3 betty_bridge.py` → abre `http://127.0.0.1:8760/`
+(ou `http://IP-DO-COMPUTADOR:8760/` no celular, mesma Wi-Fi).
+
+**Testes que passaram:**
+- tela inicial com 3 botões ✅
+- aba Servidores: "Ponte Betty ativa (v3.0-python)" ✅
+- aba Reprodutor com 5 opções ✅
+- `/api/ping` 401 sem token e ok com token ✅
+- scan em NDJSON com progresso ✅
+- FTP fora do ar: erro tratado, não trava ✅
+- proxy anti-SSRF: rede interna bloqueada ✅
+
+Não copiei código do APK — o `betty.html` é o SEU arquivo. O servidor
+Python é nova implementação, seguindo o mesmo contrato das rotas.
