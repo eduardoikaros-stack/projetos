@@ -1,2 +1,5 @@
 betty-app/
 google_drive/
+
+# Ferramentas locais de assinatura (keystore nao vai pro git)
+.tmpbetty/
