@@ -1,5 +1,10 @@
-betty-app/
+# pastas locais que nao sobem pro git
 google_drive/
+.tmpferramentas/
 
-# Ferramentas locais de assinatura (keystore nao vai pro git)
-.tmpbetty/
+# artefatos de build / cache
+*.apk
+*.aab
+__pycache__/
+*.pyc
+node_modules/
