@@ -21,8 +21,6 @@ O `.bat` agora volta a ser só o botão de iniciar, limpinho.
 
 ## ✍️ Escreva aqui embaixo:
 
----
-
 **Eu (sobre o Mini XP):** Feito! ✅ Coloquei seu XP mini em `xp-mini/` e arrumei tudo:
 fiel ao XP (tirei memória JS/VPS e textos que o XP não tem), arrastar pasta pra
 dentro de pasta, botão direito ou segurar **2 segundos** pra criar TXT, e os
