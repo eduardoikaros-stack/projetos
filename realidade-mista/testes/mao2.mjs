@@ -108,12 +108,17 @@ function maoFalsa({ pinca = false, fechada = false, doisDedos = false } = {}) {
     [[4, 0.46, 0.62], [8, 0.46, 0.54], [12, 0.50, 0.53], [16, 0.55, 0.54], [20, 0.58, 0.56]]
       .forEach(([i, x, y]) => { lm[i] = { x, y }; });
   } else if (doisDedos) {
+    /* v5: a decisão do dedo é por ÂNGULO na dobra, então a mão sintética
+       precisa do nó base e da dobra de cada dedo — antes só a ponta era
+       posicionada e os nós ficavam todos no centro (ângulo 135° = zona morta,
+       o anelar voltava como esticado). Aqui o dedo dobrado é dobrado de verdade. */
+    lm[13] = { x: 0.56, y: 0.56 }; lm[14] = { x: 0.55, y: 0.48 }; lm[15] = { x: 0.50, y: 0.48 };
+    lm[17] = { x: 0.58, y: 0.58 }; lm[18] = { x: 0.57, y: 0.50 }; lm[19] = { x: 0.52, y: 0.50 };
     lm[8] = { x: 0.46, y: 0.22 }; lm[12] = { x: 0.52, y: 0.20 };
-    lm[16] = { x: 0.44, y: 0.62 }; lm[20] = { x: 0.58, y: 0.62 };
+    /* ponta dobrada volta para DENTRO do dedo, não para o lado */
+    lm[16] = { x: 0.51, y: 0.54 }; lm[20] = { x: 0.53, y: 0.56 };
     lm[7] = { x: 0.46, y: 0.40 }; lm[6] = { x: 0.46, y: 0.32 };
     lm[11] = { x: 0.52, y: 0.38 }; lm[10] = { x: 0.52, y: 0.30 };
-    lm[15] = { x: 0.45, y: 0.48 }; lm[14] = { x: 0.44, y: 0.56 };
-    lm[19] = { x: 0.56, y: 0.50 }; lm[18] = { x: 0.57, y: 0.57 };
     lm[3] = { x: 0.36, y: 0.60 }; lm[2] = { x: 0.38, y: 0.64 };
   } else if (!pinca) {
     [[8, 0.46, 0.22], [12, 0.52, 0.20], [16, 0.57, 0.22], [20, 0.60, 0.26]]

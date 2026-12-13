@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="C16 Câmera automático: capacete, extintor, celular na mão e pessoa. Tela limpa, só três contadores.">
+<title>C16 Câmera automático</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#overlay{position:absolute;inset:0;width:100%;height:100%}
+#overlay{pointer-events:none}
+#counters{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;z-index:3}
+.counter{background:rgba(4,10,16,.78);border:2px solid rgba(255,255,255,.28);border-radius:16px;padding:9px 10px;text-align:center;backdrop-filter:blur(6px)}
+.counter .label{font-size:13px;font-weight:700;opacity:.92;white-space:nowrap}
+.counter .value{font-size:clamp(22px,7vw,38px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.counter .sub{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter.ok{border-color:#2ee66b}.counter.bad{border-color:#ff3b4e;background:rgba(122,18,32,.86)}
+#status{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:3;background:rgba(4,10,16,.72);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;text-align:center;max-width:94vw}
+#status.bad{background:rgba(122,18,32,.9)}#status.ok{background:rgba(8,80,38,.85)}
+@media(max-width:640px){#counters{gap:5px;left:6px;right:6px}.counter{padding:6px 4px;border-radius:12px}.counter .label{font-size:11px}.counter .sub{font-size:10px}#status{font-size:12px;padding:6px 10px}}
+@media(min-width:900px){#counters{left:50%;right:auto;transform:translateX(-50%);width:min(760px,92vw)}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="C16 câmera automático">
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+  <section id="counters" aria-label="Contadores">
+    <div class="counter" id="cPhone"><div class="label">📱 Celular na mão</div><div class="value">00:00</div><div class="sub">banco 00:00</div></div>
+    <div class="counter" id="cHelmet"><div class="label">⛑️ Sem capacete</div><div class="value">0</div><div class="sub">0 pessoa(s)</div></div>
+    <div class="counter" id="cExt"><div class="label">🧯 Extintor fora</div><div class="value">00:00</div><div class="sub">procurando</div></div>
+  </section>
+  <div id="status">C16 · Ligando a câmera…</div>
+  <button id="camBtn" style="position:absolute;right:12px;bottom:max(58px,env(safe-area-inset-bottom));z-index:4;border:2px solid rgba(255,255,255,.5);background:rgba(4,10,16,.8);color:#fff;border-radius:999px;padding:10px 14px;font-weight:800">🔄 Frontal/Traseira</button>
+</main>
+
+<script type="d329de90b6be99812112cb09-module">
+/* C16 automático, base limpa da C6. Câmera liga sozinha, mapeia
+   pessoa/capacete/celular/extintor e mostra só 3 contadores.
+   C16: rosto localiza a pessoa e ancora o capacete; variações de prova
+   (rosto/perna/braço/gesto) decidem pessoa; braço longo demais = objeto;
+   pontos no extintor e na mão mostram quem está segurando; extintor
+   parado verde, movendo vermelho. */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmtTime=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;};
+
+function boxArea(b){return Math.max(0,b.x2-b.x1)*Math.max(0,b.y2-b.y1);}
+function boxIoU(a,b){
+  const x1=Math.max(a.x1,b.x1),y1=Math.max(a.y1,b.y1);
+  const x2=Math.min(a.x2,b.x2),y2=Math.min(a.y2,b.y2);
+  const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+  const union=boxArea(a)+boxArea(b)-inter;
+  return union>0?inter/union:0;
+}
+function samePerson(a,b){
+  const ca={x:(a.box.x1+a.box.x2)/2,y:(a.box.y1+a.box.y2)/2};
+  const cb={x:(b.box.x1+b.box.x2)/2,y:(b.box.y1+b.box.y2)/2};
+  const headIn=(h,box)=>h&&h.x>=box.x1-.03&&h.x<=box.x2+.03&&h.y>=box.y1-.05&&h.y<=box.y2+.03;
+  return boxIoU(a.box,b.box)>.30||
+    (boxIoU(a.box,b.box)>.12&&dist(ca,cb)<.14)||
+    (headIn(a.head,b.box)&&headIn(b.head,a.box))||
+    (a.head&&b.head&&dist(a.head,b.head)<.07&&dist(ca,cb)<.18);
+}
+/* C16: pessoa precisa ter formato de pessoa. Caixa larga/baixa, gigante ou
+   encostada no canto sem corpo não nasce pessoa (extintor/objeto no canto
+   estava virando "rosto" inexistente). */
+function plausiblePersonBox(box,score,vw,vh){
+  const bw=(box.x2-box.x1)*vw,bh=(box.y2-box.y1)*vh;
+  if(bw<vw*.035||bh<vh*.10)return false;          // pequeno demais
+  if((box.x2-box.x1)>.68||(box.y2-box.y1)>.99)return false; // caixa gigante
+  const aspect=bh/Math.max(1,bw);                  // pessoa em pé é alta
+  if(aspect<1.05||aspect>5.2)return score>=.62&&aspect>=.8;
+  return score>=.42; // certeza maior: objeto alto no canto não vira pessoa
+}
+/* Pose só vira pessoa se o corpo fizer sentido: cabeça acima dos ombros,
+   ombros acima do quadril, pontos visíveis e espalhados. Mancha no canto
+   com pontos amontoados é descartada. */
+function poseQuality(lm){
+  if(!lm||lm.length<29)return 0;
+  const vis=i=>lm[i]?.visibility??.5;
+  const key=[0,11,12,23,24];
+  const avgVis=key.reduce((a,i)=>a+vis(i),0)/key.length;
+  const shY=(lm[11].y+lm[12].y)/2,hipY=(lm[23].y+lm[24].y)/2;
+  const shW=Math.abs(lm[11].x-lm[12].x),torso=hipY-shY;
+  if(avgVis<.45)return 0;
+  if(!(lm[0].y<shY+.02&&torso>.05&&shW>.025))return 0;
+  const xs=lm.map(q=>q.x),ys=lm.map(q=>q.y);
+  const spread=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys));
+  if(spread<.004)return 0;
+  return avgVis*(torso>.12?1:.7);
+}
+
+/* C16 VARIAÇÕES — pessoa não é um palpite só, é soma de provas:
+   1 é pessoa? 2 tem capacete? 3 não tem capacete? tem perna? tem braço?
+   braço longo demais deve ser objeto — e aí pergunta: o que é o objeto? */
+function segLen(lm,a,b){return (lm[a]&&lm[b])?Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y):0;}
+function bodyEvidence(lm){
+  const ev={face:false,legs:false,arms:false,torso:false,armTooLong:false,score:0,parts:[]};
+  if(!lm||lm.length<29)return ev;
+  const vis=i=>lm[i]?.visibility??.5;
+  const shW=segLen(lm,11,12),torso=segLen(lm,11,23);
+  ev.torso=vis(11)>.4&&vis(12)>.4&&vis(23)>.35&&vis(24)>.35&&torso>.05;
+  // Perna: joelho abaixo do quadril e tornozelo abaixo do joelho, visíveis.
+  const leg=(hip,knee,ank)=>vis(hip)>.35&&vis(knee)>.3&&vis(ank)>.3&&
+    lm[knee].y>lm[hip].y+.03&&lm[ank].y>lm[knee].y+.03;
+  ev.legs=leg(23,25,27)||leg(24,26,28);
+  // Braço: ombro->cotovelo->pulso com tamanho de gente. Braço muito mais
+  // longo que o tronco/ombros não é braço: é objeto encostado na cena.
+  const arm=(sh,el,wr)=>{const up=segLen(lm,sh,el),fo=segLen(lm,el,wr),tot=up+fo;
+    const ref=Math.max(torso,shW*1.6,.06);
+    if(tot>ref*2.1||up>ref*1.25)return 'longo';
+    return (vis(sh)>.35&&vis(el)>.3&&vis(wr)>.3&&tot>.04)?'ok':'nao';};
+  const aL=arm(11,13,15),aR=arm(12,14,16);
+  ev.arms=aL==='ok'||aR==='ok';
+  ev.armTooLong=(aL==='longo'||aR==='longo')&&!ev.arms;
+  ev.face=vis(0)>.45&&lm[0].y<((lm[11].y+lm[12].y)/2)+.02;
+  ev.score=(ev.face?2:0)+(ev.torso?2:0)+(ev.legs?2:0)+(ev.arms?1:0)-(ev.armTooLong?3:0);
+  if(ev.face)ev.parts.push('rosto');if(ev.torso)ev.parts.push('tronco');
+  if(ev.legs)ev.parts.push('perna');if(ev.arms)ev.parts.push('braço');
+  if(ev.armTooLong)ev.parts.push('braço longo=objeto');
+  return ev;
+}
+/* Gesto da mão: dedos abertos/movendo com 21 pontos = mão de gente.
+   Sozinho não cria pessoa; junto do pulso confirma a pessoa. */
+function handEvidence(hand,prevHand){
+  if(!hand||hand.length<21)return{gesture:false,moving:0,spread:0};
+  const palm=segLen(hand,0,9)||.01;
+  const spread=[4,8,12,16,20].reduce((a,i)=>a+segLen(hand,0,i),0)/5/palm;
+  let moving=0;
+  if(prevHand&&prevHand.length>=21)
+    moving=[0,4,8,12,16,20].reduce((a,i)=>a+segLen(hand,i,0)*0+
+      Math.hypot(hand[i].x-prevHand[i].x,hand[i].y-prevHand[i].y),0)/6;
+  return{gesture:spread>1.15||moving>.004,moving,spread};
+}
+/* Extintor: parado = verde, movendo = vermelho. Velocidade do centro
+   entre quadros, com espera curta para não piscar por tremida. */
+function extinguisherMotion(prev,cur,dtMs,wasMoving){
+  if(!prev||!cur||dtMs<=0)return{moving:false,speed:0};
+  const speed=Math.hypot(cur.x-prev.x,cur.y-prev.y)/(dtMs/1000); // tela/s
+  const moving=wasMoving?speed>.025:speed>.055; // tremida ~1%/300ms nao vira movendo
+  return{moving,speed};
+}
+/* Segurando o extintor: mão/pulso encostado na caixa dele ou nos pontos
+   dele (válvula/meio/base). Mapeia a ligação mão -> extintor. */
+function extinguisherPoints(box){
+  if(!box)return[];
+  const cx=(box.x1+box.x2)/2;
+  return[{x:cx,y:box.y1,name:'válvula'},{x:cx,y:(box.y1+box.y2)/2,name:'meio'},
+         {x:cx,y:box.y2,name:'base'},{x:box.x1,y:(box.y1+box.y2)/2,name:'lado'},
+         {x:box.x2,y:(box.y1+box.y2)/2,name:'lado'}];
+}
+function holdingExtinguisher(person,extBox){
+  if(!person||!extBox)return false;
+  const pts=extinguisherPoints(extBox);
+  const hands=[...(person.wrists||[]),...(person.handPts||[])];
+  return hands.some(h=>h.x>=extBox.x1-.05&&h.x<=extBox.x2+.05&&
+                       h.y>=extBox.y1-.05&&h.y<=extBox.y2+.05)||
+         hands.some(h=>pts.some(q=>Math.hypot(h.x-q.x,h.y-q.y)<.07));
+}
+function dedupePersons(persons){
+  const out=[];
+  for(const p of [...(persons||[])].sort((a,b)=>boxArea(b.box)-boxArea(a.box))){
+    const kept=out.find(q=>samePerson(q,p));
+    if(!kept){out.push(p);continue;}
+    // Uma pessoa só: fica a caixa maior e junta TODA a fusão da mesma
+    // trilha (rosto/gesto/mão/pose), sem perder leitura já feita.
+    if(kept.helmet==null)kept.helmet=p.helmet;
+    else if(p.helmet!=null&&p.helmet!==kept.helmet&&p.faceBox&&!kept.faceBox)kept.helmet=p.helmet;
+    if((p.wrists||[]).length>(kept.wrists||[]).length)kept.wrists=p.wrists;
+    if(p.head&&(!kept.head||p.wrists?.length))kept.head=p.head;
+    kept.still=kept.still||p.still;
+    kept.confirmed=kept.confirmed||p.confirmed;
+    kept.poseSupport=kept.poseSupport||p.poseSupport;
+    kept.gesture=kept.gesture||p.gesture;
+    kept.score=Math.max(kept.score||0,p.score||0);
+    for(const k of ['id','faceBox','faceScore','handPts','handLm','poseLm','evidence'])
+      if(kept[k]==null&&p[k]!=null)kept[k]=p[k];
+  }
+  return out;
+}
+function createRules(cfg={},bank={}){
+  return{
+    cfg:{confirmMs:(cfg.confirmS??1.5)*1000,helmetWaitMs:700,extRefMs:3000,extMissingMs:4000,outDist:(cfg.outDist??18)/100,backDist:.08},
+    ext:{ref:null,candidate:null,candidateSince:0,candidateBox:null,state:'procurando',since:0,outSince:0,
+         totalOutMs:bank.extOutMs||0,lastTick:0},
+    tracks:new Map(), // id -> {noHelmet,candidate,candidateSince}
+    cel:{state:'sem-celular',confirmSince:0,sessionStart:0,lastTick:0,
+         totalMs:bank.phoneMs||0,sessions:bank.phoneSessions||0},
+    events:[]
+  };
+}
+/* det:{ext:{x,y}|null, persons:[{id,box,head,wrists,still,helmet,phoneNear,simPhone}]}
+   coordenadas 0..1 */
+function updateRules(R,det,now){
+  const ev=[],persons=dedupePersons(det.persons||[]);det.persons=persons;
+
+  // Extintor: referência automática = ponto estável onde começou a filmagem.
+  const E=R.ext;
+  if(!E.ref){
+    if(det.ext&&det.extBox){
+      const sameSpot=E.candidate&&dist(det.ext,E.candidate)<=.035&&
+        E.candidateBox&&boxIoU(det.extBox,E.candidateBox)>.45;
+      if(!sameSpot){E.candidate={...det.ext};E.candidateBox={...det.extBox};E.candidateSince=now;}
+      else if(now-E.candidateSince>=R.cfg.extRefMs){E.ref={...E.candidate};E.state='ok';
+        ev.push({t:now,kind:'extintor',msg:'Referência do extintor marcada sozinha'});}
+    }else{E.candidate=null;E.candidateBox=null;E.candidateSince=0;}
+  }else{
+    const d=det.ext?dist(det.ext,E.ref):Infinity;
+    if(E.state==='ok'){
+      if(d>R.cfg.outDist){if(!E.since)E.since=now;
+        const wait=det.ext?R.cfg.confirmMs:R.cfg.extMissingMs;
+        if(now-E.since>=wait){E.state='fora';E.outSince=E.since;E.lastTick=now;
+          ev.push({t:now,kind:'extintor',msg:'Extintor fora do lugar'});}}
+      else E.since=0;
+    }else{
+      E.totalOutMs+=now-E.lastTick;E.lastTick=now;
+      if(d<=R.cfg.backDist){if(!E.since||E.since<E.outSince)E.since=now;
+        if(now-E.since>=1000){const dur=(now-E.outSince)/1000;E.state='ok';E.since=0;
+          ev.push({t:now,kind:'extintor',msg:`Extintor voltou · fora ${fmtTime(dur)}`});}}
+      else E.since=0;
+    }
+  }
+
+  // Capacete: conta quantas pessoas estão sem, confirmado por pessoa.
+  const seen=new Set();let noHelmet=0,uncertain=0;
+  for(const p of persons){
+    seen.add(p.id);
+    let tr=R.tracks.get(p.id);
+    if(!tr){tr={noHelmet:false,candidate:null,candidateSince:0};R.tracks.set(p.id,tr);}
+    if(p.helmet==null){tr.candidate=null;tr.candidateSince=0;uncertain++;}
+    else if(p.helmet===true||p.helmet===false){
+      const wantedNoHelmet=p.helmet===false;
+      if(wantedNoHelmet===tr.noHelmet){tr.candidate=null;tr.candidateSince=0;}
+      else{
+        if(tr.candidate!==wantedNoHelmet){tr.candidate=wantedNoHelmet;tr.candidateSince=now;}
+        else if(now-tr.candidateSince>=R.cfg.helmetWaitMs){
+          tr.noHelmet=wantedNoHelmet;tr.candidate=null;tr.candidateSince=0;
+          if(tr.noHelmet)ev.push({t:now,kind:'capacete',msg:'Pessoa sem capacete'});
+        }
+      }
+    }
+    p.noHelmet=tr.noHelmet;if(tr.noHelmet)noHelmet++;
+  }
+  for(const id of [...R.tracks.keys()])if(!seen.has(id))R.tracks.delete(id);
+
+  // Celular na mão (real perto da mão/cabeça, ou simulação parado com mão
+  // levantada no peito): começa a contagem e soma no banco de tempo.
+  const P=R.cel;
+  const usingPersons=persons.filter(p=>p.still&&(p.phoneNear||p.simPhone));
+  for(const p of persons)p.usingPhone=usingPersons.includes(p)&&P.state==='usando';
+  if(usingPersons.length){
+    if(P.state!=='usando'){
+      if(!P.confirmSince)P.confirmSince=now;
+      if(now-P.confirmSince>=Math.min(R.cfg.confirmMs,2000)){
+        P.state='usando';P.sessionStart=now;P.lastTick=now;P.sessions++;
+        ev.push({t:now,kind:'celular',msg:'Celular na mão · contagem começou'});}
+    }else{P.totalMs+=now-P.lastTick;P.lastTick=now;}
+  }else{
+    if(P.state==='usando'){P.totalMs+=now-P.lastTick;
+      ev.push({t:now,kind:'celular',msg:`Guardou o celular · sessão ${fmtTime((now-P.sessionStart)/1000)} · banco ${fmtTime(P.totalMs/1000)}`});}
+    P.state='sem-celular';P.confirmSince=0;
+  }
+  R.events.push(...ev);if(R.events.length>60)R.events.splice(0,R.events.length-60);
+  return{ext:E.state,people:persons.length,noHelmet,uncertain,
+    extOutS:E.state==='fora'?(now-E.outSince)/1000:0,extBankS:E.totalOutMs/1000,
+    cel:P.state,usingCount:P.state==='usando'?usingPersons.length:0,
+    celSessionS:P.state==='usando'?(now-P.sessionStart)/1000:0,
+    celBankS:P.totalMs/1000,celSessions:P.sessions,events:ev};
+}
+globalThis.C16Rules={createRules,updateRules,fmtTime,dedupePersons,plausiblePersonBox,poseQuality,bodyEvidence,handEvidence,extinguisherMotion,extinguisherPoints,holdingExtinguisher};
+
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const video=$('video'),overlay=$('overlay'),octx=overlay.getContext('2d'),statusEl=$('status');
+const aiCanvas=document.createElement('canvas');const ai=aiCanvas;
+const actx=ai.getContext('2d',{willReadFrequently:true});
+const bankKey='c1-banco-tempo-v1';
+let bank={phoneMs:0,phoneSessions:0,extOutMs:0};
+try{bank={...bank,...JSON.parse(localStorage.getItem(bankKey)||'{}')}}catch(e){}
+let R=createRules({},bank),models=null,stream=null,running=false,starting=false,frame=0,lastSave=0;
+let mirror=false,facingWanted='environment',lastVideoTime=-1,objectEvery=1,objectLatencyEma=0;
+const state={delegate:'auto',vision:null,visionFileset:null,tasks:{},backendUsed:{},loadedVariants:{}};
+function setStatus(t){statusEl.textContent=t;}
+function setChip(key,st,t){statusEl.textContent=(key==='objects'?'Objetos':'Pose')+': '+t;}
+function logEvent(t){console.warn(t);}
+let cache={persons:[],phones:[],objects:[],poses:[],hands:[],faces:[],ext:null,extBox:null,extMoving:false,extSpeed:0,at:0,objAt:0};
+let prevExt=null,prevExtAt=0,prevHands=[],extMoveStreak=0,extStillStreak=0;
+let tracks=[],nextId=1;const smoothPrev={};
+/* Suaviza os pontos entre quadros (média com o quadro anterior): ponto
+   mais preciso e estável, sem tremer nem pular para objeto do canto. */
+function smoothPoints(list,key){
+  const prev=smoothPrev[key]||[];
+  const out=list.map((lm,i)=>lm.map((q,j)=>{
+    const o=prev[i]?.[j];return o?{x:o.x*.45+q.x*.55,y:o.y*.45+q.y*.55}:q;}));
+  smoothPrev[key]=out;return out;
+}
+
+function saveBank(now){
+  if(now-lastSave<1000)return;lastSave=now;
+  try{localStorage.setItem(bankKey,JSON.stringify(
+    {phoneMs:Math.round(R.cel.totalMs),phoneSessions:R.cel.sessions,
+     extOutMs:Math.round(R.ext.totalOutMs)}));}catch(e){}
+}
+function setCounter(id,cls,value,sub){const c=$(id);c.className='counter '+cls;
+  c.querySelector('.value').textContent=value;c.querySelector('.sub').textContent=sub;}
+function render(out,det){
+  setCounter('cPhone',out.cel==='usando'?'bad':'ok',fmtTime(out.celSessionS),
+    'banco '+fmtTime(out.celBankS)+(out.celSessions?' · '+out.celSessions+'x':''));
+  setCounter('cHelmet',out.noHelmet?'bad':'ok',String(out.noHelmet),
+    out.people+' pessoa(s)'+(out.uncertain?' · '+out.uncertain+' incerto':''));
+  const extMoving=det.extMoving&&det.extBox;
+  setCounter('cExt',out.ext==='fora'||extMoving?'bad':out.ext==='ok'?'ok':'',fmtTime(out.extOutS),
+    out.ext==='fora'?'fora do lugar':extMoving?'🔴 movendo':out.ext==='ok'?'🟢 parado no lugar':'procurando');
+  const bad=out.cel==='usando'||out.noHelmet>0||out.ext==='fora'||extMoving;
+  statusEl.className=bad?'bad':'ok';
+  statusEl.textContent=bad?'🔴 '+(extMoving?'Extintor movendo':out.ext==='fora'?'Extintor fora do lugar':
+      out.noHelmet?out.noHelmet+' pessoa(s) sem capacete':'Celular na mão contando')
+    :'🟢 Mapeando sozinho · capacete · extintor · celular · pessoa';
+  draw(det,out);
+}
+function draw(det,out){
+  const W=overlay.width=overlay.clientWidth*devicePixelRatio,
+        H=overlay.height=overlay.clientHeight*devicePixelRatio;
+  octx.clearRect(0,0,W,H);
+  // Quadro inteiro (contain): caixa alinhada ao vídeo real, sem corte/zoom.
+  const va=(video.videoWidth||9)/(video.videoHeight||16),sa=W/H;
+  let dw=W,dh=H,ox=0,oy=0;
+  if(va>sa){dh=W/va;oy=(H-dh)/2;}else{dw=H*va;ox=(W-dw)/2;}
+  const X=x=>ox+x*dw,Y=y=>oy+y*dh;
+  octx.lineWidth=Math.max(2,W/320);
+  octx.font=`700 ${Math.max(12,W/34)}px system-ui`;
+  const box=(b,color,label,thin)=>{octx.strokeStyle=color;octx.globalAlpha=thin?.75:1;
+    octx.strokeRect(X(b.x1),Y(b.y1),(b.x2-b.x1)*dw,(b.y2-b.y1)*dh);
+    octx.fillStyle='rgba(0,0,0,.55)';const tw=octx.measureText(label).width+8;
+    octx.fillRect(X(b.x1),Math.max(0,Y(b.y1)-20),tw,19);
+    octx.fillStyle=color;octx.fillText(label,X(b.x1)+4,Math.max(14,Y(b.y1)-5));octx.globalAlpha=1;};
+  // Objetos (pote/geladeira/gato) ficam só na prova interna, fora da tela.
+  if(R.ext.ref){const r=R.ext.ref;octx.strokeStyle='#2ee66b';
+    octx.beginPath();octx.moveTo(X(r.x)-12,Y(r.y));octx.lineTo(X(r.x)+12,Y(r.y));
+    octx.moveTo(X(r.x),Y(r.y)-12);octx.lineTo(X(r.x),Y(r.y)+12);octx.stroke();
+    octx.fillStyle='#2ee66b';octx.fillText('lugar do extintor',X(r.x)+14,Math.max(18,Y(r.y)-8));}
+  if(det.extBox){const mv=det.extMoving;
+    box(det.extBox,(out.ext==='fora'||mv)?'#ff3b4e':'#2ee66b',
+      mv?'Extintor · movendo':out.ext==='fora'?'Extintor · fora':'Extintor · parado');
+    // Pontos do extintor: válvula, meio, base e lados.
+    octx.fillStyle=(out.ext==='fora'||mv)?'#ff3b4e':'#2ee66b';
+    for(const q of extinguisherPoints(det.extBox)){
+      octx.beginPath();octx.arc(X(q.x),Y(q.y),Math.max(3,W/220),0,7);octx.fill();}}
+  for(const p of det.persons){
+    const bad=p.noHelmet||p.usingPhone;
+    box(p.box,bad?'#ff3b4e':'#2ee66b',
+      (p.id?'#'+p.id+' ':'')+(p.holding?'Pessoa · segurando extintor':
+      p.usingPhone?'Pessoa · celular '+fmtTime(out.celSessionS):
+      p.noHelmet?'Pessoa · sem capacete':p.helmet===true?'Pessoa · capacete':'Pessoa · capacete incerto'));
+    // Rosto localizado: âncora da pessoa e do capacete.
+    if(p.faceBox)box(p.faceBox,'#4dc3ff','Rosto',true);
+    // Ligação mão -> extintor quando está segurando.
+    if(p.holding&&det.extBox){const h=(p.handPts&&p.handPts[0])||(p.wrists&&p.wrists[0]);
+      if(h){octx.strokeStyle='#ff3b4e';octx.lineWidth=Math.max(2,W/300);
+        octx.beginPath();octx.moveTo(X(h.x),Y(h.y));
+        octx.lineTo(X((det.extBox.x1+det.extBox.x2)/2),Y((det.extBox.y1+det.extBox.y2)/2));octx.stroke();}}
+  }
+  for(const ph of det.phones)box(ph,'#ffc63d','Celular');
+  // Corpo 33 + mão 21: pontos discretos, um olho segurando o outro.
+  const pts=(lm,color,r)=>{octx.fillStyle=color;for(const q of lm){
+    octx.beginPath();octx.arc(X(q.x),Y(q.y),r,0,7);octx.fill();}};
+  const bones=(lm,pairs,color)=>{octx.strokeStyle=color;octx.lineWidth=Math.max(1.5,W/520);
+    octx.beginPath();for(const [a,b] of pairs){if(lm[a]&&lm[b]){
+      octx.moveTo(X(lm[a].x),Y(lm[a].y));octx.lineTo(X(lm[b].x),Y(lm[b].y));}}octx.stroke();};
+  const BODY=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],
+              [23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
+  const HAND=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+              [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  for(const p of det.persons){if(p.poseLm){bones(p.poseLm,BODY,'rgba(46,230,107,.55)');
+      pts(p.poseLm,'rgba(46,230,107,.9)',Math.max(2.5,W/260));}
+    if(p.handLm){bones(p.handLm,HAND,'rgba(255,198,61,.6)');
+      pts(p.handLm,'rgba(255,198,61,.95)',Math.max(2.5,W/280));}}
+}
+
+/* Mancha vermelha do extintor e cor do capacete sobre a cabeça. */
+function redBlob(persons){
+  const w=160,h=Math.max(2,Math.round(160*ai.height/ai.width));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ai,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;
+  const mask=new Uint8Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,r=d[k],g=d[k+1],b=d[k+2];
+    if(!(r>125&&r>g*1.75&&r>b*1.55))continue;
+    const nx=i/w,ny=j/h;
+    // Extintor NUNCA dentro da caixa de uma pessoa (defeito C5: marcou o Jair).
+    if((persons||[]).some(p=>nx>=p.box.x1-.02&&nx<=p.box.x2+.02&&ny>=p.box.y1-.02&&ny<=p.box.y1+(p.box.y2-p.box.y1)*.55))continue;
+    mask[j*w+i]=1;}
+  // Componentes ligados: extintor = mancha vermelha ALTA (mais alta que larga).
+  const seen=new Uint8Array(w*h);let best=null;
+  for(let s0=0;s0<w*h;s0++){if(!mask[s0]||seen[s0])continue;
+    const stack=[s0];seen[s0]=1;let n=0,sx=0,sy=0,x1=w,y1=h,x2=0,y2=0;
+    while(stack.length){const cur=stack.pop(),ci=cur%w,cj=(cur/w)|0;n++;sx+=ci;sy+=cj;
+      if(ci<x1)x1=ci;if(ci>x2)x2=ci;if(cj<y1)y1=cj;if(cj>y2)y2=cj;
+      for(const nb of [cur-1,cur+1,cur-w,cur+w]){if(nb<0||nb>=w*h||seen[nb]||!mask[nb])continue;
+        if(Math.abs((nb%w)-ci)>1)continue;seen[nb]=1;stack.push(nb);}}
+    const bw=x2-x1+1,bh=y2-y1+1;
+    if(n<w*h*0.003)continue;                  // pequeno demais = ruído
+    if(bh<bw*1.35)continue;                    // extintor é vertical
+    if(bw>w*0.30||bh>h*0.70)continue;          // grande demais = parede/camisa
+    if(n/(bw*bh)<0.45)continue;                // mancha rala não é objeto
+    const score=n*Math.min(2,bh/Math.max(1,bw));
+    if(!best||score>best.score)best={score,x:sx/n/w,y:sy/n/h,
+      box:{x1:x1/w,y1:y1/h,x2:x2/w,y2:y2/h}};}
+  return best;
+}
+function helmetColor(head,personBox,lm,faceBox){
+  // C16: três estados — true (capacete), false (sem), null (incerto).
+  // Região medida pela cabeça real (orelhas/olhos da pose), não pela caixa
+  // inteira da pessoa: capacete é a cúpula sólida acima dos olhos.
+  let cx=head.x,eyeY=head.y,headW=null;
+  if(faceBox){ // rosto achado manda: capacete é a cúpula acima do rosto
+    cx=(faceBox.x1+faceBox.x2)/2;eyeY=faceBox.y1+(faceBox.y2-faceBox.y1)*.38;
+    headW=(faceBox.x2-faceBox.x1)*1.55;
+  }
+  if(lm&&lm[7]&&lm[8]&&(lm[7].visibility??.5)>.3&&(lm[8].visibility??.5)>.3){
+    headW=Math.abs(lm[7].x-lm[8].x)*1.9;cx=(lm[7].x+lm[8].x)/2;
+    eyeY=((lm[2]?.y??head.y)+(lm[5]?.y??head.y))/2;
+  }
+  const pw=Math.max(.05,personBox.x2-personBox.x1);
+  if(!headW||headW<.02)headW=pw*.52;
+  headW=clamp(headW,.03,.42);
+  const rx=clamp(cx-headW/2,0,1),rw=headW;
+  const rh=headW*.78,ry=clamp(eyeY-rh*.92,0,1);
+  if(rw<=0||rh<=0)return null;
+  const w=80,h=48,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(ai,rx*ai.width,ry*ai.height,rw*ai.width,rh*ai.height,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;let hit=0,topHit=0,topN=0;
+  const cols=new Uint8Array(w),rows=new Uint8Array(h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,r=d[k],g=d[k+1],b=d[k+2];
+    const blue=b>80&&b>r*1.35&&b>g*1.12,
+          yellow=r>165&&g>130&&b<100,
+          orange=r>175&&g>70&&g<160&&b<85,
+          red=r>140&&r>g*1.7&&r>b*1.5,
+          white=r>200&&g>200&&b>190;
+    if(j<h*.55)topN++;
+    if(blue||yellow||orange||red||white){hit++;cols[i]=1;rows[j]=1;if(j<h*.55)topHit++;}}
+  const cover=hit/(w*h),colCover=cols.reduce((a,v)=>a+v,0)/w;
+  const topCover=topN?topHit/topN:0,rowCover=rows.reduce((a,v)=>a+v,0)/h;
+  // Capacete: cúpula colorida cobrindo topo e largura. Cabelo/pele/fundo
+  // não têm essa cor sólida; leitura fraca vira incerto, não "sem capacete".
+  if(cover>.26&&colCover>.58&&topCover>.30)return true;
+  if(cover<.10&&topCover<.12)return false;
+  return null;
+}
+/* ===== MOTOR COPIADO DO cybercam-v10-usavel.html (funcionou no celular) =====
+   Constantes, fetchModelBuffer, modelBase, ensureVision e createVisionTask
+   verbatim do v10: mesmo cache cybercam-v7-models-v1 (modelos já baixados
+   no aparelho), modelAssetBuffer, GPU primeiro com fallback CPU, sem timeout. */
+const VERSION = '10.0.0';
+const MP_VERSION = '0.10.35';
+const MP_MODULE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
+const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
+const HF_MODULE = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm';
+const RTM_MODULE = 'https://cdn.jsdelivr.net/npm/rtmlib-ts@0.1.0/+esm';
+const CACHE_NAME = 'cybercam-v7-models-v1';
+const MODELS = {
+  poseLite: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  poseFull: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
+  gesture: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',
+  hand: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  obj0: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+  obj2: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite',
+  segment: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite',
+  face: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'
+};
+async function fetchModelBuffer(url,key){
+  const cache=('caches' in window)?await caches.open(CACHE_NAME).catch(()=>null):null;
+  let response=cache?await cache.match(url).catch(()=>null):null;
+  if(!response){
+    const fresh=await fetch(url,{mode:'cors',cache:'force-cache'});if(!fresh.ok)throw new Error(`HTTP ${fresh.status} em ${new URL(url).pathname}`);
+    const total=Number(fresh.headers.get('content-length'))||0;let received=0;
+    if(fresh.body&&fresh.body.getReader){const reader=fresh.body.getReader(),chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;if(total)setChip(key,'loading',`download ${Math.round(received/total*100)}%`);}response=new Response(new Blob(chunks),{status:200,headers:{'Content-Type':'application/octet-stream'}});}
+    else response=fresh;
+    if(cache){try{await cache.put(url,response.clone());}catch{}}
+  }else setChip(key,'loading','cache local');
+  const buf=await response.arrayBuffer();setChip(key,'loading','instalando…');return new Uint8Array(buf);
+}
+async function modelBase(url,key){try{return {modelAssetBuffer:await fetchModelBuffer(url,key)};}catch(e){logEvent(`Cache de modelo indisponível (${key}); usando URL direta: ${e.message}`,'warn');return {modelAssetPath:url};}}
+async function ensureVision(){if(!state.vision){setStatus('Carregando runtime MediaPipe Tasks Vision…');state.vision=await import(MP_MODULE);state.visionFileset=await state.vision.FilesetResolver.forVisionTasks(MP_WASM);}return state.vision;}
+async function createVisionTask(className,url,key,options,variant='',forceCPU=false){
+  await ensureVision();setChip(key,'loading','baixando modelo');const base=await modelBase(url,key);
+  const delegates=forceCPU?['CPU']:(state.delegate==='auto'?['GPU','CPU']:[state.delegate]);let lastErr;
+  for(const delegate of delegates){
+    try{
+      const opts={...options,baseOptions:{...base,delegate}};if(delegate==='GPU')opts.canvas=document.createElement('canvas');
+      const task=await state.vision[className].createFromOptions(state.visionFileset,opts);
+      state.backendUsed[key]=delegate;state.loadedVariants[key]=variant;setChip(key,'ready',`${delegate} · ${variant||'pronto'}`);return {task,delegate,variant};
+    }catch(e){lastErr=e;if(delegate==='GPU')logEvent(`GPU falhou em ${key}; tentando CPU. ${e.message}`,'warn');}
+  }
+  setChip(key,'error','falhou');throw lastErr||new Error(`Falha ao criar ${className}`);
+}
+function closeTask(key){const t=state.tasks[key];if(t?.task?.close)try{t.task.close();}catch{}delete state.tasks[key];}
+async function loadObjects(){if(state.tasks.objects)return;setStatus('Baixando EfficientDet-lite0 · objetos e animais COCO…');state.tasks.objects=await createVisionTask('ObjectDetector',MODELS.obj0,'objects',{runningMode:'VIDEO',scoreThreshold:.22,maxResults:24},'EfficientDet-lite0');}
+async function loadPose(){if(state.tasks.pose)return;setStatus('Baixando PoseLandmarker lite · 33 pontos + mundo 3D…');state.tasks.pose=await createVisionTask('PoseLandmarker',MODELS.poseLite,'pose',{runningMode:'VIDEO',numPoses:4,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false},'BlazePose lite');}
+async function loadFace(){if(state.tasks.face)return;setStatus('Baixando BlazeFace · rosto localiza pessoa e capacete…');state.tasks.face=await createVisionTask('FaceDetector',MODELS.face,'face',{runningMode:'VIDEO',minDetectionConfidence:.45,minSuppressionThreshold:.3},'BlazeFace rosto');}
+async function loadGesture(){if(state.tasks.gesture)return;state.tasks.gesture=await createVisionTask('GestureRecognizer',MODELS.gesture,'gesture',{runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.45},'Gesture 21');}
+async function loadCoreModels(){
+  try{await ensureVision();}catch(e){statusEl.className='bad';statusEl.textContent='🔴 Motor não carregou: '+e.message;return;}
+  for(const [k,fn] of [['objects',loadObjects],['pose',loadPose],['face',loadFace],['gesture',loadGesture]]){
+    try{await fn();}catch(e){logEvent(`Modelo ${k} falhou sozinho, resto continua: ${e.message}`);}}
+  models={objects:state.tasks.objects?.task||null,pose:state.tasks.pose?.task||null,face:state.tasks.face?.task||null,gesture:state.tasks.gesture?.task||null};
+  if(models.objects)statusEl.textContent='🟢 Mapeando sozinho';
+  else{statusEl.className='bad';statusEl.textContent='🔴 Modelo de objetos não abriu · toque para tentar de novo';}
+}
+function matchTracks(persons,now){
+  const claimed=new Set();
+  for(const p of persons){
+    const c={x:(p.box.x1+p.box.x2)/2,y:(p.box.y1+p.box.y2)/2};p.center=c;
+    let best=null;
+    if(p.id!=null)best=tracks.find(t=>t.id===p.id&&!claimed.has(t.id))||null;
+    if(!best){let bd=.18;
+      for(const t of tracks){if(claimed.has(t.id)||t.usedAt===now)continue;
+        const d=dist(c,t.center);if(d<bd){bd=d;best=t;}}}
+    if(!best){best={id:nextId++,center:c,stillSince:0,hits:0,lastHitFrame:-1};tracks.push(best);}
+    claimed.add(best.id);p.id=best.id;
+    if(best.lastHitFrame!==frame){best.hits++;best.lastHitFrame=frame;}
+    if(p.poseSupport)best.poseSupport=true;
+    // Confirma com corpo (pose) ou certeza alta repetida; objeto no canto
+    // sem corpo nunca confirma, mesmo repetindo no mesmo lugar.
+    p.confirmed=best.hits>=2&&(best.poseSupport||(p.score||0)>=.55);
+    if(dist(c,best.center)<.012){if(!best.stillSince)best.stillSince=now;}
+    else best.stillSince=0;
+    p.still=best.stillSince>0&&now-best.stillSince>1200;
+    best.center=c;best.usedAt=now;best.person=p;
+  }
+  tracks=tracks.filter(t=>now-t.usedAt<2500);
+  return persons;
+}
+function detect(now){
+  const vw=video.videoWidth,vh=video.videoHeight;if(!vw||video.readyState<2)return null;
+  const aiFit=768/Math.max(vw,vh); // C16: quadro da IA maior = ponto mais preciso
+  ai.width=Math.max(2,Math.round(vw*aiFit));ai.height=Math.max(2,Math.round(vh*aiFit));
+  actx.setTransform(1,0,0,1,0,0);actx.clearRect(0,0,ai.width,ai.height);
+  if(mirror){actx.translate(ai.width,0);actx.scale(-1,1);}
+  actx.drawImage(video,0,0,ai.width,ai.height);
+  const ts=Math.max(Math.round(now),lastVideoTime+1);lastVideoTime=ts;frame++;
+
+  if(frame%3===0){const b=redBlob(cache.persons);
+    const raw=b?{x:b.x,y:b.y}:null;
+    const cur=raw&&prevExt?{x:prevExt.x*.5+raw.x*.5,y:prevExt.y*.5+raw.y*.5}:raw;
+    const mo=extinguisherMotion(prevExt,cur,now-prevExtAt,cache.extMoving);
+    // Só vira movendo/parado com 2 amostras seguidas: tremida não pisca.
+    if(cur&&mo.moving){extMoveStreak++;extStillStreak=0;}
+    else if(cur){extStillStreak++;extMoveStreak=0;}
+    if(extMoveStreak>=2)cache.extMoving=true;
+    if(extStillStreak>=2||!cur)cache.extMoving=false;
+    cache.extSpeed=mo.speed;
+    if(cur){prevExt=cur;prevExtAt=now;}else{prevExt=null;extMoveStreak=extStillStreak=0;}
+    cache.ext=cur;cache.extBox=b?b.box:null;}
+
+  // Cadência do v10: objetos adaptativo por latência, pose a cada 2 quadros.
+  if(models?.objects&&frame%objectEvery===0){const t0=performance.now();
+    try{
+      const r=models.objects.detectForVideo(ai,ts),persons=[],phones=[],others=[];cache.objects=[];
+      for(const d of r.detections||[]){
+        const name=(d.categories?.[0]?.categoryName||'').toLowerCase(),bb=d.boundingBox;
+        const score=d.categories?.[0]?.score||0;
+        if(!bb)continue;
+        const box={x1:bb.originX/ai.width,y1:bb.originY/ai.height,
+                   x2:(bb.originX+bb.width)/ai.width,y2:(bb.originY+bb.height)/ai.height};
+        const PT={person:'Pessoa','cell phone':'Celular',refrigerator:'Geladeira',bottle:'Garrafa',cup:'Copo',bowl:'Pote',chair:'Cadeira',couch:'Sofá',bed:'Cama',tv:'TV',laptop:'Notebook',book:'Caixa',suitcase:'Mala',backpack:'Mochila',handbag:'Bolsa',cat:'Gato',dog:'Cachorro',bird:'Pássaro',horse:'Cavalo',bus:'Ônibus',car:'Carro',umbrella:'Guarda-chuva',clock:'Relógio',vase:'Vaso',scissors:'Tesoura',toothbrush:'Escova',sink:'Pia',toilet:'Vaso sanitário',oven:'Forno',microwave:'Micro-ondas',toaster:'Torradeira','dining table':'Mesa'};
+        cache.objects.push({box,label:(PT[name]||name)+' '+Math.round(score*100)+'%',name,score});
+        if(name==='person'){
+          if(plausiblePersonBox(box,score,ai.width,ai.height))
+            persons.push({box,score,head:{x:(box.x1+box.x2)/2,y:box.y1+.06},
+                          wrists:[],still:false,helmet:null});
+        }else others.push({box,score,name});
+        if(name==='cell phone')phones.push(box);
+      }
+      // Objeto (extintor/mala/cadeira) ocupando a mesma caixa com mais
+      // certeza derruba a "pessoa" fantasma do canto.
+      for(let i=persons.length-1;i>=0;i--){
+        const p=persons[i];
+        if(others.some(o=>o.score>=p.score&&boxIoU(o.box,p.box)>.45))persons.splice(i,1);
+        else if(cache.extBox&&boxIoU(cache.extBox,p.box)>.18&&p.score<.55)persons.splice(i,1);
+      }
+      const prevById=new Map(cache.persons.map(q=>[q.id,q]));
+      cache.persons=matchTracks(dedupePersons(persons),now);
+      for(const q of cache.persons){const old=prevById.get(q.id);if(!old)continue;
+        if(q.helmet==null)q.helmet=old.helmet;
+        if(!q.wrists?.length)q.wrists=old.wrists||[];
+        for(const k of ['faceBox','faceScore','handPts','handLm','poseLm','evidence','gesture','poseSupport'])
+          if(q[k]==null&&old[k]!=null)q[k]=old[k];}
+      cache.phones=phones;cache.at=now;cache.objAt=now;
+      const lat=performance.now()-t0;objectLatencyEma=objectLatencyEma?objectLatencyEma*.7+lat*.3:lat;
+      objectEvery=objectLatencyEma>140?4:objectLatencyEma>90?3:objectLatencyEma>45?2:1;
+    }catch(e){statusEl.textContent='Objetos: '+e.message;}
+  }
+  if(models?.face&&frame%2===1){
+    try{const r=models.face.detectForVideo(ai,ts);
+      cache.faces=(r.detections||[]).map(d=>{const bb=d.boundingBox;if(!bb)return null;
+        return{box:{x1:bb.originX/ai.width,y1:bb.originY/ai.height,
+          x2:(bb.originX+bb.width)/ai.width,y2:(bb.originY+bb.height)/ai.height},
+          score:d.categories?.[0]?.score||0};}).filter(Boolean)
+        .filter(f=>{const w=f.box.x2-f.box.x1,h=f.box.y2-f.box.y1;
+          return w>.015&&w<.45&&h>.02&&h<.5;});
+    }catch(e){cache.faces=[];}
+  }
+  if(models?.pose&&frame%2===0){
+    try{
+      const r=models.pose.detectForVideo(ai,ts);
+      const valid=(r.landmarks||[]).filter(lm=>poseQuality(lm)>.32&&
+        bodyEvidence(lm).score>=3&&!bodyEvidence(lm).armTooLong);
+      cache.poses=smoothPoints(valid.map(lm=>lm.map(q=>({x:q.x,y:q.y}))),'poses');
+      valid.forEach((lm,vi)=>{
+        const head={x:lm[0].x,y:lm[0].y};
+        const wrists=[lm[15],lm[16]].filter(Boolean).map(p=>({x:p.x,y:p.y}));
+        let p=cache.persons.find(q=>head.x>=q.box.x1-.05&&head.x<=q.box.x2+.05&&
+                                     head.y>=q.box.y1-.08&&head.y<=q.box.y2);
+        if(!p){const xs=lm.map(q=>q.x),ys=lm.map(q=>q.y);
+          const pbox={x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys)};
+          if(!plausiblePersonBox(pbox,.5,ai.width,ai.height))return;
+          p={box:pbox,head,wrists,still:false,helmet:null};
+          cache.persons=matchTracks(dedupePersons([...cache.persons,p]),now);}
+        p.head=head;p.wrists=wrists;p.poseSupport=true;p.evidence=bodyEvidence(lm);
+        const fc=(cache.faces||[]).find(f=>{const cx=(f.box.x1+f.box.x2)/2,cy=(f.box.y1+f.box.y2)/2;
+          return cx>=p.box.x1-.06&&cx<=p.box.x2+.06&&cy>=p.box.y1-.10&&cy<=p.box.y1+(p.box.y2-p.box.y1)*.55;});
+        if(fc){p.faceBox=fc.box;p.faceScore=fc.score;
+          p.head={x:(fc.box.x1+fc.box.x2)/2,y:(fc.box.y1+fc.box.y2)/2};}
+        p.poseLm=cache.poses[vi];
+        p.helmet=helmetColor(head,p.box,lm,p.faceBox);
+        const tr=tracks.find(t=>t.id===p.id);if(tr)tr.helmet=p.helmet;
+      });
+      cache.at=now;
+    }catch(e){statusEl.textContent='Pose: '+e.message;}
+  }
+  if(models?.gesture&&frame%2===1){try{const r=models.gesture.recognizeForVideo(ai,ts);
+    const rawHands=(r.landmarks||[]).map(lm=>lm.map(q=>({x:q.x,y:q.y})));
+    cache.hands=smoothPoints(rawHands,'hands');
+    // Gesto da mão confirma pessoa: mão com gesto perto do pulso da pose.
+    cache.hands.forEach((hand,i)=>{
+      const he=handEvidence(hand,prevHands[i]);
+      const wrist=hand[0];
+      const p=cache.persons.find(q=>q.wrists?.some(w=>dist(w,wrist)<.16))||
+        cache.persons.find(q=>wrist.x>=q.box.x1-.04&&wrist.x<=q.box.x2+.04&&
+                              wrist.y>=q.box.y1&&wrist.y<=q.box.y2);
+      if(p){p.handLm=hand;
+        if(he.gesture){p.gesture=true;p.handPts=[wrist,hand[8],hand[12]];}
+        else p.handPts=[wrist];}
+    });
+    prevHands=rawHands;
+  }catch(e){}}
+  if(now-cache.at>2500){cache.persons=[];cache.phones=[];cache.poses=[];cache.hands=[];}
+  if(now-cache.objAt>1500)cache.objects=[];
+
+  cache.persons=dedupePersons(cache.persons).filter(p=>p.confirmed!==false);
+  // Rosto sem caixa de pessoa: localiza a pessoa pelo rosto só se houver
+  // corpo (pose) junto — rosto sozinho em objeto não cria pessoa fantasma.
+  for(const f of cache.faces||[]){
+    const cx=(f.box.x1+f.box.x2)/2,cy=(f.box.y1+f.box.y2)/2;
+    if(cache.persons.some(p=>cx>=p.box.x1-.05&&cx<=p.box.x2+.05&&cy>=p.box.y1-.08&&cy<=p.box.y2))continue;
+    const lm=(cache.poses||[]).find(q=>q[0]&&Math.hypot(q[0].x-cx,q[0].y-cy)<.12);
+    if(!lm)continue;
+    const xs=lm.map(q=>q.x),ys=lm.map(q=>q.y);
+    const pbox={x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys)};
+    if(!plausiblePersonBox(pbox,.55,ai.width,ai.height))continue;
+    cache.persons=matchTracks(dedupePersons([...cache.persons,
+      {box:pbox,head:{x:cx,y:cy},faceBox:f.box,wrists:[lm[15],lm[16]].filter(Boolean),
+       still:false,helmet:null,poseSupport:true}]),now);
+  }
+  for(const p of cache.persons){
+    if(!p.faceBox){const fc=(cache.faces||[]).find(f=>{const cx=(f.box.x1+f.box.x2)/2,cy=(f.box.y1+f.box.y2)/2;
+      return cx>=p.box.x1-.06&&cx<=p.box.x2+.06&&cy>=p.box.y1-.10&&cy<=p.box.y1+(p.box.y2-p.box.y1)*.55;});
+      if(fc){p.faceBox=fc.box;p.faceScore=fc.score;}}
+    // Segurando nao forca vermelho: parado verde, movendo vermelho.
+    p.holding=holdingExtinguisher(p,cache.extBox);
+  }
+  const phonePts=cache.phones.map(b=>({x:(b.x1+b.x2)/2,y:(b.y1+b.y2)/2}));
+  for(const p of cache.persons){
+    p.phoneNear=phonePts.some(ph=>
+      p.wrists.some(w=>dist(w,ph)<.22)||dist(p.head,ph)<.30);
+    // Simulação sem celular de verdade: parado, mão levantada no peito.
+    const bw=p.box.x2-p.box.x1,bh=p.box.y2-p.box.y1,cx=(p.box.x1+p.box.x2)/2;
+    p.simPhone=p.wrists.some(w=>w.y>p.box.y1+bh*.14&&w.y<p.box.y1+bh*.58&&
+                                Math.abs(w.x-cx)<bw*.42);
+  }
+  return{ext:cache.ext,extBox:cache.extBox,extMoving:cache.extMoving,extSpeed:cache.extSpeed,faces:cache.faces,persons:cache.persons,phones:cache.phones,objects:cache.objects,poses:cache.poses,hands:cache.hands};
+}
+function loop(now){
+  if(!running)return;
+  const det=detect(now);
+  if(det){const out=updateRules(R,det,now);render(out,det);saveBank(now);}
+  requestAnimationFrame(loop);
+}
+async function start(){
+  if(running||starting)return;starting=true;
+  if(!navigator.mediaDevices?.getUserMedia){starting=false;
+    statusEl.textContent='Câmera exige HTTPS ou localhost · toque para tentar de novo';return;}
+  try{
+    statusEl.textContent='C16 · Ligando a câmera…';
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingWanted}}});
+    video.srcObject=stream;video.muted=true;video.playsInline=true;await video.play();
+    await new Promise(r=>setTimeout(r,80));
+    const facing=stream.getVideoTracks()[0]?.getSettings?.().facingMode||'environment';
+    mirror=facing==='user';running=true;frame=0;lastVideoTime=-1;objectEvery=1;objectLatencyEma=0;
+    try{await navigator.wakeLock?.request('screen');}catch(e){}
+    statusEl.textContent='Câmera ativa. Baixando pipeline principal sob demanda…';
+    requestAnimationFrame(loop);
+    loadCoreModels();
+  }catch(e){
+    running=false;
+    statusEl.className='bad';statusEl.textContent='🔴 Não carregou: '+e.message+' · confira internet e toque na tela para tentar de novo';
+  }finally{starting=false;}
+}
+// Sem botões: liga sozinho ao abrir. Toque só repete se o navegador barrar.
+// Segurar a tela 2 s apaga a referência do extintor (marca de novo sozinho).
+let pressTimer=0;
+addEventListener('pointerdown',()=>{if(!running)start();
+  pressTimer=setTimeout(()=>{R.ext.ref=null;R.ext.candidate=null;R.ext.state='procurando';
+    statusEl.textContent='Referência do extintor apagada · marcando de novo sozinho';},2000);});
+addEventListener('pointerup',()=>clearTimeout(pressTimer));
+document.addEventListener('visibilitychange',()=>{saveBank(performance.now()+1001);});
+addEventListener('pagehide',()=>saveBank(performance.now()+1001));
+$('camBtn').addEventListener('pointerdown',e=>{e.stopPropagation();});
+$('camBtn').addEventListener('click',async e=>{e.stopPropagation();
+  facingWanted=facingWanted==='environment'?'user':'environment';
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  running=false;starting=false;cache={persons:[],phones:[],objects:[],poses:[],hands:[],faces:[],ext:null,extBox:null,extMoving:false,extSpeed:0,at:0,objAt:0};prevExt=null;prevHands=[];
+  statusEl.textContent='C16 · Ligando câmera '+(facingWanted==='user'?'frontal':'traseira')+'…';
+  start();});
+start();
+}
+</script>
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="d329de90b6be99812112cb09-|49" defer></script></body>
+</html>
