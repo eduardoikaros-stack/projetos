@@ -23,22 +23,6 @@ O `.bat` agora volta a ser só o botão de iniciar, limpinho.
 
 ---
 
-**Eduardo:** Tenho esse projeto consegue usar como base? Fazer similar ao do Quest 3, mapear os dedos com essa sobreposição (print do vídeo "Meta Quest 3S Unboxing & Mixed Reality").
-
-**Eu:** Consegue sim — e já está feito: **`realidade-mista/`** (novo), usando o
-`c20-camera.html` como base (mesmo motor MediaPipe, mesmo cache de modelo).
-O que ele faz igual ao vídeo:
-- a **mão vira malha** sobreposta: palma + 5 dedos com largura de dedo, teias,
-  halo de vidro e preenchimento translúcido (dá para ver a mão de verdade por baixo);
-- a **tela virtual fica presa no mundo**: botão 🎯 ancora a posição e o giroscópio
-  mantém ela parada quando você gira o celular;
-- a **mão passa na frente da tela** (oclusão), que é o efeito do vídeo;
-- **pinça 🤏 pega e arrasta** a tela; duas mãos dão **zoom**; 📺 coloca um vídeo seu nela.
-(Não publiquei nada: fica só na pasta `realidade-mista/`, como você pediu.)
-O que não dá no navegador (para não prometer demais): mapear a sala/profundidade
-e esconder a tela atrás de objetos reais — isso é do headset.
-
-
 **Eu (sobre o Mini XP):** Feito! ✅ Coloquei seu XP mini em `xp-mini/` e arrumei tudo:
 fiel ao XP (tirei memória JS/VPS e textos que o XP não tem), arrastar pasta pra
 dentro de pasta, botão direito ou segurar **2 segundos** pra criar TXT, e os
