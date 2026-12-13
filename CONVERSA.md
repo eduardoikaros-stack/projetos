@@ -34,8 +34,7 @@ O que ele faz igual ao vídeo:
   mantém ela parada quando você gira o celular;
 - a **mão passa na frente da tela** (oclusão), que é o efeito do vídeo;
 - **pinça 🤏 pega e arrasta** a tela; duas mãos dão **zoom**; 📺 coloca um vídeo seu nela.
-Só falta rolar o site: depois de juntar, abre em
-https://eduardoikaros-stack.github.io/projetos/realidade-mista/
+(Não publiquei nada: fica só na pasta `realidade-mista/`, como você pediu.)
 O que não dá no navegador (para não prometer demais): mapear a sala/profundidade
 e esconder a tela atrás de objetos reais — isso é do headset.
 

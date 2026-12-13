@@ -5,7 +5,10 @@ vídeo de realidade mista do Meta Quest 3 — só com o celular, sem headset e s
 instalar nada. Base: o motor do `c20-camera.html` (MediaPipe Tasks Vision, mesma
 GPU/CPU e mesmo jeito de baixar modelo), que já funcionou no seu aparelho.
 
-Abre em: **https://eduardoikaros-stack.github.io/projetos/realidade-mista/**
+**Ainda NÃO está publicado** (pedido do Eduardo: nada no GitHub por enquanto).
+Para rodar agora: abra o arquivo `realidade-mista/index.html` no celular na mesma
+rede (ou sirva a pasta com um servidor local). A câmera precisa de `https://` ou
+de `localhost`; a prévia `previa.html` funciona até abrindo o arquivo direto.
 
 ---
 
