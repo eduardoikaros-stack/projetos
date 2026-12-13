@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>Mãos AR 2 · controle a aba com a mão</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05070d;color:#eaf4ff;overflow:hidden;
+    font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+  #palco{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #cam{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+
+  /* ------------------------- folha de vídeos ------------------------- */
+  #folha{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:10;background:rgba(6,13,23,.96);border:1px solid rgba(120,200,255,.26);
+    border-radius:18px;padding:12px;display:grid;gap:10px;max-height:72vh;overflow:auto;
+    backdrop-filter:blur(10px);touch-action:pan-y}
+  #folha h2{margin:0;font-size:14px;font-weight:800;color:#cfe9ff;display:flex;justify-content:space-between}
+  #folha .dica{font-size:11px;color:#8fb3cc}
+  #folha .linha{display:flex;gap:6px}
+  #folha input[type=url]{flex:1;min-width:0;background:rgba(255,255,255,.06);
+    border:1px solid rgba(140,210,255,.3);border-radius:12px;padding:10px;color:#eaf7ff;font:inherit;font-size:13px}
+  #folha button{border:1px solid rgba(140,210,255,.35);background:rgba(46,180,255,.14);color:#dff4ff;
+    border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;font-weight:800}
+  #folha button.principal{background:linear-gradient(135deg,#66f0ff,#2ee6a8);color:#04121a;border:0}
+  #folha .lista{display:grid;gap:6px}
+  #folha .item{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(140,210,255,.16);border-radius:12px;padding:8px 10px}
+  #folha .item .nome{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #folha .item .meta{font-size:10px;color:#86a8c2;display:block}
+  #folha .item button{padding:7px 10px;font-size:12px}
+  #folha .vazio{font-size:12px;color:#7d9db6;text-align:center;padding:6px}
+  #legenda{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:18px;
+    background:rgba(3,8,14,.86);backdrop-filter:blur(6px)}
+  #legenda .caixa{background:rgba(9,18,30,.98);border:1px solid rgba(120,200,255,.3);
+    border-radius:20px;padding:16px;max-width:420px;width:100%;max-height:86vh;overflow:auto}
+  #legenda h2{margin:0 0 4px;font-size:17px}
+  #legenda .sub{font-size:11.5px;color:#8fb3cc;margin-bottom:12px}
+  #legenda table{width:100%;border-collapse:collapse;font-size:12.5px}
+  #legenda td{padding:7px 4px;border-top:1px solid rgba(140,210,255,.12);vertical-align:top}
+  #legenda td:first-child{white-space:nowrap;font-weight:800;color:#9fe9ff;padding-right:10px}
+  #legenda .val{display:block;font-size:10.5px;color:#7fa8c4;font-weight:400;margin-top:2px}
+  #legenda .ao-vivo{margin-top:12px;padding:10px;border-radius:12px;background:rgba(46,180,255,.12);
+    font-size:12.5px;color:#cfeeff}
+  #legenda button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:13px;
+    font:inherit;font-weight:800;color:#04121a;background:linear-gradient(135deg,#66f0ff,#2ee6a8)}
+  #inicio{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:14px;
+    text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#0b1b2c,#05070d 70%)}
+  #inicio h1{margin:0;font-size:26px;letter-spacing:.5px}
+  #inicio p{margin:0;color:#a8c6dd;font-size:13.5px;max-width:340px;line-height:1.5}
+  #inicio button{margin:6px auto 0;border:0;border-radius:16px;padding:15px 30px;font:inherit;
+    font-size:17px;font-weight:800;color:#04121a;background:linear-gradient(135deg,#66f0ff,#2ee6a8)}
+  #inicio small{color:#7d9db6;font-size:11.5px}
+  #aviso{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:11;background:rgba(90,10,24,.94);border:1px solid rgba(255,90,110,.6);border-radius:14px;
+    padding:10px 12px;font-size:12.5px;display:none}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="palco"></canvas>
+<video id="cam" playsinline muted autoplay></video>
+<input id="arq" type="file" accept="video/*" multiple hidden>
+
+<section id="folha" hidden>
+  <h2>📁 Vídeos do celular <button id="bFechar" style="padding:4px 9px">✕</button></h2>
+  <div class="dica">Ficam guardados no aparelho. Link direto <b>.mp4</b> também serve;
+    YouTube e Instagram não deixam o navegador desenhar o vídeo.</div>
+  <div class="linha"><input id="campoLink" type="url" inputmode="url" placeholder="cole o link .mp4"></div>
+  <div class="linha">
+    <button class="principal" id="bEscolher" style="flex:1">📱 Escolher do celular</button>
+    <button id="bLink">🔗 Usar link</button>
+  </div>
+  <div class="lista" id="lista"></div>
+</section>
+<div id="aviso"></div>
+<button id="bAjuda" title="Comandos" style="position:fixed;top:10px;right:10px;z-index:9;
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(140,210,255,.4);
+  background:rgba(8,18,30,.82);color:#cfeeff;font:800 18px system-ui;font-size:18px">?</button>
+
+<section id="legenda" hidden>
+  <div class="caixa">
+    <h2>🖐️ Comandos</h2>
+    <div class="sub">Use a mão a uns 50–80 cm da câmera, com a palma virada para ela.</div>
+    <table>
+      <tr><td>Mão aberta</td><td>não pega nada — é a posição de descanso <span class="val">dedos esticados</span></td></tr>
+      <tr><td>Pinça</td><td><b>pega</b> e arrasta a aba (o cursor é a ponta da pinça) <span class="val">polegar + indicador encostados, indicador esticado</span></td></tr>
+      <tr><td>Mão fechada</td><td><b>pega</b> e arrasta também — mais fácil de acertar <span class="val">os quatro dedos dobrados</span></td></tr>
+      <tr><td>Dois dedos</td><td><b>pega</b> e arrasta (indicador + médio) <span class="val">os outros dois dobrados</span></td></tr>
+      <tr><td>Pegar na barra</td><td>arrastar para os lados muda o <b>tempo do vídeo</b></td></tr>
+      <tr><td>Tocar botão</td><td>pinça em cima do ▶ / ■ / 📁 dá play, para ou abre os vídeos</td></tr>
+      <tr><td>Abrir a mão</td><td><b>solta</b> a aba onde ela está</td></tr>
+      <tr><td>Dedo na tela</td><td>arrasta a aba e mexe no tempo também (sem mão)</td></tr>
+    </table>
+    <div class="ao-vivo" id="aoVivo">lendo a mão…</div>
+    <button id="bFecharLegenda">Entendi</button>
+  </div>
+</section>
+
+<section id="inicio">
+  <h1>🖐️ Mãos AR <b>2</b></h1>
+  <p>Abre a câmera e você controla a aba de vídeo com a mão:
+     pinça, mão fechada ou dois dedos seguram e arrastam.
+     Mão aberta solta. Braços em cruz no meio da tela seguram a aba.</p>
+  <button id="bComecar">▶ Começar</button>
+  <small>Precisa de https:// ou localhost. Nada é enviado para servidor.</small>
+</section>
+
+<script type="module">
+/* ============================================================
+   MÃOS AR 2 — controle a aba de vídeo com a mão (estilo Kinect,
+   sem infravermelho, só a câmera do celular).
+
+   Regras de ouro desta versão (para não repetir os bugs do 1):
+   · NENHUMA rotação. Nada de rotate(180deg). Tudo desenhado em pé.
+   · Espelho UMA vez só: a análise usa o quadro CRU e o espelho é aplicado
+     apenas ao converter ponto -> pixel (paraTela)
+     (senão a mão real fica de um lado e a malha do outro).
+   · O vídeo é desenhado por drawImage num retângulo recortado:
+     nunca se desenha o próprio canvas (fim do espelho infinito).
+   · Uma janela só, arrastável, 3/5 da largura da tela.
+   ============================================================ */
+
+const MODULO_MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs';
+const WASM_MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm';
+const MODELO = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const CACHE_MODELOS = 'maos-ar-v2-modelos';
+
+/* ------------------------------ utilidades ------------------------------ */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (a, b) => Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+const map = (v, a, b, c, d) => c + ((clamp(v, a, b) - a) / (b - a)) * (d - c);
+const agora = () => performance.now();
+
+/* ---------------------------- MATEMÁTICA (pura) ---------------------------- */
+/* Câmera -> tela, cobrindo a tela (object-fit: cover). Devolve onde desenhar
+   o quadro e nada mais. */
+function mapearQuadro(vw, vh, W, H) {
+  const va = vw / vh, sa = W / H;
+  let dw, dh;
+  if (va > sa) { dh = H; dw = H * va; } else { dw = W; dh = W / va; }
+  return { dw, dh, ox: (W - dw) / 2, oy: (H - dh) / 2 };
+}
+/* ponto normalizado do modelo (0..1) -> pixel da tela, com espelho opcional */
+function paraTela(p, mapa, W, espelho) {
+  const x = espelho ? (1 - p.x) : p.x;
+  return { x: mapa.ox + x * mapa.dw, y: mapa.oy + p.y * mapa.dh };
+}
+/* tamanho da aba: 3/5 da largura da tela, sem passar da altura útil */
+function tamanhoDaAba(W, H, aspecto, escala) {
+  const w = clamp(W * 0.6 * escala, W * 0.2, W * 0.94);
+  const hMax = H * 0.78;
+  let h = w / Math.max(0.3, aspecto);
+  let ww = w;
+  if (h > hMax) { h = hMax; ww = h * aspecto; }
+  return { w: ww, h };
+}
+/* aba com canto (cx,cy) e tamanho; guarda também a area da barra e botões */
+function montarAba(cx, cy, W, H, aspecto, escala) {
+  const { w, h } = tamanhoDaAba(W, H, aspecto, escala);
+  const x = clamp(cx - w / 2, -w * 0.15, W - w * 0.85);
+  const y = clamp(cy - h / 2, H * 0.04, H - h - H * 0.04);
+  const r = { x, y, w, h };
+  /* rodapé com teto: numa aba alta (vídeo em pé) ele não pode dominar */
+  const rodape = clamp(h * 0.14, 30, Math.min(48, w * 0.16));
+  const cyRod = y + h - rodape * 0.5;
+  const raio = Math.max(8, Math.min(14, rodape * 0.28));  // botão nunca vira bola gigante
+  return {
+    r,
+    rodape,
+    video: { x, y, w, h: h - rodape },
+    /* a barra ocupa o vão entre os botões da esquerda e o de abrir,
+       deixando um respiro para o tempo escrito em cima do fim dela */
+    barra: { x: x + w * 0.07 + raio * 4.9, y: cyRod,
+             w: Math.max(20, (x + w * 0.93 - raio) - raio * 1.6 - (x + w * 0.07 + raio * 4.9)),
+             h: Math.max(10, raio * 0.8) },
+    play: { x: x + w * 0.07 + raio, y: cyRod, r: raio },
+    parar: { x: x + w * 0.07 + raio * 3.4, y: cyRod, r: raio * 0.72 },
+    abrir: { x: x + w * 0.93 - raio, y: cyRod, r: raio * 0.9 },
+  };
+}
+function dentro(r, p, folga = 0) {
+  return p.x >= r.x - folga && p.x <= r.x + r.w + folga &&
+         p.y >= r.y - folga && p.y <= r.y + r.h + folga;
+}
+function dentroCirculo(c, p, folga = 0) {
+  return Math.sqrt((p.x - c.x) ** 2 + (p.y - c.y) ** 2) <= c.r + folga;
+}
+/* onde a mão encostou: qual parte da aba */
+function regiaoDaAba(aba, p) {
+  if (!aba) return 'fora';
+  if (dentroCirculo(aba.play, p, 10)) return 'play';
+  if (dentroCirculo(aba.parar, p, 10)) return 'parar';
+  if (dentroCirculo(aba.abrir, p, 12)) return 'abrir';
+  if (dentro(aba.barra, p, 12)) return 'barra';
+  if (dentro(aba.r, p, 6)) return 'corpo';
+  return 'fora';
+}
+/* posição do tempo na barra: 0..1 */
+function fracaoDaBarra(aba, p) {
+  if (!aba) return 0;
+  return clamp((p.x - aba.barra.x) / Math.max(1, aba.barra.w), 0, 1);
+}
+/* a barra é desenhada centrada em barra.y (não no topo) */
+function yDaBarra(aba) { return aba.barra.y; }
+function estaNaBarra(aba, y0, y1) {
+  // usado no desenho/limpeza: a barra precisa sumir suavemente
+  return { y0, y1 };
+}
+/* --------------------------- fim da matemática --------------------------- */
+
+/* ============================== A MÃO ==============================
+   21 pontos por mão (MediaPipe). 0 = pulso; pontas: 4 polegar, 8 indicador,
+   12 médio, 16 anelar, 20 mínimo. Tudo aqui é conta pura: dá para testar. */
+const PONTAS = [4, 8, 12, 16, 20];
+const JUNTAS = { 4: [3, 2], 8: [7, 6], 12: [11, 10], 16: [15, 14], 20: [19, 18] };
+
+function tamanhoDaMao(lm) {
+  /* escala robusta: largura entre os nós dos dedos ou pulso->médio.
+     Evita dividir por zero e não depende da distância da pessoa. */
+  const larg = dist(lm[5], lm[17]);
+  const comp = dist(lm[0], lm[9]);
+  return Math.max(0.008, larg * 1.0 + comp * 0.6);
+}
+
+function dedoEsticado(lm, ponta) {
+  const [a, b] = JUNTAS[ponta];
+  const base = dist(lm[0], lm[b]);
+  const alcance = dist(lm[0], lm[ponta]);
+  return alcance > base * 1.12;
+}
+
+/* Onde o polegar está encostando:
+   - na PONTA do indicador -> é pinça (gesto de precisão)
+   - na LATERAL/base do indicador -> é mão fechada
+   Sem essa distinção, as duas se confundiam (mão fechada dava "pinça"). */
+function ondeEncostaPolegar(lm, S) {
+  const naPonta = dist(lm[4], lm[8]) / S;
+  const naBase = Math.min(dist(lm[4], lm[5]), dist(lm[4], lm[6])) / S;
+  return { naPonta, naBase };
+}
+
+function metricasDaMao(lm) {
+  const S = tamanhoDaMao(lm);
+  /* pinça: polegar na ponta do indicador, normalizado pela mão */
+  const pinca = dist(lm[4], lm[8]) / S;
+  /* mão fechada: nenhuma ponta esticada e as pontas perto da palma */
+  const esticados = PONTAS.filter((p) => dedoEsticado(lm, p));
+  const palma = { x: (lm[0].x + lm[5].x + lm[17].x) / 3, y: (lm[0].y + lm[5].y + lm[17].y) / 3 };
+  const longeDaPalma = PONTAS.map((p) => dist(lm[p], palma) / S);
+  const mediaLonge = longeDaPalma.reduce((s, v) => s + v, 0) / PONTAS.length;
+  /* Fechada = os quatro dedos recolhidos na palma. É isso que se vê de
+     longe, independente de onde o polegar parou. */
+  const longas = [8, 12, 16, 20].map((p) => dist(lm[p], palma) / S);
+  const recolhidos = longas.every((d) => d < 1.15);
+  const encosta = ondeEncostaPolegar(lm, S);
+  const fechada = recolhidos;
+  /* dois dedos: indicador + médio esticados e os outros não */
+  const doisDedos = dedoEsticado(lm, 8) && dedoEsticado(lm, 12) &&
+    !dedoEsticado(lm, 16) && !dedoEsticado(lm, 20);
+  return {
+    S, pinca, fechada, doisDedos, esticados, encosta,
+    indicadorEsticado: dedoEsticado(lm, 8),
+    /* cursor: meio entre polegar e indicador (o "bico" da pinça) */
+    cursor: { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 },
+    palma,
+  };
+}
+
+/* Suavização por média exponencial, com mais peso quando a mão se move
+   rápido (segue a mão, mas não treme quando ela está parada). */
+function suavizar(anterior, atual, forca = 0.35) {
+  if (!anterior) return { x: atual.x, y: atual.y };
+  const mov = dist(anterior, atual);
+  const a = clamp(forca + mov * 14, forca, 0.92);
+  return { x: lerp(anterior.x, atual.x, a), y: lerp(anterior.y, atual.y, a) };
+}
+
+/* ------------------------- o que a mão está fazendo -------------------------
+   Estados: livre -> segurando (pinça/mão fechada/dois dedos) -> solta.
+   O "pegou" só dispara na transição, e o "soltou" idem: nunca fica
+   disparando sozinho a cada quadro. */
+function criarMao() {
+  return {
+    cursor: null,        // px da tela
+    cursorCru: null,
+    segurando: false,
+    modo: '',            // pinca | fechada | dois
+    desde: 0,
+    bloqueioAte: 0,      // ignora pega depois de soltar (evita tremor)
+    ultimoGesto: '',
+  };
+}
+
+function pegaAgora(met) {
+  /* Fechada vem primeiro: quando a mão fecha de verdade, o polegar encosta
+     na ponta do indicador e a "pinça" mediria quase zero — era o que fazia
+     fechar a mão não ter efeito nenhum. A pinça só ganha quando os outros
+     dedos estão recolhidos mas o polegar está na frente da ponta. */
+  /* PINÇA vem primeiro: na pinça os outros dedos também ficam recolhidos,
+     mas o INDICADOR está esticado com o polegar encostado nele. É o gesto
+     de precisão (o "cursor" do Kinect). */
+  if (met.indicadorEsticado && met.pinca < 0.45) return 'pinca';
+  /* FECHADA: os quatro dedos recolhidos (indicador dobrado também). */
+  if (met.fechada) return 'fechada';
+  if (met.doisDedos) return 'dois';
+  return '';
+}
+
+function atualizarMao(estado, met, mapa, W, espelho, t) {
+  const bruto = paraTela(met.cursor, mapa, W, espelho);
+  estado.cursorCru = bruto;
+  estado.cursor = suavizar(estado.cursor, bruto, 0.4);
+  const querPegar = pegaAgora(met, estado);
+  if (!estado.segurando && querPegar && t > estado.bloqueioAte) {
+    estado.segurando = true;
+    estado.modo = querPegar;
+    estado.desde = t;
+    return { inicio: true, modo: querPegar };
+  }
+  if (estado.segurando && querPegar === '') {
+    estado.segurando = false;
+    estado.modo = '';
+    estado.bloqueioAte = t + 220;
+    return { fim: true };
+  }
+  return {};
+}
+
+/* =========================== A JANELA DO VÍDEO ===========================
+   Começa em 3/5 da largura (pedido: "não atrapalhar a visão da câmera").
+   Se ninguém aparece na frente por um tempo, ela cresce (até 94%).
+   Quando alguém volta, ela encolhe de novo. */
+const janela = {
+  cx: 0, cy: 0,            // centro pedido (px)
+  escala: 1,               // 0.6 .. 1
+  escalaAlvo: 1,
+  ultimaGente: 0,
+  ampliada: false,
+};
+
+function alvoDeEscala(temGente, agora) {
+  if (temGente) return 1;
+  return agora - janela.ultimaGente > 2600 ? 1.35 : 1;
+}
+
+function passoJanela(agora, temGente) {
+  if (temGente) janela.ultimaGente = agora;
+  janela.escalaAlvo = alvoDeEscala(temGente, agora);
+  janela.escala = lerp(janela.escala, janela.escalaAlvo, 0.06);
+  if (Math.abs(janela.escala - janela.escalaAlvo) < 0.002) janela.escala = janela.escalaAlvo;
+  janela.ampliada = janela.escalaAlvo > 1.1;
+}
+
+/* Arrastar: guarda o deslocamento entre o cursor e o centro da aba, para a
+   aba não "pular" para debaixo do dedo quando você pega. */
+const arrasto = { ativo: false, dx: 0, dy: 0, naBarra: false };
+
+function comecarArrasto(aba, cursor) {
+  arrasto.ativo = true;
+  arrasto.dx = janela.cx - cursor.x;
+  arrasto.dy = janela.cy - cursor.y;
+  arrasto.naBarra = dentro(aba.barra, cursor, 14);
+}
+function moverArrasto(cursor) {
+  if (!arrasto.ativo) return;
+  janela.cx = cursor.x + arrasto.dx;
+  janela.cy = cursor.y + arrasto.dy;
+}
+function terminarArrasto() { arrasto.ativo = false; }
+
+/* ========================= REPOSITÓRIO DE VÍDEOS ========================= */
+const BANCO = { nome: 'maos-ar-videos', versao: 1, loja: 'videos' };
+function linkAceitavel(url) {
+  const t = String(url || '').trim();
+  if (!t) return { ok: false, motivo: 'Cole o link de um arquivo .mp4.' };
+  if (!/^https?:\/\//i.test(t)) return { ok: false, motivo: 'O link precisa começar com http:// ou https://' };
+  const proibidos = ['youtube.com', 'youtu.be', 'instagram.com', 'facebook.com', 'tiktok.com', 'kwai.com'];
+  if (proibidos.some((d) => t.toLowerCase().includes(d))) {
+    return { ok: false, motivo: 'YouTube/Instagram/TikTok não deixam o navegador desenhar o vídeo — use .mp4 ou um arquivo do celular.' };
+  }
+  return { ok: true };
+}
+function formatarTamanho(bytes) {
+  const b = Number(bytes) || 0;
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return Math.round(b / 1024) + ' KB';
+  return (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+}
+function formatarTempo(s) {
+  const t = Math.max(0, Number(s) || 0);
+  return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+}
+function abrirBanco() {
+  return new Promise((ok, erro) => {
+    if (!('indexedDB' in window)) return erro(new Error('este navegador não tem banco local'));
+    const req = indexedDB.open(BANCO.nome, BANCO.versao);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(BANCO.loja)) db.createObjectStore(BANCO.loja, { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => erro(req.error || new Error('não abriu o banco'));
+  });
+}
+const videos = {
+  async listar() {
+    const db = await abrirBanco();
+    return new Promise((ok, erro) => {
+      const req = db.transaction(BANCO.loja, 'readonly').objectStore(BANCO.loja).getAll();
+      req.onsuccess = () => { ok(req.result || []); db.close(); };
+      req.onerror = () => { erro(req.error); db.close(); };
+    });
+  },
+  async salvar(v) {
+    const db = await abrirBanco();
+    return new Promise((ok, erro) => {
+      const tx = db.transaction(BANCO.loja, 'readwrite');
+      const req = tx.objectStore(BANCO.loja).put({ ...v, criado: Date.now() });
+      req.onsuccess = () => ok(req.result);
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => { erro(tx.error); db.close(); };
+    });
+  },
+  async apagar(id) {
+    const db = await abrirBanco();
+    return new Promise((ok, erro) => {
+      const tx = db.transaction(BANCO.loja, 'readwrite');
+      tx.objectStore(BANCO.loja).delete(id);
+      tx.oncomplete = () => { db.close(); ok(true); };
+      tx.onerror = () => { erro(tx.error); db.close(); };
+    });
+  },
+};
+
+/* ================================ O APP ================================ */
+const palco = document.getElementById('palco');
+const ctx = palco.getContext('2d');
+const cam = document.getElementById('cam');
+const aviso = document.getElementById('aviso');
+const folha = document.getElementById('folha');
+
+const S = {
+  W: 0, H: 0, dpr: 1,
+  rodando: false,
+  espelho: true,           // câmera frontal: espelha UMA vez, na análise e no desenho
+  mapa: { dw: 0, dh: 0, ox: 0, oy: 0 },
+  mao: criarMao(),
+  detectadas: [],
+  temGente: false,
+  ultimoGesto: { x: 0, y: 0 },
+  fps: 0,
+  det: document.createElement('canvas'),
+  motor: null,
+  delegate: '',
+  video: { el: document.createElement('video'), pronto: false, nome: '', aspecto: 9 / 16 },
+};
+
+S.video.el.playsInline = true;
+S.video.el.loop = true;
+S.video.el.muted = true;
+S.video.el.preload = 'auto';
+
+function mostrarAviso(texto, ms = 3200) {
+  aviso.textContent = texto;
+  aviso.style.display = 'block';
+  clearTimeout(mostrarAviso._t);
+  mostrarAviso._t = setTimeout(() => { aviso.style.display = 'none'; }, ms);
+}
+
+function redimensionar() {
+  S.dpr = Math.min(2, window.devicePixelRatio || 1);
+  S.W = Math.round(innerWidth);
+  S.H = Math.round(innerHeight);
+  palco.width = Math.round(S.W * S.dpr);
+  palco.height = Math.round(S.H * S.dpr);
+  palco.style.width = S.W + 'px';
+  palco.style.height = S.H + 'px';
+  ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  if (!janela.cx) { janela.cx = S.W * 0.5; janela.cy = S.H * 0.44; }
+}
+addEventListener('resize', redimensionar);
+addEventListener('orientationchange', () => setTimeout(redimensionar, 250));
+
+/* ------------------------------ câmera ------------------------------ */
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ligarCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    mostrarAviso('Este navegador não deixa usar a câmera aqui. Abra por https:// ou localhost.', 6000);
+    return false;
+  }
+  const tentativas = [
+    { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    { facingMode: 'user' },
+    true,
+  ];
+  for (let i = 0; i < tentativas.length; i++) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: tentativas[i] });
+      cam.srcObject = stream;
+      await cam.play();
+      const real = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+      S.espelho = real ? real === 'user' : true;
+      try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+      return true;
+    } catch (e) {
+      await espera(400 + i * 450);
+    }
+  }
+  mostrarAviso('A câmera não abriu. Se outro app estiver usando, feche e toque na tela para tentar de novo.', 6000);
+  palco.addEventListener('pointerdown', () => ligarCamera(), { once: true });
+  return false;
+}
+
+/* ------------------------------ modelo ------------------------------ */
+async function baixarModelo() {
+  let cache = null;
+  try { cache = await caches.open(CACHE_MODELOS); } catch (e) {}
+  let resposta = cache ? await cache.match(MODELO) : null;
+  if (resposta) return new Uint8Array(await resposta.arrayBuffer());
+  const ctrl = new AbortController();
+  const relogio = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const r = await fetch(MODELO, { signal: ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const total = Number(r.headers.get('content-length')) || 0;
+    if (r.body && r.body.getReader && total) {
+      const leitor = r.body.getReader();
+      const pedacos = [];
+      let recebido = 0;
+      for (;;) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        pedacos.push(value);
+        recebido += value.length;
+        mostrarAviso('baixando modelo da mão ' + Math.round((recebido / total) * 100) + '%', 1200);
+      }
+      resposta = new Response(new Blob(pedacos));
+    } else resposta = r;
+    if (cache) { try { await cache.put(MODELO, resposta.clone()); } catch (e) {} }
+    return new Uint8Array(await resposta.arrayBuffer());
+  } finally { clearTimeout(relogio); }
+}
+
+async function carregarMotor() {
+  if (S.motor) return S.motor;
+  mostrarAviso('carregando motor da mão…', 2000);
+  const vision = await import(MODULO_MP);
+  const fileset = await vision.FilesetResolver.forVisionTasks(WASM_MP);
+  const buffer = await baixarModelo();
+  for (const delegate of ['GPU', 'CPU']) {
+    try {
+      S.motor = await vision.HandLandmarker.createFromOptions(fileset, {
+        runningMode: 'VIDEO',
+        numHands: 2,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+        baseOptions: { modelAssetBuffer: buffer, delegate },
+      });
+      S.delegate = delegate;
+      return S.motor;
+    } catch (e) {
+      if (delegate === 'GPU') mostrarAviso('GPU não deu, usando CPU…', 1600);
+    }
+  }
+  throw new Error('não consegui abrir o modelo da mão');
+}
+
+/* ================================ DESENHO ================================
+   Ordem: câmera -> aba (vídeo, controles) -> mão -> HUD.
+   Nada de rotate: tudo em pé. Espelho aplicado uma vez, no drawImage. */
+function desenharCamera() {
+  const W = S.W, H = S.H;
+  if (cam.readyState >= 2 && cam.videoWidth) {
+    S.mapa = mapearQuadro(cam.videoWidth, cam.videoHeight, W, H);
+    ctx.save();
+    if (S.espelho) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(cam, S.mapa.ox, S.mapa.oy, S.mapa.dw, S.mapa.dh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#070b13';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(150,200,235,.65)';
+    ctx.font = '600 14px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('abrindo a câmera…', W / 2, H / 2);
+  }
+}
+
+function cantosArredondados(r, raio) {
+  const c = ctx;
+  c.beginPath();
+  c.moveTo(r.x + raio, r.y);
+  c.lineTo(r.x + r.w - raio, r.y);
+  c.quadraticCurveTo(r.x + r.w, r.y, r.x + r.w, r.y + raio);
+  c.lineTo(r.x + r.w, r.y + r.h - raio);
+  c.quadraticCurveTo(r.x + r.w, r.y + r.h, r.x + r.w - raio, r.y + r.h);
+  c.lineTo(r.x + raio, r.y + r.h);
+  c.quadraticCurveTo(r.x, r.y + r.h, r.x, r.y + r.h - raio);
+  c.lineTo(r.x, r.y + raio);
+  c.quadraticCurveTo(r.x, r.y, r.x + raio, r.y);
+  c.closePath();
+}
+
+/* desenha a imagem do vídeo esticada dentro de um retângulo, só com recorte */
+function desenharVideoNoRetangulo(v, r) {
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || !vh) return false;
+  const va = vw / vh, ra = r.w / r.h;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (va > ra) { sw = vh * ra; sx = (vw - sw) / 2; }      // corta os lados
+  else { sh = vw / ra; sy = (vh - sh) / 2; }              // corta em cima/embaixo
+  ctx.save();
+  cantosArredondados(r, Math.min(22, r.w * 0.06));
+  ctx.clip();
+  ctx.drawImage(v, sx, sy, sw, sh, r.x, r.y, r.w, r.h);
+  ctx.restore();
+  return true;
+}
+
+let abaDesenhada = null;
+function desenharAba() {
+  const aspecto = S.video.aspecto || 9 / 16;
+  const aba = montarAba(janela.cx, janela.cy, S.W, S.H, aspecto, janela.escala);
+  abaDesenhada = aba;
+  const { r } = aba;
+
+  // sombra e vidro
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.55)';
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 8;
+  cantosArredondados(r, Math.min(22, r.w * 0.06));
+  ctx.fillStyle = 'rgba(9,17,29,.72)';
+  ctx.fill();
+  ctx.restore();
+
+  // vídeo
+  let temVideo = false;
+  if (S.video.pronto) temVideo = desenharVideoNoRetangulo(S.video.el, aba.video);
+  if (!temVideo) desenharEspera(aba.video);
+
+  // barra de baixo: play, parar, tempo, abrir
+  ctx.save();
+  cantosArredondados({ ...aba.video, h: aba.video.h + 2 }, 0);
+  ctx.fillStyle = 'rgba(8,15,26,.55)';
+  ctx.fillRect(r.x, r.y + r.h - aba.rodape, r.w, aba.rodape);
+  ctx.restore();
+
+  desenharBotao(aba.play, S.video.el.paused ? '▶' : '❚❚');
+  desenharBotao(aba.parar, '■');
+  desenharBotao(aba.abrir, '📁');
+
+  // barra de tempo
+  const b = aba.barra;
+  const dur = Number.isFinite(S.video.el.duration) ? S.video.el.duration : 0;
+  const prog = dur ? clamp(S.video.el.currentTime / dur, 0, 1) : 0;
+  const lw = Math.max(4, b.h);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  ctx.lineWidth = lw;
+  const yBarra = b.y;   // b.y já é o centro da barra
+  ctx.beginPath();
+  ctx.moveTo(b.x, yBarra);
+  ctx.lineTo(b.x + b.w, yBarra);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,230,255,.95)';
+  ctx.beginPath();
+  ctx.moveTo(b.x, yBarra);
+  ctx.lineTo(b.x + b.w * prog, yBarra);
+  ctx.stroke();
+  ctx.fillStyle = '#eafaff';
+  ctx.beginPath();
+  ctx.arc(b.x + b.w * prog, yBarra, lw * 0.9, 0, 7);
+  ctx.fill();
+
+  // tempo escrito
+  ctx.fillStyle = 'rgba(210,238,255,.92)';
+  ctx.font = `600 ${Math.max(9, aba.rodape * 0.26)}px system-ui,sans-serif`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(formatarTempo(S.video.el.currentTime) + ' / ' + formatarTempo(dur),
+    r.x + r.w * 0.86, r.y + r.h - aba.rodape * 0.5);
+
+  // borda da aba (brilha quando está sendo arrastada)
+  ctx.save();
+  cantosArredondados(r, Math.min(22, r.w * 0.06));
+  ctx.lineWidth = arrasto.ativo ? 3 : 1.5;
+  ctx.strokeStyle = arrasto.ativo ? 'rgba(120,240,255,.95)' : 'rgba(150,225,255,.5)';
+  ctx.stroke();
+  ctx.restore();
+
+  if (janela.ampliada) {
+    ctx.fillStyle = 'rgba(150,225,255,.55)';
+    ctx.font = '600 11px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('tela ampliada · ninguém na frente', r.x + r.w / 2, r.y - 10);
+  }
+  return aba;
+}
+
+function desenharBotao(c, icone) {
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, c.r, 0, 7);
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(190,240,255,.75)';
+  ctx.lineWidth = Math.max(1.4, c.r * 0.12);
+  ctx.stroke();
+  ctx.fillStyle = '#e8f8ff';
+  ctx.font = `700 ${Math.max(9, c.r * 0.95)}px system-ui,sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(icone, c.x, c.y + c.r * 0.04);
+}
+
+function desenharEspera(r) {
+  ctx.save();
+  cantosArredondados(r, Math.min(22, r.w * 0.06));
+  ctx.clip();
+  ctx.fillStyle = 'rgba(12,26,42,.9)';
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.fillStyle = 'rgba(230,248,255,.95)';
+  ctx.textAlign = 'center';
+  ctx.font = `800 ${Math.max(14, r.w * 0.09)}px system-ui,sans-serif`;
+  ctx.fillText('MÃOS AR 2', r.x + r.w / 2, r.y + r.h * 0.44);
+  ctx.font = `600 ${Math.max(11, r.w * 0.038)}px system-ui,sans-serif`;
+  ctx.fillStyle = 'rgba(175,215,245,.85)';
+  ctx.fillText('toque em 📁 para escolher um vídeo', r.x + r.w / 2, r.y + r.h * 0.44 + Math.max(18, r.w * 0.07));
+  ctx.restore();
+}
+
+/* ------------------------------- a mão ------------------------------- */
+const LIGACOES = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8],
+  [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16],
+  [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
+];
+function desenharMao(lm, met, pegando) {
+  const W = S.W, mapa = S.mapa, esp = S.espelho;
+  const pts = lm.map((p) => paraTela(p, mapa, W, esp));
+  const cor = pegando ? 'rgba(120,240,255,' : 'rgba(160,230,255,';
+  ctx.save();
+  // palma translúcida (malha)
+  ctx.beginPath();
+  const palmaIds = [0, 5, 9, 13, 17];
+  palmaIds.forEach((i, k) => (k ? ctx.lineTo(pts[i].x, pts[i].y) : ctx.moveTo(pts[i].x, pts[i].y)));
+  ctx.closePath();
+  ctx.fillStyle = cor + '0.16)';
+  ctx.fill();
+  // ossos
+  ctx.strokeStyle = cor + '0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (const [a, b] of LIGACOES) {
+    ctx.moveTo(pts[a].x, pts[a].y);
+    ctx.lineTo(pts[b].x, pts[b].y);
+  }
+  ctx.stroke();
+  // pontas
+  for (const p of PONTAS) {
+    ctx.beginPath();
+    ctx.arc(pts[p].x, pts[p].y, 3.2, 0, 7);
+    ctx.fillStyle = cor + '0.9)';
+    ctx.fill();
+  }
+  // junta da pinça: um anel no ponto de pega
+  if (met.pinca < 0.75) {
+    const c = paraTela(met.cursor, mapa, W, esp);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 9 + (1 - met.pinca) * 8, 0, 7);
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function desenharCursor() {
+  const c = S.mao.cursor;
+  if (!c) return;
+  const raio = S.mao.segurando ? 13 : 9;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, raio, 0, 7);
+  ctx.fillStyle = S.mao.segurando ? 'rgba(120,240,255,.42)' : 'rgba(255,255,255,.24)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(235,252,255,.95)';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, 2.6, 0, 7);
+  ctx.fillStyle = '#f2fdff';
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ------------------------------ HUD ------------------------------ */
+function desenharHud() {
+  const p = ctx;
+  p.save();
+  p.font = '600 12px system-ui,sans-serif';
+  p.textAlign = 'left';
+  p.textBaseline = 'middle';
+  const met = S.metUltima;
+  const gestoAgora = !met ? 'nenhuma mão'
+    : met.fechada ? 'MÃO FECHADA'
+    : met.doisDedos ? 'DOIS DEDOS'
+    : (met.indicadorEsticado && met.pinca < 0.45) ? 'PINÇA'
+    : met.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
+  const linhas = [
+    Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
+    S.video.pronto ? (S.video.el.paused ? '⏸ pausado' : '▶ tocando') : 'sem vídeo',
+    'mão: ' + gestoAgora + (S.mao.segurando ? '  ✊ segurando' : ''),
+    met ? `pinca ${met.pinca.toFixed(2)} · ind ${met.indicadorEsticado ? 'sim' : 'não'}` : 'aponte a mão para a câmera',
+  ];
+  const alt = 20, larg = 250;
+  p.fillStyle = 'rgba(6,12,22,.62)';
+  cantosArredondados({ x: 8, y: 8, w: larg, h: alt * linhas.length + 10 }, 12);
+  p.fill();
+  p.fillStyle = 'rgba(200,235,255,.9)';
+  linhas.forEach((t, i) => p.fillText(t, 18, 8 + 10 + alt * i + alt / 2 - 2));
+  // botão de vídeos quando a aba está pequena/escondida
+  p.restore();
+}
+
+/* =========================== AÇÕES NA TELA =========================== */
+function acaoBotao(qual) {
+  if (qual === 'play') {
+    if (!S.video.pronto) { abrirFolha(); return; }
+    if (S.video.el.paused) { S.video.el.play().catch(() => {}); mostrarAviso('▶ tocando', 900); }
+    else { S.video.el.pause(); mostrarAviso('⏸ pausado', 900); }
+  } else if (qual === 'parar') {
+    S.video.el.pause();
+    S.video.el.currentTime = 0;
+    mostrarAviso('■ parado', 900);
+  } else if (qual === 'abrir') {
+    abrirFolha();
+  }
+}
+
+function usarCursor(aba, gesto) {
+  const c = S.mao.cursor;
+  if (!c) return;
+  if (gesto.inicio) {
+    const regiao = regiaoDaAba(aba, c);
+    if (regiao === 'play' || regiao === 'parar' || regiao === 'abrir') {
+      acaoBotao(regiao);
+      S.mao.bloqueioAte = agora() + 260;   // não repete o botão
+      return;
+    }
+    if (regiao === 'barra') {
+      arrasto.ativo = true;
+      arrasto.dx = 0; arrasto.dy = 0;
+      arrasto.naBarra = true;
+      const f = fracaoDaBarra(aba, c);
+      if (S.video.pronto && Number.isFinite(S.video.el.duration)) {
+        S.video.el.currentTime = f * S.video.el.duration;
+      }
+      return;
+    }
+    if (regiao === 'corpo' || regiao === 'fora') comecarArrasto(aba, c);
+    return;
+  }
+  if (gesto.fim) {
+    if (arrasto.ativo) terminarArrasto();
+    return;
+  }
+  if (!S.mao.segurando) return;
+  if (arrasto.ativo && arrasto.naBarra) {
+    const f = fracaoDaBarra(aba, c);
+    if (S.video.pronto && Number.isFinite(S.video.el.duration)) {
+      S.video.el.currentTime = f * S.video.el.duration;
+      mostrarAviso('⏱ ' + formatarTempo(S.video.el.currentTime), 700);
+    }
+    return;
+  }
+  if (arrasto.ativo) moverArrasto(c);
+}
+
+/* ============================ TOQUES NA TELA ============================ */
+palco.addEventListener('pointerdown', (e) => {
+  const p = { x: e.clientX, y: e.clientY };
+  const aba = abaDesenhada;
+  if (!aba) { abrirFolha(); return; }
+  const regiao = regiaoDaAba(aba, p);
+  if (regiao !== 'fora') { acaoBotao(regiao); return; }
+  // fora da aba: arrasta a aba com o dedo (útil sem mão na frente)
+  arrasto.ativo = true;
+  arrasto.dx = janela.cx - p.x;
+  arrasto.dy = janela.cy - p.y;
+  arrasto.naBarra = false;
+  palco.setPointerCapture?.(e.pointerId);
+});
+palco.addEventListener('pointermove', (e) => {
+  if (!arrasto.ativo) return;
+  if (arrasto.naBarra) {
+    const aba = abaDesenhada;
+    if (aba && S.video.pronto && Number.isFinite(S.video.el.duration)) {
+      S.video.el.currentTime = fracaoDaBarra(aba, { x: e.clientX, y: e.clientY }) * S.video.el.duration;
+    }
+    return;
+  }
+  janela.cx = e.clientX + arrasto.dx;
+  janela.cy = e.clientY + arrasto.dy;
+});
+addEventListener('pointerup', () => { arrasto.ativo = false; });
+addEventListener('pointercancel', () => { arrasto.ativo = false; });
+
+/* ========================= A FOLHA DE VÍDEOS ========================= */
+function abrirFolha() {
+  if (!folha.hidden) { folha.hidden = true; return; }
+  folha.hidden = false;
+  pintarLista();
+}
+function fecharFolha() { folha.hidden = true; }
+
+async function pintarLista() {
+  const lista = document.getElementById('lista');
+  lista.innerHTML = '';
+  let itens = [];
+  try { itens = await videos.listar(); } catch (e) { itens = []; }
+  itens.sort((a, b) => (b.criado || 0) - (a.criado || 0));
+  if (!itens.length) {
+    const v = document.createElement('div');
+    v.className = 'vazio';
+    v.textContent = 'Nenhum vídeo guardado ainda.';
+    lista.appendChild(v);
+    return;
+  }
+  for (const v of itens) {
+    const item = document.createElement('div');
+    item.className = 'item';
+    const nome = document.createElement('div');
+    nome.className = 'nome';
+    nome.textContent = v.nome || 'vídeo';
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = [v.tamanho ? formatarTamanho(v.tamanho) : '', v.url ? 'link' : 'no aparelho']
+      .filter(Boolean).join(' · ');
+    nome.appendChild(meta);
+    const tocar = document.createElement('button');
+    tocar.textContent = '▶';
+    tocar.onclick = () => { tocarVideo(v); fecharFolha(); };
+    const apagar = document.createElement('button');
+    apagar.textContent = '✕';
+    apagar.onclick = async () => {
+      if (v.id != null) { try { await videos.apagar(v.id); } catch (e) {} }
+      pintarLista();
+    };
+    item.append(nome, tocar, apagar);
+    lista.appendChild(item);
+  }
+}
+
+function tocarVideo(v) {
+  const el = S.video.el;
+  el.pause();
+  el.src = v.blob ? URL.createObjectURL(v.blob) : v.url;
+  el.muted = true;
+  el.play().catch(() => {});
+  S.video.pronto = true;
+  S.video.nome = v.nome || 'vídeo';
+  el.onloadedmetadata = () => {
+    if (el.videoWidth && el.videoHeight) {
+      S.video.aspecto = clamp(el.videoWidth / el.videoHeight, 0.4, 2.4);
+      // a aba não pode ficar maior do que a tela
+      const { w, h } = tamanhoDaAba(S.W, S.H, S.video.aspecto, 1);
+      janela.cx = S.W / 2;
+      janela.cy = clamp(S.H * 0.44, h / 2 + 8, S.H - h / 2 - 8);
+      mostrarAviso('📺 ' + S.video.nome, 1600);
+    }
+  };
+  el.onerror = () => {
+    S.video.pronto = false;
+    mostrarAviso('Esse vídeo não abriu. Use .mp4 direto ou um arquivo do celular.', 5000);
+  };
+}
+
+document.getElementById('bFechar').onclick = fecharFolha;
+document.getElementById('bEscolher').onclick = () => document.getElementById('arq').click();
+document.getElementById('bLink').onclick = async () => {
+  const campo = document.getElementById('campoLink');
+  const teste = linkAceitavel(campo.value);
+  if (!teste.ok) { mostrarAviso(teste.motivo, 4500); return; }
+  await videos.salvar({ nome: (campo.value.split('/').pop() || 'link').split('?')[0], url: campo.value.trim(), tamanho: 0 }).catch(() => {});
+  campo.value = '';
+  pintarLista();
+  mostrarAviso('🔗 link guardado na lista', 1800);
+};
+document.getElementById('arq').onchange = async (e) => {
+  const arquivos = [...(e.target.files || [])];
+  e.target.value = '';
+  if (!arquivos.length) return;
+  for (const f of arquivos) {
+    mostrarAviso('guardando ' + f.name + '…', 1500);
+    try { await videos.salvar({ nome: f.name, tamanho: f.size, blob: f }); }
+    catch (err) { mostrarAviso('Não consegui guardar ' + f.name, 4000); }
+  }
+  const itens = await videos.listar().catch(() => []);
+  if (itens.length) { tocarVideo(itens.sort((a, b) => (b.criado || 0) - (a.criado || 0))[0]); fecharFolha(); }
+  else pintarLista();
+};
+
+/* ============================== O LAÇO ============================== */
+let ultimoTs = -1;
+let ultimaDeteccao = 0;
+const INTERVALO_DETECCAO = 120;   // ms entre análises (mantém o desenho leve)
+
+function quadro(t) {
+  requestAnimationFrame(quadro);
+  if (!S.rodando) return;
+  const W = S.W, H = S.H;
+  if (ultimoTs > 0) S.fps = S.fps * 0.9 + (1000 / Math.max(1, t - ultimoTs)) * 0.1;
+  ultimoTs = t;
+
+  desenharCamera();
+
+  // ----- detecta (quadro cru, reduzido). Espelhar aqui e de novo em paraTela
+  //       fazia a tela andar para o lado OPOSTO à mão (bug relatado).
+  if (S.motor && cam.readyState >= 2 && cam.videoWidth && t - ultimaDeteccao > INTERVALO_DETECCAO) {
+    ultimaDeteccao = t;
+    try {
+      const escala = 480 / Math.max(cam.videoWidth, cam.videoHeight);
+      const dw = Math.max(2, Math.round(cam.videoWidth * escala));
+      const dh = Math.max(2, Math.round(cam.videoHeight * escala));
+      if (S.det.width !== dw || S.det.height !== dh) { S.det.width = dw; S.det.height = dh; }
+      const d = S.det.getContext('2d');
+      d.setTransform(1, 0, 0, 1, 0, 0);
+      d.clearRect(0, 0, dw, dh);
+      d.drawImage(cam, 0, 0, dw, dh);   // CRU: o espelho é aplicado depois, uma vez só
+      const ts = Math.max(Math.round(t), ultimoTs + 1);
+      const r = S.motor.detectForVideo(S.det, ts);
+      S.detectadas = (r.landmarks || []).map((lm) => lm.map((p) => ({ x: p.x, y: p.y, z: p.z })));
+    } catch (e) {
+      S.detectadas = [];
+    }
+  }
+
+  const temMao = S.detectadas.length > 0;
+  S.temGente = temMao;
+  passoJanela(t, temMao);
+
+  // ----- aba + mão
+  const aba = desenharAba();
+  let metPrincipal = null;
+  if (temMao) {
+    const lm = S.detectadas[0];
+    metPrincipal = metricasDaMao(lm);
+    S.metUltima = metPrincipal;
+    const gesto = atualizarMao(S.mao, metPrincipal, S.mapa, W, S.espelho, t);
+    usarCursor(aba, gesto);
+  } else {
+    S.mao.cursor = null;
+    S.metUltima = null;
+    if (arrasto.ativo && !arrasto.naBarra) terminarArrasto();
+    S.mao.segurando = false;
+  }
+
+  // ----- desenha as mãos por cima
+  for (const lm of S.detectadas) {
+    const met = metricasDaMao(lm);
+    desenharMao(lm, met, S.mao.segurando);
+  }
+  desenharCursor();
+  desenharHud();
+}
+
+/* ============================== INÍCIO ============================== */
+async function iniciar() {
+  document.getElementById('inicio').hidden = true;
+  redimensionar();
+  S.rodando = true;
+  requestAnimationFrame(quadro);
+  const ok = await ligarCamera();
+  if (!ok) return;
+  try { await carregarMotor(); } catch (e) { mostrarAviso('Modelo da mão não abriu: confira a internet e recarregue.', 6000); }
+  mostrarAviso('mão aberta = livre · pinça, mão fechada ou 2 dedos = pegar e arrastar', 4200);
+  // se já existe vídeo guardado, usa o mais novo
+  const itens = await videos.listar().catch(() => []);
+  if (itens.length) tocarVideo(itens.sort((a, b) => (b.criado || 0) - (a.criado || 0))[0]);
+}
+document.getElementById('bAjuda').onclick = () => abrirLegenda();
+document.getElementById('bFecharLegenda').onclick = () => { document.getElementById('legenda').hidden = true; };
+function abrirLegenda() {
+  document.getElementById('legenda').hidden = false;
+  atualizarAoVivo();
+}
+/* texto ao vivo dentro da legenda: mostra exatamente o que está sendo lido,
+   para o Eduardo ver se o gesto dele está sendo reconhecido */
+function atualizarAoVivo() {
+  const alvo = document.getElementById('aoVivo');
+  if (!alvo) return;
+  if (document.getElementById('legenda').hidden) return;
+  const m = S.metUltima;
+  if (!m) { alvo.textContent = 'nenhuma mão no quadro · aponte a palma para a câmera'; }
+  else {
+    const gesto = m.fechada ? 'MÃO FECHADA' : m.doisDedos ? 'DOIS DEDOS'
+      : (m.indicadorEsticado && m.pinca < 0.45) ? 'PINÇA' : m.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
+    alvo.innerHTML = `lendo agora: <b>${gesto}</b><br>
+      pinça ${m.pinca.toFixed(2)} (pega abaixo de 0,45 com indicador esticado) ·
+      indicador ${m.indicadorEsticado ? 'esticado' : 'dobrado'} ·
+      dedos longe da palma ${m.fechada ? 'recolhidos' : 'soltos'}`;
+  }
+  setTimeout(atualizarAoVivo, 300);
+}
+document.getElementById('bComecar').onclick = () => iniciar();
+redimensionar();
+</script>
+</body>
+</html>

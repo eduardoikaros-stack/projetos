@@ -32,7 +32,7 @@ const pegar = (de, ate) => {
 const iniMat = fonte.indexOf('MATEMÁTICA'), fimMat = fonte.indexOf('fim da matemática');
 const codMat = fonte.slice(fonte.lastIndexOf('/*', iniMat), fonte.lastIndexOf('/*', fimMat));
 const G = new Function('const clamp=(v,a,b)=>(v<a?a:v>b?b:v);const rad=(d)=>d*Math.PI/180;const hypot=Math.hypot;'
-  + codMat + '\nreturn {quadDaTela,focalPx,afimTriangulo};')();
+  + codMat + '\nreturn {quadDaTela,focalPx,afimTriangulo,larguraQueCabe};')();
 /* 2) estilo + palma/dedos (o mesmo pintor da silhueta) */
 const DEDOS_TXT = pegar('const DEDOS = [', 'const ESTILOS = [');
 const ESTILOS_TXT = pegar('const ESTILOS = [', '/* ============================== elementos');
@@ -101,7 +101,9 @@ function desenhar(t) {
 
   // --- tela virtual (mesma projeção do app)
   const foco = G.focalPx(h, 55);
-  const q = G.quadDaTela({ wM: 0.95, dist: 1.35, escala: 1, aspecto: 9 / 16, panX: 0, panY: -h * 0.12 },
+  const aspecto = 9 / 16;
+  const wM = G.larguraQueCabe(aspecto, 1.15, 55);
+  const q = G.quadDaTela({ wM, dist: 1.15, escala: 1, aspecto, panX: 0, panY: -h * 0.02 },
     { w: 1, x: 0, y: 0, z: 0 }, foco, w / 2, h / 2);
   if (q) {
     c.save();
@@ -135,6 +137,40 @@ function desenhar(t) {
     c.fillRect(cx - larg * 0.35, by, larg * 0.7, Math.max(2, larg * 0.008));
     c.fillStyle = 'rgba(110,235,255,.9)';
     c.fillRect(cx - larg * 0.35, by, larg * 0.7 * ((t / 5000) % 1), Math.max(2, larg * 0.008));
+    // controles (barra de tempo + play + parar) iguais aos do app
+    const bil = (u, v) => {
+      const tx = q[0].x + (q[1].x - q[0].x) * u, ty = q[0].y + (q[1].y - q[0].y) * u;
+      const bx = q[3].x + (q[2].x - q[3].x) * u, by = q[3].y + (q[2].y - q[3].y) * u;
+      return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
+    };
+    const bar = 0.775, b0 = bil(0.085, bar), b1 = bil(0.915, bar);
+    const prog = 0.42, bp = bil(0.085 + 0.83 * prog, bar);
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(255,255,255,.22)';
+    c.lineWidth = Math.max(3, larg * 0.016);
+    c.beginPath(); c.moveTo(b0.x, b0.y); c.lineTo(b1.x, b1.y); c.stroke();
+    c.strokeStyle = 'rgba(140,225,255,.95)';
+    c.beginPath(); c.moveTo(b0.x, b0.y); c.lineTo(bp.x, bp.y); c.stroke();
+    c.fillStyle = '#eaf9ff';
+    c.beginPath(); c.arc(bp.x, bp.y, Math.max(3, larg * 0.016), 0, 7); c.fill();
+    for (const [u, v, r, icone] of [[0.5, 0.90, 0.055, 'pause'], [0.88, 0.90, 0.04, 'stop']]) {
+      const p = bil(u, v);
+      const rr = larg * r;
+      c.beginPath(); c.arc(p.x, p.y, rr, 0, 7);
+      c.fillStyle = 'rgba(255,255,255,.14)'; c.fill();
+      c.strokeStyle = 'rgba(190,240,255,.75)'; c.lineWidth = Math.max(1.2, rr * 0.12); c.stroke();
+      c.fillStyle = '#dff4ff';
+      if (icone === 'pause') {
+        c.fillRect(p.x - rr * 0.30, p.y - rr * 0.42, rr * 0.22, rr * 0.84);
+        c.fillRect(p.x + rr * 0.10, p.y - rr * 0.42, rr * 0.22, rr * 0.84);
+      } else c.fillRect(p.x - rr * 0.34, p.y - rr * 0.34, rr * 0.68, rr * 0.68);
+    }
+    c.fillStyle = 'rgba(190,225,245,.9)';
+    c.font = `600 ${Math.max(8, larg * 0.026)}px system-ui,sans-serif`;
+    c.textAlign = 'center';
+    const tempo = bil(0.5, 0.70);
+    c.fillText('0:52 / 2:04', tempo.x, tempo.y);
+
     c.strokeStyle = 'rgba(150,230,255,.6)';
     c.lineWidth = Math.max(1.5, w / 700);
     c.beginPath();
@@ -143,6 +179,22 @@ function desenhar(t) {
     c.closePath();
     c.stroke();
     c.restore();
+  }
+
+  // --- CURSOR PREVIA: mostra o mouse de dois dedos indo e voltando na barra
+  {
+    const bil = (u, v) => {
+      const tx = q[0].x + (q[1].x - q[0].x) * u, ty = q[0].y + (q[1].y - q[0].y) * u;
+      const bx = q[3].x + (q[2].x - q[3].x) * u, by = q[3].y + (q[2].y - q[3].y) * u;
+      return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
+    };
+    const ciclo = (t / 4200) % 1;
+    const u = 0.18 + 0.64 * (ciclo < 0.5 ? ciclo * 2 : 2 - ciclo * 2);
+    const p = bil(u, 0.775);
+    c.beginPath(); c.arc(p.x, p.y, Math.max(9, Math.abs(q[1].x - q[0].x) * 0.035), 0, 7);
+    c.fillStyle = 'rgba(120,240,255,.35)'; c.fill();
+    c.strokeStyle = 'rgba(232,250,255,.95)'; c.lineWidth = 2.5; c.stroke();
+    c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fillStyle = '#eafaff'; c.fill();
   }
 
   // --- mãos (mesma silhueta do app, com o mesmo pipeline de recorte)

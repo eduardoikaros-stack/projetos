@@ -21,7 +21,10 @@ de `localhost`; a prévia `previa.html` funciona até abrindo o arquivo direto.
 | **Ancoragem (giroscópio)** | Botão 🎯 grava a posição do celular; girar/apontar o celular move a tela ao contrário, como se ela estivesse parada na sala. |
 | **Oclusão** | A mão é desenhada **depois** da tela: ela passa na frente, exatamente o efeito do vídeo. |
 | **Pinça** | Encostar polegar + indicador (🤏) **pega** a tela e arrasta. Duas mãos pinçando = **zoom** e mover. |
-| **Vídeo na tela** | Botão 📺 aceita link direto `.mp4` ou arquivo do celular. Sem vídeo, ela mostra uma tela de demonstração animada. |
+| **Repositório de vídeos** | Botão 📺 abre a lista de vídeos **guardados no próprio aparelho** (não vai para servidor). Dá para escolher vários arquivos do celular ou colar link direto `.mp4`. Sem vídeo, a tela mostra uma demonstração animada. |
+| **Dois dedos = mouse** | Com as duas mãos no quadro, aparece um cursor no meio dos dois indicadores. Tocar num botão da tela dá play/pause ou parar; tocar no meio do vídeo também. |
+| **Segurar 2 dedos no tempo** | Com o cursor em cima da barra de tempo, **arrastar** muda o play (igual a barra do YouTube). O tempo aparece escrito (`0:52 / 2:04`). |
+| **Câmera** | Começa na **frontal** (você se vê, igual ao vídeo do Quest). 🔄 troca para a traseira; se a câmera estiver ocupada por outro app, ele tenta de novo e explica o que fazer. |
 | **Estilos** | Botão 🖐️ alterna o traço: **Quest** (vidro neutro), **Neon** e **Osso**. *(O vídeo usa o Quest.)* |
 | **Ajustes** | ⚙️ distância, tamanho, campo de visão da câmera, grossura da mão, ligar/desligar esqueleto e giroscópio. Tudo fica salvo no aparelho. |
 
@@ -37,7 +40,8 @@ Tudo roda no próprio celular: nada de vídeo saindo para servidor. O modelo da 
 3. Levante a mão para a câmera: a malha entra sozinha.
 4. Toque em 🎯 para **ancorar** a tela no lugar.
 5. 🤏 polegar + indicador encostados = pegar e arrastar; duas mãos = zoom.
-6. 📺 para colocar um vídeo seu na tela.
+6. 📺 para abrir o repositório e escolher um vídeo do celular (fica guardado para a próxima).
+7. 🖐️ em **dois dedos**: o cursor aparece no meio dos indicadores — toque nos botões para dar play, ou segure na barra de tempo e arraste.
 
 ### Câmera frontal ou traseira?
 - **Traseira** (padrão): como no vídeo do Quest — a tela aparece na sua frente e
@@ -84,6 +88,8 @@ funções direto do `index.html`:
 ```bash
 node realidade-mista/testes/geometria.mjs   # projeção, giroscópio, textura na tela
 node realidade-mista/testes/mao.mjs         # pinça, suavização, silhueta da mão
+node realidade-mista/testes/tela-video.mjs  # mouse de dois dedos, barra de tempo, repositório de vídeos
+node realidade-mista/testes/dois-dedos.mjs  # sequência real do gesto: cursor, play/pause, arrastar o tempo
 ```
 
 Os dois terminam com `TUDO OK`.
