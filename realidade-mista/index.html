@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mãos AR: mão em malha sobreposta na câmera, tela virtual ancorada no mundo, igual ao vídeo de realidade mista do Meta Quest. Tudo no navegador, sem instalar nada.">
+<meta name="theme-color" content="#05070d">
+<title>Mãos AR · realidade mista no navegador</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070d;color:#eaf4ff;overflow:hidden;
+  font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#palco{position:fixed;inset:0;background:#05070d}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
+#ar{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+
+/* ---------- topo ---------- */
+#topo{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:5;
+  display:flex;gap:8px;align-items:center;pointer-events:none}
+.chip{background:rgba(6,12,22,.72);border:1px solid rgba(120,200,255,.28);border-radius:999px;
+  padding:7px 12px;font-size:13px;font-weight:700;backdrop-filter:blur(8px);white-space:nowrap}
+.chip.ok{border-color:rgba(46,230,140,.55);color:#c9ffe4}
+.chip.bad{border-color:rgba(255,90,110,.6);color:#ffd6dd;background:rgba(70,10,20,.75)}
+#status{flex:1;overflow:hidden;text-overflow:ellipsis}
+#fps{font-variant-numeric:tabular-nums;opacity:.9}
+
+/* ---------- barra de baixo ---------- */
+#barra{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:6px;
+  background:rgba(6,12,22,.72);border:1px solid rgba(120,200,255,.22);border-radius:22px;
+  padding:6px;backdrop-filter:blur(10px);max-width:calc(100vw - 20px)}
+#barra button{border:0;background:transparent;color:#cfe6ff;border-radius:16px;
+  padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font:inherit;font-size:20px;line-height:1;min-width:58px;transition:background .15s,color .15s}
+#barra button span{font-size:10px;font-weight:700;letter-spacing:.02em;opacity:.85;font-family:inherit}
+#barra button:active{background:rgba(120,200,255,.16)}
+#barra button.ativo{background:rgba(46,230,255,.18);color:#9ff2ff;box-shadow:inset 0 0 0 1px rgba(46,230,255,.5)}
+
+/* ---------- ajustes ---------- */
+#ajustes{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);
+  z-index:6;background:rgba(6,12,22,.9);border:1px solid rgba(120,200,255,.22);border-radius:18px;
+  padding:12px 14px;backdrop-filter:blur(10px);display:grid;gap:10px;max-height:60vh;overflow:auto}
+#ajustes label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#a9c8e4}
+#ajustes input[type=range]{width:100%;accent-color:#46e6ff;height:22px}
+#ajustes .linha{display:flex;align-items:center;gap:8px}
+#ajustes .linha input{width:auto;accent-color:#46e6ff}
+#ajustes .val{color:#eaf4ff;font-variant-numeric:tabular-nums;font-weight:800}
+
+/* ---------- entrada ---------- */
+#entrada{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:14px;
+  text-align:center;padding:26px;background:radial-gradient(120% 90% at 50% 0%,#0d1b2f,#05070d 70%)}
+#entrada h1{font-size:clamp(26px,7vw,40px);margin:0;letter-spacing:-.02em}
+#entrada h1 b{color:#5ce6ff;font-weight:900}
+#entrada p{margin:0;color:#9db8d4;max-width:34ch;justify-self:center;font-size:14px;line-height:1.45}
+#comecar{justify-self:center;margin-top:6px;border:0;border-radius:999px;padding:15px 30px;
+  font:inherit;font-size:17px;font-weight:900;color:#04121a;cursor:pointer;
+  background:linear-gradient(135deg,#66f0ff,#2ee6a8);box-shadow:0 8px 30px rgba(46,230,255,.35)}
+#comecar:active{transform:scale(.98)}
+#entrada small{color:#6d8aa6;font-size:12px}
+#mira{width:70px;height:70px;justify-self:center;border-radius:22px;
+  background:radial-gradient(circle at 50% 30%,rgba(92,230,255,.28),rgba(92,230,255,.02) 70%);
+  border:1px solid rgba(92,230,255,.35);display:grid;place-items:center;font-size:34px}
+
+#erro{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 96px);
+  z-index:8;background:rgba(90,10,24,.92);border:1px solid rgba(255,90,110,.6);border-radius:14px;
+  padding:10px 12px;font-size:12px;font-weight:700;color:#ffdbe2;display:none;max-height:34vh;overflow:auto}
+[hidden]{display:none !important}
+@media(max-width:380px){#barra button{min-width:50px;font-size:18px}#barra button span{font-size:9px}}
+</style>
+</head>
+<body>
+<main id="palco">
+  <video id="cam" playsinline muted></video>
+  <canvas id="ar"></canvas>
+
+  <div id="topo">
+    <div id="status" class="chip">pronto</div>
+    <div id="fps" class="chip">-- fps</div>
+  </div>
+
+  <section id="ajustes" hidden>
+    <label>Distância da tela <span class="val" id="vDist">1,15 m</span>
+      <input type="range" id="sDist" min="0.5" max="3" step="0.05" value="1.15"></label>
+    <label>Tamanho da tela <span class="val" id="vTam">100%</span>
+      <input type="range" id="sTam" min="0.35" max="2.2" step="0.02" value="1"></label>
+    <label>Campo de visão da câmera <span class="val" id="vFov">55°</span>
+      <input type="range" id="sFov" min="35" max="85" step="1" value="55"></label>
+    <label>Grossura da mão <span class="val" id="vGrosso">100%</span>
+      <input type="range" id="sGrosso" min="0.6" max="1.7" step="0.05" value="1"></label>
+    <div class="linha"><input type="checkbox" id="cTela" checked><label for="cTela">mostrar tela virtual</label></div>
+    <div class="linha"><input type="checkbox" id="cEsq" checked><label for="cEsq">mostrar esqueleto e juntas</label></div>
+    <div class="linha"><input type="checkbox" id="cTrava" checked><label for="cTrava">travar tela no mundo (giroscópio)</label></div>
+  </section>
+
+  <nav id="barra">
+    <button id="bVideo" title="Carregar vídeo na tela virtual">📺<span>tela</span></button>
+    <button id="bAncora" title="Travar / soltar a tela no mundo">🎯<span>ancorar</span></button>
+    <button id="bEstilo" title="Trocar o traço da mão">🖐️<span>traço</span></button>
+    <button id="bAjustes" title="Ajustes">⚙️<span>ajustes</span></button>
+    <button id="bCam" title="Câmera frontal / traseira">🔄<span>câmera</span></button>
+  </nav>
+
+  <div id="erro"></div>
+
+  <section id="entrada">
+    <div id="mira">🖐️</div>
+    <h1>Mãos <b>AR</b></h1>
+    <p>Sua mão vira malha sobreposta na câmera e a tela virtual fica presa no mundo, igual ao vídeo do Quest. Feito só com a câmera do celular — nada de headset.</p>
+    <button id="comecar">▶ Começar</button>
+    <small>Precisa de HTTPS e de aceitar a câmera. No iPhone ele pergunta do giroscópio depois.</small>
+  </section>
+
+  <input id="file" type="file" accept="video/*" hidden>
+</main>
+
+<script type="module">
+/* ============================================================================
+   MÃOS AR — realidade mista no navegador
+   Base: c20-camera.html (mesmo motor MediaPipe Tasks Vision, mesmo cache de
+   modelos, GPU com queda para CPU). O que entrou de novo:
+   - mão desenhada como MALHA (palma + 5 dedos com largura de dedo de verdade),
+     silhueta fechada, halo e juntas: a sobreposição que aparece no vídeo do
+     Meta Quest 3;
+   - TELA VIRTUAL ancorada no mundo por giroscópio (quaternion), projetada com o
+     campo de visão da câmera: girou o celular, a tela fica parada no lugar;
+   - oclusão: a mão é desenhada DEPOIS da tela, então ela passa na frente;
+   - gestos: pinça pega e arrasta a tela; duas pinças juntas aumentam/diminuem.
+   ========================================================================= */
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rad = (d) => (d * Math.PI) / 180;
+const hypot = Math.hypot;
+
+/* ==========================================================================
+   MATEMÁTICA (rotação, projeção) — testada fora do navegador
+   ========================================================================== */
+function qMul(a, b) {
+  return {
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+  };
+}
+function qNorm(q) {
+  const n = hypot(q.w, q.x, q.y, q.z) || 1;
+  return { w: q.w / n, x: q.x / n, y: q.y / n, z: q.z / n };
+}
+function qInv(q) {
+  const n = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z || 1;
+  return { w: q.w / n, x: -q.x / n, y: -q.y / n, z: -q.z / n };
+}
+function qAxis(ax, ay, az, ang) {
+  const s = Math.sin(ang / 2);
+  return { w: Math.cos(ang / 2), x: ax * s, y: ay * s, z: az * s };
+}
+function qRot(q, v) {
+  // caminho rápido: v' = v + 2w(q xyz × v) + 2(q xyz × (q xyz × v))
+  const tx = 2 * (q.y * v.z - q.z * v.y);
+  const ty = 2 * (q.z * v.x - q.x * v.z);
+  const tz = 2 * (q.x * v.y - q.y * v.x);
+  return {
+    x: v.x + q.w * tx + (q.y * tz - q.z * ty),
+    y: v.y + q.w * ty + (q.z * tx - q.x * tz),
+    z: v.z + q.w * tz + (q.x * ty - q.y * tx),
+  };
+}
+/* DeviceOrientation -> quaternion no padrão que todo mundo usa (three.js):
+   euler YXZ com (beta, alpha, -gamma), depois -90° em X e correção do giro
+   da tela. Só usamos a DIFERENÇA entre dois instantes, então o referencial
+   do "mundo" não importa. */
+function quatDaBussola(alpha, beta, gamma, orientRad) {
+  let q = qMul(qAxis(0, 1, 0, rad(alpha)), qAxis(1, 0, 0, rad(beta)));
+  q = qMul(q, qAxis(0, 0, 1, -rad(gamma)));
+  q = qMul(q, qAxis(1, 0, 0, -Math.PI / 2));
+  q = qMul(q, qAxis(0, 0, 1, -orientRad));
+  return qNorm(q);
+}
+/* Aparelho (X direita, Y cima, Z saindo da tela na cara do usuário) ->
+   câmera (X direita, Y baixo, Z para dentro da cena). */
+const aparelhoParaCamera = (v) => ({ x: v.x, y: -v.y, z: -v.z });
+
+/* Cantos da tela em coordenadas do APARELHO (x direita, y cima, z saindo da
+   tela na cara do usuário): na frente da pessoa a tela fica em z = -dist.
+   Ordem: inferior-esquerdo, inferior-direito, superior-direito, superior-esquerdo. */
+function cantosDaTela(t) {
+  const hw = (t.wM * t.escala) / 2;
+  const hh = hw / t.aspecto;
+  const d = -t.dist;
+  return [
+    { x: -hw, y: -hh, z: d },
+    { x: hw, y: -hh, z: d },
+    { x: hw, y: hh, z: d },
+    { x: -hw, y: hh, z: d },
+  ];
+}
+/* Projeta um ponto da câmera para a tela (px). Focal em px pela vertical. */
+function projetar(v, focal, cx, cy) {
+  if (v.z < 0.05) return null;
+  return { x: cx + (focal * v.x) / v.z, y: cy + (focal * v.y) / v.z, z: v.z };
+}
+function focalPx(alturaPx, fovVGraus) {
+  return (alturaPx / 2) / Math.tan(rad(fovVGraus) / 2);
+}
+/* Quad (4 cantos em px) da tela, já com pan/toque somado. */
+function quadDaTela(t, rot, focal, cx, cy) {
+  const cantos = cantosDaTela(t);
+  const out = [];
+  for (const c of cantos) {
+    const rodado = qRot(rot, c);                      // aparelho de então -> aparelho de agora
+    const naCamera = aparelhoParaCamera(rodado);      // aparelho de agora -> câmera
+    const p = projetar(naCamera, focal, cx, cy);
+    if (!p) return null;
+    out.push({ x: p.x + t.panX, y: p.y + t.panY });
+  }
+  return out;
+}
+/* Transformação afim textura -> triângulo da tela (para desenhar o vídeo
+   dentro do quadrilátero, como um projetor de verdade). */
+function afimTriangulo(t0, t1, t2, p0, p1, p2) {
+  const u0 = t0.x, u1 = t1.x, u2 = t2.x;
+  const v0 = t0.y, v1 = t1.y, v2 = t2.y;
+  const det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+  if (!det) return null;
+  const a = ((p1.x - p0.x) * (v2 - v0) - (p2.x - p0.x) * (v1 - v0)) / det;
+  const c = ((p2.x - p0.x) * (u1 - u0) - (p1.x - p0.x) * (u2 - u0)) / det;
+  const b = ((p1.y - p0.y) * (v2 - v0) - (p2.y - p0.y) * (v1 - v0)) / det;
+  const d = ((p2.y - p0.y) * (u1 - u0) - (p1.y - p0.y) * (u2 - u0)) / det;
+  return [a, b, c, d, p0.x - a * u0 - c * v0, p0.y - b * u0 - d * v0];
+}
+/* --------------------------------------------------------------------------
+   fim da matemática
+   ------------------------------------------------------------------------ */
+
+/* ============================ preferências ============================== */
+const PADRAO = {
+  estilo: 0, dist: 1.15, escala: 1, fovV: 55, grosso: 1,
+  tela: true, esqueleto: true, trava: true,
+};
+let CONF = { ...PADRAO };
+try {
+  CONF = { ...CONF, ...JSON.parse(localStorage.getItem('maos-ar-prefs') || '{}') };
+} catch (e) { /* preferência corrompida: segue no padrão */ }
+const salvarPrefs = () => {
+  try { localStorage.setItem('maos-ar-prefs', JSON.stringify(CONF)); } catch (e) {}
+};
+
+/* ============================== elementos ============================== */
+const cam = $('cam');
+const ar = $('ar');
+const ctx = ar.getContext('2d');
+const statusEl = $('status');
+const fpsEl = $('fps');
+const erroEl = $('erro');
+const det = document.createElement('canvas');       // quadro que vai pro modelo
+const dctx = det.getContext('2d', { willReadFrequently: false });
+
+function mostrarErro(msg) {
+  erroEl.style.display = 'block';
+  erroEl.textContent = msg;
+}
+let erroTravado = false;
+addEventListener('error', (e) => {
+  if (erroTravado) return;
+  erroTravado = true;
+  mostrarErro('Deu erro: ' + (e?.message || e));
+});
+addEventListener('unhandledrejection', (e) => {
+  if (erroTravado) return;
+  erroTravado = true;
+  mostrarErro('Deu erro: ' + (e?.reason?.message || e?.reason || e));
+});
+
+/* ============================== estado ================================= */
+const TELA = {
+  wM: 0.92,        // largura real da tela virtual, em metros
+  dist: CONF.dist, // distância até ela
+  aspecto: 9 / 16,
+  escala: CONF.escala, // multiplicador (gesto de duas mãos / controle)
+  panX: 0,
+  panY: 0,
+};
+let quadAtual = null;      // 4 cantos em px do último quadro
+let rodando = false;
+let viradoPara = 'environment';
+let espelho = false;
+let ultimoTs = -1;
+let fpsEma = 0;
+let ultimoQuadro = 0;
+let semente = 1;
+
+/* ======================= motor MediaPipe (do c20) ====================== */
+const MP_VERSAO = '0.10.35';
+const MP_MODULO = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSAO}/vision_bundle.mjs`;
+const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSAO}/wasm`;
+const CACHE_MODELOS = 'maos-ar-v1-modelos';
+const MODELO_MAO = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const motor = { vision: null, fileset: null, mao: null, delegate: null, carregando: null };
+
+async function baixarModelo(url, rotulo) {
+  const cache = 'caches' in window ? await caches.open(CACHE_MODELOS).catch(() => null) : null;
+  let resp = cache ? await cache.match(url).catch(() => null) : null;
+  if (!resp) {
+    const novo = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+    if (!novo.ok) throw new Error(`HTTP ${novo.status} no modelo`);
+    const total = Number(novo.headers.get('content-length')) || 0;
+    if (novo.body && novo.body.getReader && total) {
+      const leitor = novo.body.getReader();
+      const pedacos = [];
+      let recebido = 0;
+      for (;;) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        pedacos.push(value);
+        recebido += value.length;
+        statusEl.textContent = `${rotulo} ${Math.round((recebido / total) * 100)}%`;
+      }
+      resp = new Response(new Blob(pedacos), {
+        status: 200, headers: { 'Content-Type': 'application/octet-stream' },
+      });
+    } else resp = novo;
+    if (cache) { try { await cache.put(url, resp.clone()); } catch (e) {} }
+  }
+  return new Uint8Array(await resp.arrayBuffer());
+}
+
+async function carregarMotor() {
+  if (motor.mao) return;
+  if (motor.carregando) return motor.carregando;
+  motor.carregando = (async () => {
+    statusEl.textContent = 'Carregando motor MediaPipe…';
+    if (!motor.vision) {
+      motor.vision = await import(MP_MODULO);
+      motor.fileset = await motor.vision.FilesetResolver.forVisionTasks(MP_WASM);
+    }
+    statusEl.textContent = 'Baixando modelo da mão…';
+    const buffer = await baixarModelo(MODELO_MAO, 'mão');
+    const base = { modelAssetBuffer: buffer };
+    const tentativas = ['GPU', 'CPU'];
+    let ultimoErro = null;
+    for (const delegate of tentativas) {
+      try {
+        const opcoes = {
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+          baseOptions: { ...base, delegate },
+        };
+        if (delegate === 'GPU') opcoes.canvas = document.createElement('canvas');
+        motor.mao = await motor.vision.HandLandmarker.createFromOptions(motor.fileset, opcoes);
+        motor.delegate = delegate;
+        break;
+      } catch (e) {
+        ultimoErro = e;
+        if (delegate === 'GPU') statusEl.textContent = 'GPU não deu, tentando CPU…';
+      }
+    }
+    if (!motor.mao) throw ultimoErro || new Error('não consegui abrir o modelo da mão');
+    statusEl.textContent = 'mão pronta · ' + motor.delegate;
+  })();
+  try { await motor.carregando; }
+  finally { motor.carregando = null; }
+}
+
+/* ============================== câmera ================================ */
+async function ligarCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    mostrarErro('Este navegador não deixa usar a câmera aqui. Precisa abrir por https:// (o site do GitHub já é).');
+    return false;
+  }
+  try {
+    if (cam.srcObject) cam.srcObject.getTracks().forEach((t) => t.stop());
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: viradoPara }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    cam.srcObject = stream;
+    await cam.play();
+    espelho = viradoPara === 'user';
+    cam.style.transform = espelho ? 'scaleX(-1)' : 'none';
+    try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+    return true;
+  } catch (e) {
+    mostrarErro('Câmera não abriu: ' + e.message + '. Confira a permissão do navegador.');
+    return false;
+  }
+}
+
+/* =========================== mapa vídeo -> tela ======================== */
+/* object-fit: cover: o vídeo cobre a tela inteira e sobra corte nas laterais.
+   Tudo (mão e tela virtual) é desenhado nesse mesmo mapa. */
+function mapaVideo() {
+  const W = ar.clientWidth || innerWidth;
+  const H = ar.clientHeight || innerHeight;
+  const vw = cam.videoWidth || 9;
+  const vh = cam.videoHeight || 16;
+  const va = vw / vh;
+  const sa = W / H;
+  let dw, dh;
+  if (va > sa) { dh = H; dw = H * va; } else { dw = W; dh = W / va; }
+  return { W, H, dw, dh, ox: (W - dw) / 2, oy: (H - dh) / 2 };
+}
+
+/* ============================ giroscópio ============================== */
+const giro = { ativo: false, q: null, qAncora: null, alpha: null, beta: null, gamma: null };
+function lerOrientacao(e) {
+  if (e.alpha === null && e.beta === null && e.gamma === null) return;
+  giro.alpha = e.alpha; giro.beta = e.beta; giro.gamma = e.gamma;
+  const anguloTela = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+  giro.q = quatDaBussola(e.alpha ?? 0, e.beta ?? 0, e.gamma ?? 0, anguloTela);
+  if (!giro.ativo) giro.ativo = true;
+}
+async function ligarGiroscopio() {
+  const DOE = window.DeviceOrientationEvent;
+  if (!DOE) return false;
+  try {
+    if (typeof DOE.requestPermission === 'function') {
+      const ok = await DOE.requestPermission();
+      if (ok !== 'granted') return false;
+    }
+  } catch (e) { return false; }
+  addEventListener('deviceorientation', lerOrientacao, true);
+  return true;
+}
+function ancorarAgora() { giro.qAncora = giro.q ? { ...giro.q } : null; }
+/* Rotação relativa: o que o aparelho girou desde a ancoragem. */
+function rotacaoRelativa() {
+  if (!CONF.trava || !giro.q || !giro.qAncora) return { w: 1, x: 0, y: 0, z: 0 };
+  return qNorm(qMul(qInv(giro.q), giro.qAncora));
+}
+
+/* ============================ tela virtual ============================ */
+const telaVideo = document.createElement('video');
+telaVideo.playsInline = true;
+telaVideo.loop = true;
+telaVideo.muted = true;
+telaVideo.crossOrigin = 'anonymous';
+let temVideo = false;
+
+const demo = document.createElement('canvas');
+demo.width = 360; demo.height = 640;
+const demoCtx = demo.getContext('2d');
+function desenharDemo(t) {
+  const W = demo.width, H = demo.height;
+  const g = demoCtx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#08101f');
+  g.addColorStop(0.5, '#0d1b33');
+  g.addColorStop(1, '#0a1c2c');
+  demoCtx.fillStyle = g;
+  demoCtx.fillRect(0, 0, W, H);
+  const cores = ['rgba(64,196,255,.30)', 'rgba(126,92,255,.26)', 'rgba(46,230,170,.20)'];
+  for (let i = 0; i < 3; i++) {
+    const ph = t / 2400 + i * 2.1;
+    const x = W * (0.5 + 0.3 * Math.sin(ph));
+    const y = H * (0.34 + 0.2 * Math.cos(ph * 0.8 + i));
+    const r = W * (0.32 + 0.09 * Math.sin(ph * 1.3));
+    const rg = demoCtx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, cores[i]);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    demoCtx.fillStyle = rg;
+    demoCtx.beginPath(); demoCtx.arc(x, y, r, 0, 7); demoCtx.fill();
+  }
+  demoCtx.textAlign = 'center';
+  demoCtx.fillStyle = 'rgba(235,248,255,.94)';
+  demoCtx.font = '800 42px system-ui,sans-serif';
+  demoCtx.fillText('MÃOS AR', W / 2, H * 0.46);
+  demoCtx.font = '500 17px system-ui,sans-serif';
+  demoCtx.fillStyle = 'rgba(170,215,245,.82)';
+  demoCtx.fillText('toque em 📺 para pôr um vídeo', W / 2, H * 0.46 + 34);
+  demoCtx.font = '500 13px system-ui,sans-serif';
+  demoCtx.fillStyle = 'rgba(140,180,215,.6)';
+  demoCtx.fillText('pinça pega e arrasta · duas pinças dão zoom', W / 2, H * 0.46 + 66);
+  demoCtx.fillStyle = 'rgba(255,255,255,.10)';
+  demoCtx.fillRect(W * 0.16, H * 0.62, W * 0.68, 3);
+  demoCtx.fillStyle = 'rgba(92,230,255,.95)';
+  demoCtx.fillRect(W * 0.16, H * 0.62, W * 0.68 * ((t / 9000) % 1), 3);
+  demoCtx.textAlign = 'left';
+  demoCtx.font = '700 12px system-ui,sans-serif';
+  demoCtx.fillStyle = 'rgba(150,195,230,.55)';
+  demoCtx.fillText('REALIDADE MISTA · NAVEGADOR', W * 0.08, H * 0.88);
+}
+
+function fonteDaTela() {
+  if (temVideo && telaVideo.readyState >= 2 && telaVideo.videoWidth) return telaVideo;
+  return demo;
+}
+
+function desenharTriangulo(img, p0, p1, p2, t0, t1, t2) {
+  const m = afimTriangulo(t0, t1, t2, p0, p1, p2);
+  if (!m) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+  ctx.closePath();
+  ctx.clip();
+  ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+function desenharQuad(img, q) {
+  const W = img.videoWidth || img.width;
+  const H = img.videoHeight || img.height;
+  if (!W || !H) return;
+  const t = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+  desenharTriangulo(img, q[0], q[1], q[2], t[0], t[1], t[2]);
+  desenharTriangulo(img, q[0], q[2], q[3], t[0], t[2], t[3]);
+}
+
+function desenharTela(t, m) {
+  if (!CONF.tela) { quadAtual = null; return; }
+  TELA.dist = CONF.dist;
+  TELA.escala = CONF.escala;
+  const focal = focalPx(m.H, CONF.fovV);
+  const q = quadDaTela(TELA, rotacaoRelativa(), focal, m.W / 2, m.H / 2);
+  if (!q) { quadAtual = null; return; }
+  quadAtual = q;
+  const img = fonteDaTela();
+  ctx.save();
+  // sombra/beirada escura em volta
+  ctx.beginPath();
+  ctx.moveTo(q[0].x, q[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y);
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(0,0,0,.55)';
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = 'rgba(4,10,18,.85)';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  desenharQuad(img, q);
+  // borda luminosa, tipo vidro do headset
+  ctx.beginPath();
+  ctx.moveTo(q[0].x, q[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(150,225,255,.55)';
+  ctx.lineWidth = Math.max(1.5, m.W / 620);
+  ctx.shadowColor = 'rgba(90,215,255,.75)';
+  ctx.shadowBlur = 16;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // reflexo diagonal suave
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(q[0].x, q[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y);
+  ctx.closePath();
+  ctx.clip();
+  const g = ctx.createLinearGradient(q[0].x, q[0].y, q[2].x, q[2].y);
+  g.addColorStop(0, 'rgba(255,255,255,.10)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(255,255,255,.05)');
+  ctx.fillStyle = g;
+  ctx.fillRect(Math.min(q[0].x, q[3].x), Math.min(q[0].y, q[1].y),
+    Math.abs(q[1].x - q[0].x) + Math.abs(q[3].x - q[0].x) + 40,
+    Math.abs(q[2].y - q[0].y) + 40);
+  ctx.restore();
+  ctx.restore();
+}
+
+/* ============================ mão em malha ============================ */
+const LIGACOES = [
+  [0, 1], [1, 2], [2, 3], [3, 4],
+  [0, 5], [5, 6], [6, 7], [7, 8],
+  [5, 9], [9, 10], [10, 11], [11, 12],
+  [9, 13], [13, 14], [14, 15], [15, 16],
+  [13, 17], [17, 18], [18, 19], [19, 20],
+  [0, 17],
+];
+const DEDOS = [
+  { cadeia: [1, 2, 3, 4], larguras: [0.30, 0.27, 0.24, 0.21] },
+  { cadeia: [5, 6, 7, 8], larguras: [0.22, 0.20, 0.18, 0.16] },
+  { cadeia: [9, 10, 11, 12], larguras: [0.23, 0.21, 0.18, 0.16] },
+  { cadeia: [13, 14, 15, 16], larguras: [0.21, 0.19, 0.17, 0.15] },
+  { cadeia: [17, 18, 19, 20], larguras: [0.18, 0.16, 0.15, 0.13] },
+];
+const ESTILOS = [
+  {
+    nome: 'Quest',
+    halo: 'rgba(180,222,255,.34)',
+    brilho: 'rgba(205,238,255,.8)',
+    borda: 'rgba(232,247,255,.92)',
+    recheio: ['rgba(214,238,255,.20)', 'rgba(150,200,255,.05)'],
+    osso: 'rgba(222,242,255,.62)',
+    junta: 'rgba(245,253,255,.92)',
+    ponto: 'rgba(198,240,255,.95)',
+  },
+  {
+    nome: 'Neon',
+    halo: 'rgba(255,60,200,.32)',
+    brilho: 'rgba(255,90,220,.85)',
+    borda: 'rgba(255,205,250,.95)',
+    recheio: ['rgba(255,110,215,.20)', 'rgba(120,60,255,.06)'],
+    osso: 'rgba(255,200,245,.72)',
+    junta: 'rgba(255,250,255,.95)',
+    ponto: 'rgba(255,160,235,.95)',
+  },
+  {
+    nome: 'Osso',
+    halo: 'rgba(140,255,190,.28)',
+    brilho: 'rgba(120,255,180,.7)',
+    borda: 'rgba(215,255,235,.92)',
+    recheio: ['rgba(120,255,190,.14)', 'rgba(20,80,60,.10)'],
+    osso: 'rgba(190,255,220,.65)',
+    junta: 'rgba(240,255,246,.9)',
+    ponto: 'rgba(160,255,205,.9)',
+  },
+];
+
+/* ------------------------------------------------------------------
+   SILHUETA DA MÃO
+   Palma = quadrilátero arredondado do punho aos nós dos dedos.
+   Dedos = cápsulas com ponta redonda (arcos de gente, não palito).
+   Tudo é desenhado num canvas pequeno só da mão; a silhueta sai da
+   UNIÃO das partes. Assim nasce a sobreposição do Quest: contorno só
+   por fora, nenhuma linha atravessando a palma, preenchimento
+   translúcido mostrando a mão de verdade por baixo.
+   ------------------------------------------------------------------ */
+function palmaPath(c, pts, S, g) {
+  const pulso = pts[0];
+  const K = {
+    x: (pts[5].x + pts[9].x + pts[13].x + pts[17].x) / 4,
+    y: (pts[5].y + pts[9].y + pts[13].y + pts[17].y) / 4,
+  };
+  let u = { x: K.x - pulso.x, y: K.y - pulso.y };
+  const lu = hypot(u.x, u.y) || 1;
+  u = { x: u.x / lu, y: u.y / lu };
+  const n = { x: -u.y, y: u.x };
+  const wNo = S * 0.55 * g;      // largura nos nós dos dedos
+  const wPulso = S * 0.37 * g;    // largura no punho (um pouco menor: é mão)
+  const basePulso = { x: pulso.x - u.x * S * 0.06 * g, y: pulso.y - u.y * S * 0.06 * g };
+  const topo = { x: K.x + u.x * S * 0.04 * g, y: K.y + u.y * S * 0.04 * g };
+  const cantos = [
+    { x: topo.x + n.x * wNo, y: topo.y + n.y * wNo },        // nó indicador
+    { x: topo.x - n.x * wNo, y: topo.y - n.y * wNo },        // nó mindinho
+    { x: basePulso.x - n.x * wPulso, y: basePulso.y - n.y * wPulso }, // punho mindinho
+    { x: basePulso.x + n.x * wPulso, y: basePulso.y + n.y * wPulso }, // punho polegar
+  ];
+  const r = S * 0.16 * g;
+  const meio = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  c.beginPath();
+  c.moveTo(meio(cantos[3], cantos[0]).x, meio(cantos[3], cantos[0]).y);
+  if (c.arcTo) {
+    for (let i = 0; i < 4; i++) c.arcTo(cantos[i].x, cantos[i].y,
+      cantos[(i + 1) % 4].x, cantos[(i + 1) % 4].y, r);
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const a = cantos[i], b = cantos[(i + 1) % 4];
+      c.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    }
+  }
+  c.closePath();
+}
+/* desenha a palma (fill) e as cápsulas dos dedos já com o estilo do ctx */
+function pintarSilhueta(c, pts, S, g) {
+  palmaPath(c, pts, S, g);
+  c.fill();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const capsula = (lista, larg) => {
+    c.beginPath();
+    c.moveTo(lista[0].x, lista[0].y);
+    for (let i = 1; i < lista.length; i++) c.lineTo(lista[i].x, lista[i].y);
+    c.lineWidth = larg;
+    c.stroke();
+  };
+  // teias entre os dedos: fecham os vales e deixam a silhueta lisa
+  for (const par of [[5, 9], [9, 13], [13, 17]]) {
+    const a = pts[par[0]], b = pts[par[1]];
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    c.beginPath();
+    c.arc(m.x, m.y, S * 0.15 * g, 0, 7);
+    c.fill();
+  }
+  for (const d of DEDOS) {
+    const p = d.cadeia.map((k) => pts[k]);
+    // raiz entra um pouco na palma para não aparecer degrau
+    const r0 = p[0];
+    const r1 = p[1];
+    let dx = r1.x - r0.x, dy = r1.y - r0.y;
+    const l = hypot(dx, dy) || 1;
+    dx /= l; dy /= l;
+    const raiz = { x: r0.x - dx * S * 0.26 * g, y: r0.y - dy * S * 0.26 * g };
+    // dedo afina: base mais grossa, ponta mais fina (em 2 trechos)
+    capsula([raiz, r0, r1, p[2]], d.larguras[0] * 0.98 * S * g);
+    capsula([p[2], p[3]], d.larguras[0] * 0.80 * S * g);
+  }
+  // polegar: sai de dentro da palma (entre punho e base do polegar) e afina
+  const raizPolegar = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  capsula([raizPolegar, pts[1], pts[2]], 0.33 * S * g);
+  capsula([pts[2], pts[3], pts[4]], 0.23 * S * g);
+}
+
+/* 3 canvas pequenos por mão: máscara, recheio pintado e anel do contorno */
+const offM = document.createElement('canvas');
+const offT = document.createElement('canvas');
+const offR = document.createElement('canvas');
+const offS = document.createElement('canvas');
+const offMCtx = offM.getContext('2d');
+const offTCtx = offT.getContext('2d');
+const offRCtx = offR.getContext('2d');
+const offSCtx = offS.getContext('2d');
+function prepararOff(cv, c, bw, bh, x1, y1) {
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.clearRect(0, 0, bw, bh);
+  c.translate(-x1, -y1);
+}
+
+/* mãos suavizadas, 2 posições */
+const maos = [
+  { lm: null, lado: '', visto: 0, alfa: 0 },
+  { lm: null, lado: '', visto: 0, alfa: 0 },
+];
+let proximoId = 1;
+
+function suavizar(anterior, atual) {
+  return atual.map((p, i) => {
+    const o = anterior && anterior[i];
+    if (!o) return { ...p };
+    const mov = hypot(p.x - o.x, p.y - o.y);
+    const a = clamp(0.32 + mov * 14, 0.32, 0.92);
+    return {
+      x: o.x + (p.x - o.x) * a,
+      y: o.y + (p.y - o.y) * a,
+      z: (o.z ?? 0) + ((p.z ?? 0) - (o.z ?? 0)) * a,
+    };
+  });
+}
+function atualizarMaos(detectadas) {
+  const livres = [...maos];
+  const resultado = [];
+  for (const d of detectadas) {
+    const pulso = d.lm[0];
+    let melhor = null, melhorD = 0.14;
+    for (const m of livres) {
+      if (!m.lm) continue;
+      const dm = hypot(m.lm[0].x - pulso.x, m.lm[0].y - pulso.y);
+      if (dm < melhorD) { melhorD = dm; melhor = m; }
+    }
+    if (!melhor) melhor = livres.find((m) => !m.lm && !resultado.includes(m)) ||
+      livres.find((m) => !resultado.includes(m));
+    if (!melhor) continue;
+    melhor.lm = suavizar(melhor.lm, d.lm);
+    melhor.lado = d.lado;
+    melhor.visto = performance.now();
+    melhor.alfa = 1;
+    resultado.push(melhor);
+  }
+  for (const m of maos) {
+    if (!resultado.includes(m)) {
+      // some devagar, sem piscar
+      m.alfa = Math.max(0, m.alfa - 0.12);
+      if (m.alfa <= 0) m.lm = null;
+    }
+  }
+  return resultado;
+}
+
+/* ====================== métricas e gestos da mão ====================== */
+function metricasDosPontos(lm) {
+  const pulso = lm[0], meio = lm[9];
+  const S = Math.max(0.008, hypot(lm[5].x - lm[17].x, lm[5].y - lm[17].y) * 1.0 + hypot(pulso.x - meio.x, pulso.y - meio.y) * 0.6);
+  const pinca = hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / S;
+  const centroPinca = { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+  return { S, pinca, centroPinca };
+}
+
+const gesto = {
+  pegado: false,
+  modo: '',
+  panInicio: { x: 0, y: 0 },
+  escalaInicio: 1,
+  distInicio: 1,
+};
+function processarGestos(m, ativos) {
+  // ativos pode vir vazio (mão saiu do quadro): isso também precisa soltar
+  const info = ativos.map((h) => {
+    const met = metricasDosPontos(h.lm);
+    return {
+      h,
+      met,
+      pincando: met.pinca < 0.5,
+      solto: met.pinca > 0.75,
+      tela: { x: m.ox + met.centroPinca.x * m.dw, y: m.oy + met.centroPinca.y * m.dh },
+    };
+  });
+  const pincas = info.filter((i) => i.pincando && i.h.alfa > 0.5);
+
+  if (!gesto.pegado) {
+    if (pincas.length >= 2) {
+      gesto.pegado = true;
+      gesto.modo = 'dois';
+      gesto.distInicio = Math.max(20, hypot(pincas[0].tela.x - pincas[1].tela.x, pincas[0].tela.y - pincas[1].tela.y));
+      gesto.escalaInicio = CONF.escala;
+      gesto.panInicio = { x: TELA.panX, y: TELA.panY };
+      gesto.centroInicio = {
+        x: (pincas[0].tela.x + pincas[1].tela.x) / 2,
+        y: (pincas[0].tela.y + pincas[1].tela.y) / 2,
+      };
+    } else if (pincas.length === 1) {
+      gesto.pegado = true;
+      gesto.modo = 'um';
+      gesto.panInicio = { x: TELA.panX, y: TELA.panY };
+      gesto.toqueInicio = { x: pincas[0].tela.x, y: pincas[0].tela.y };
+    }
+  } else {
+    const nenhumaPinca = info.length === 0 || info.every((i) => i.solto);
+    if (nenhumaPinca) { gesto.pegado = false; gesto.modo = ''; }
+    else if (gesto.modo === 'dois' && pincas.length >= 2) {
+      const d = Math.max(20, hypot(pincas[0].tela.x - pincas[1].tela.x, pincas[0].tela.y - pincas[1].tela.y));
+      CONF.escala = clamp((gesto.escalaInicio * d) / gesto.distInicio, 0.35, 2.2);
+      const centro = {
+        x: (pincas[0].tela.x + pincas[1].tela.x) / 2,
+        y: (pincas[0].tela.y + pincas[1].tela.y) / 2,
+      };
+      TELA.panX = gesto.panInicio.x + (centro.x - gesto.centroInicio.x);
+      TELA.panY = gesto.panInicio.y + (centro.y - gesto.centroInicio.y);
+      sincronizarAjustes();
+    } else if (gesto.modo === 'um' && pincas.length >= 1) {
+      TELA.panX = gesto.panInicio.x + (pincas[0].tela.x - gesto.toqueInicio.x);
+      TELA.panY = gesto.panInicio.y + (pincas[0].tela.y - gesto.toqueInicio.y);
+    } else if (gesto.modo === 'dois' && pincas.length === 1) {
+      // uma soltou: troca para arrastar com uma, sem pulo
+      gesto.modo = 'um';
+      gesto.panInicio = { x: TELA.panX, y: TELA.panY };
+      gesto.toqueInicio = { x: pincas[0].tela.x, y: pincas[0].tela.y };
+    }
+  }
+  return info;
+}
+
+/* ============================ desenho da mão ========================== */
+/* Desenha a mão como o headset faz: silhueta por união de palma + dedos,
+   halo, recheio de vidro, contorno só por fora e esqueleto por dentro. */
+function desenharMao(h, m) {
+  const lm = h.lm;
+  const e = ESTILOS[CONF.estilo % ESTILOS.length];
+  const pts = lm.map((q) => ({
+    x: m.ox + q.x * m.dw,
+    y: m.oy + q.y * m.dh,
+    z: q.z ?? 0,
+  }));
+  const S = Math.max(10, hypot(pts[5].x - pts[17].x, pts[5].y - pts[17].y));
+  const g = CONF.grosso;
+  const alfa = h.alfa;
+  const dpr = ar.width / Math.max(1, ar.clientWidth);
+  const zMedio = lm.reduce((a, q) => a + (q.z ?? 0), 0) / lm.length;
+  const clareza = clamp(1 - zMedio * 1.6, 0.6, 1.25);
+
+  // janela da mão (com folga para o halo), já em pixels do canvas
+  const folga = S * 0.55 + 24;
+  let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+  for (const q of pts) {
+    x1 = Math.min(x1, q.x); y1 = Math.min(y1, q.y);
+    x2 = Math.max(x2, q.x); y2 = Math.max(y2, q.y);
+  }
+  x1 = Math.floor((x1 - folga) * dpr); y1 = Math.floor((y1 - folga) * dpr);
+  x2 = Math.ceil((x2 + folga) * dpr); y2 = Math.ceil((y2 + folga) * dpr);
+  const bw = Math.max(2, x2 - x1), bh = Math.max(2, y2 - y1);
+
+  // pontos no espaço do canvas (dpr), que é o mesmo dos offscreens
+  const ptd = pts.map((q) => ({ x: q.x * dpr, y: q.y * dpr, z: q.z }));
+  const Sd = S * dpr;
+  const gd = g;
+
+  // ---------- máscara: silhueta unida ----------
+  prepararOff(offM, offMCtx, bw, bh, x1, y1);
+  offMCtx.fillStyle = '#fff';
+  offMCtx.strokeStyle = '#fff';
+  pintarSilhueta(offMCtx, ptd, Sd, gd);
+
+  // ---------- recheio pintado (gradiente radial) ----------
+  prepararOff(offT, offTCtx, bw, bh, x1, y1);
+  const cg = offTCtx.createRadialGradient(
+    ptd[9].x, ptd[9].y, 1,
+    (ptd[9].x + ptd[0].x) / 2, (ptd[9].y + ptd[0].y) / 2, Sd * 2.0,
+  );
+  cg.addColorStop(0, e.recheio[0]);
+  cg.addColorStop(1, e.recheio[1]);
+  offTCtx.fillStyle = cg;
+  pintarSilhueta(offTCtx, ptd, Sd, gd);
+  offTCtx.globalCompositeOperation = 'destination-in';
+  offTCtx.drawImage(offM, x1, y1, bw, bh, x1, y1, bw, bh);
+  offTCtx.globalCompositeOperation = 'source-over';
+
+  // ---------- anel do contorno: só a borda da máscara ----------
+  prepararOff(offR, offRCtx, bw, bh, x1, y1);
+  offRCtx.drawImage(offM, x1, y1, bw, bh, x1, y1, bw, bh);
+  offRCtx.globalCompositeOperation = 'source-in';
+  offRCtx.fillStyle = e.borda;
+  offRCtx.fillRect(x1, y1, bw, bh);
+  offRCtx.globalCompositeOperation = 'destination-out';
+  const encolhe = Math.max(2, Sd * 0.045);
+  offRCtx.drawImage(offM, x1 + encolhe, y1 + encolhe, bw - 2 * encolhe, bh - 2 * encolhe,
+    x1, y1, bw, bh);
+  offRCtx.globalCompositeOperation = 'source-over';
+
+  // ---------- compõe na tela ----------
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // 1) halo de vidro atrás
+  ctx.save();
+  ctx.shadowColor = e.brilho;
+  ctx.shadowBlur = Math.max(12, S * 0.30);
+  ctx.drawImage(offM, x1, y1, bw, bh, x1 / dpr, y1 / dpr, bw / dpr, bh / dpr);
+  ctx.restore();
+
+  // 2) recheio translúcido
+  ctx.globalAlpha = alfa * 0.9;
+  ctx.drawImage(offT, x1, y1, bw, bh, x1 / dpr, y1 / dpr, bw / dpr, bh / dpr);
+  ctx.globalAlpha = alfa;
+
+  // 3) contorno por fora
+  ctx.drawImage(offR, x1, y1, bw, bh, x1 / dpr, y1 / dpr, bw / dpr, bh / dpr);
+
+  // 4) esqueleto e juntas, clipados pela silhueta (não vaza da mão)
+  if (CONF.esqueleto && S > 18) {
+    prepararOff(offS, offSCtx, bw, bh, x1, y1);
+    offSCtx.beginPath();
+    for (const [a, b] of LIGACOES) {
+      offSCtx.moveTo(ptd[a].x, ptd[a].y);
+      offSCtx.lineTo(ptd[b].x, ptd[b].y);
+    }
+    offSCtx.strokeStyle = e.osso;
+    offSCtx.lineWidth = Math.max(1.2, Sd * 0.024);
+    offSCtx.stroke();
+    for (let i = 0; i < ptd.length; i++) {
+      const ponta = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
+      const r = Math.max(ponta ? 3 : 1.8, Sd * (ponta ? 0.05 : 0.026));
+      offSCtx.beginPath();
+      offSCtx.arc(ptd[i].x, ptd[i].y, r, 0, 7);
+      offSCtx.fillStyle = ponta ? e.ponto : e.junta;
+      offSCtx.fill();
+      if (ponta) {
+        offSCtx.beginPath();
+        offSCtx.arc(ptd[i].x, ptd[i].y, r * 2.2, 0, 7);
+        offSCtx.strokeStyle = e.brilho;
+        offSCtx.lineWidth = Math.max(1, Sd * 0.012);
+        offSCtx.stroke();
+      }
+    }
+    offSCtx.globalCompositeOperation = 'destination-in';
+    offSCtx.drawImage(offM, x1, y1, bw, bh, x1, y1, bw, bh);
+    offSCtx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = alfa * 0.85 * clamp(clareza, 0.6, 1.15);
+    ctx.drawImage(offS, x1, y1, bw, bh, x1 / dpr, y1 / dpr, bw / dpr, bh / dpr);
+    ctx.globalAlpha = alfa;
+  }
+  ctx.restore();
+}
+
+/* ============================== laço principal ======================== */
+function redimensionarCanvas() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const W = ar.clientWidth || innerWidth;
+  const H = ar.clientHeight || innerHeight;
+  if (ar.width !== Math.round(W * dpr) || ar.height !== Math.round(H * dpr)) {
+    ar.width = Math.round(W * dpr);
+    ar.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function quadro(agora) {
+  requestAnimationFrame(quadro);
+  if (!rodando) return;
+
+  redimensionarCanvas();
+  const m = mapaVideo();
+  const W = m.W, H = m.H;
+
+  if (ultimoQuadro) {
+    const inst = 1000 / Math.max(1, agora - ultimoQuadro);
+    fpsEma = fpsEma ? fpsEma * 0.9 + inst * 0.1 : inst;
+  }
+  ultimoQuadro = agora;
+
+  // ---- detecta
+  let info = [];
+  try {
+    if (cam.readyState >= 2 && motor.mao && cam.videoWidth) {
+      const escala = 640 / Math.max(cam.videoWidth, cam.videoHeight);
+      const dw = Math.max(2, Math.round(cam.videoWidth * escala));
+      const dh = Math.max(2, Math.round(cam.videoHeight * escala));
+      if (det.width !== dw || det.height !== dh) { det.width = dw; det.height = dh; }
+      dctx.setTransform(1, 0, 0, 1, 0, 0);
+      dctx.clearRect(0, 0, dw, dh);
+      if (espelho) { dctx.translate(dw, 0); dctx.scale(-1, 1); }
+      dctx.drawImage(cam, 0, 0, dw, dh);
+      const ts = Math.max(Math.round(agora), ultimoTs + 1);
+      ultimoTs = ts;
+      const r = motor.mao.detectForVideo(det, ts);
+      const detectadas = [];
+      for (let i = 0; i < (r.landmarks?.length || 0); i++) {
+        const lado = r.handednesses?.[i]?.[0]?.categoryName || '';
+        detectadas.push({ lm: r.landmarks[i].map((q) => ({ x: q.x, y: q.y, z: q.z })), lado });
+      }
+      atualizarMaos(detectadas);
+      info = processarGestos(m, maos.filter((h) => h.lm && h.alfa > 0.35));
+    }
+  } catch (e) {
+    mostrarErro('Mão: ' + e.message);
+  }
+
+  // ---- desenha
+  ctx.clearRect(0, 0, W, H);
+  desenharTela(agora, m);
+
+  // linhas de "campo" bem sutis, tipo lente de headset
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  ctx.strokeStyle = 'rgba(160,225,255,.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < 4; i++) {
+    ctx.moveTo((W * i) / 4, 0); ctx.lineTo((W * i) / 4, H);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  for (const h of maos) {
+    if (!h.lm || h.alfa <= 0.02) continue;
+    desenharMao(h, m);
+  }
+
+  // ---- feedback de pinça
+  for (const i of info) {
+    if (!i.pincando) continue;
+    const p = i.tela;
+    const r = Math.max(10, 22);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.fillStyle = 'rgba(70,230,255,.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- HUD
+  const qtd = maos.filter((h) => h.lm && h.alfa > 0.35).length;
+  fpsEl.textContent = `${Math.round(fpsEma)} fps`;
+  let txt;
+  if (!motor.mao) txt = 'carregando modelo da mão…';
+  else if (qtd === 0) txt = 'mostre a mão para a câmera';
+  else if (gesto.pegado) txt = gesto.modo === 'dois' ? '✌️ duas mãos: zoom + mover' : '🤏 arrastando a tela';
+  else txt = `🖐️ ${qtd} mão${qtd > 1 ? 's' : ''} · malha ativa`;
+  statusEl.textContent = (CONF.trava && giro.ativo ? '🎯 ' : '') + txt;
+  statusEl.className = 'chip ' + (motor.mao && qtd ? 'ok' : motor.mao ? '' : 'bad');
+
+  // relógio do vídeo da tela
+  if (temVideo && telaVideo.paused) telaVideo.play().catch(() => {});
+}
+
+/* ================================ UI ================================== */
+function sincronizarAjustes() {
+  $('sDist').value = String(CONF.dist);
+  $('vDist').textContent = CONF.dist.toFixed(2).replace('.', ',') + ' m';
+  $('sTam').value = String(CONF.escala);
+  $('vTam').textContent = Math.round(CONF.escala * 100) + '%';
+  $('sFov').value = String(CONF.fovV);
+  $('vFov').textContent = Math.round(CONF.fovV) + '°';
+  $('sGrosso').value = String(CONF.grosso);
+  $('vGrosso').textContent = Math.round(CONF.grosso * 100) + '%';
+  $('cTela').checked = CONF.tela;
+  $('cEsq').checked = CONF.esqueleto;
+  $('cTrava').checked = CONF.trava;
+  $('bAncora').classList.toggle('ativo', CONF.trava);
+}
+
+$('sDist').addEventListener('input', (e) => { CONF.dist = +e.target.value; sincronizarAjustes(); salvarPrefs(); });
+$('sTam').addEventListener('input', (e) => { CONF.escala = +e.target.value; sincronizarAjustes(); salvarPrefs(); });
+$('sFov').addEventListener('input', (e) => { CONF.fovV = +e.target.value; sincronizarAjustes(); salvarPrefs(); });
+$('sGrosso').addEventListener('input', (e) => { CONF.grosso = +e.target.value; sincronizarAjustes(); salvarPrefs(); });
+$('cTela').addEventListener('change', (e) => { CONF.tela = e.target.checked; salvarPrefs(); });
+$('cEsq').addEventListener('change', (e) => { CONF.esqueleto = e.target.checked; salvarPrefs(); });
+$('cTrava').addEventListener('change', (e) => {
+  CONF.trava = e.target.checked; salvarPrefs(); sincronizarAjustes();
+  if (CONF.trava) ancorarAgora();
+});
+
+$('bAjustes').addEventListener('click', () => {
+  const p = $('ajustes');
+  p.hidden = !p.hidden;
+  $('bAjustes').classList.toggle('ativo', !p.hidden);
+  sincronizarAjustes();
+});
+$('bEstilo').addEventListener('click', () => {
+  CONF.estilo = (CONF.estilo + 1) % ESTILOS.length;
+  salvarPrefs();
+  statusEl.textContent = 'traço: ' + ESTILOS[CONF.estilo].nome;
+  $('bEstilo').classList.add('ativo');
+  setTimeout(() => $('bEstilo').classList.remove('ativo'), 700);
+});
+$('bAncora').addEventListener('click', async () => {
+  if (!giro.ativo) {
+    const ok = await ligarGiroscopio();
+    if (!ok) { statusEl.textContent = 'este aparelho não deu o giroscópio · tela fica presa na vista'; return; }
+  }
+  ancorarAgora();
+  if (!CONF.trava) {
+    CONF.trava = true; salvarPrefs(); sincronizarAjustes();
+    statusEl.textContent = '🎯 tela travada no mundo · gire o celular para ver';
+  } else {
+    statusEl.textContent = '🎯 reancorada no lugar atual';
+  }
+  $('bAncora').classList.add('ativo');
+  setTimeout(() => sincronizarAjustes(), 700);
+});
+$('bVideo').addEventListener('click', () => {
+  const r = prompt('Cole o link de um vídeo .mp4 (ou deixe vazio para escolher um arquivo do celular):', '');
+  if (r === null) return;
+  const url = r.trim();
+  if (!url) { $('file').click(); return; }
+  tocarVideo(url);
+});
+$('file').addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  tocarVideo(URL.createObjectURL(f));
+});
+function tocarVideo(url) {
+  temVideo = true;
+  telaVideo.src = url;
+  telaVideo.muted = true;
+  telaVideo.loop = true;
+  telaVideo.play().catch(() => {});
+  telaVideo.onloadedmetadata = () => {
+    if (telaVideo.videoWidth && telaVideo.videoHeight) {
+      TELA.aspecto = telaVideo.videoWidth / telaVideo.videoHeight;
+      if (TELA.aspecto > 1.2) TELA.wM = 1.35; // vídeo deitado: tela mais larga
+      else TELA.wM = 0.92;
+    }
+    statusEl.textContent = '📺 vídeo na tela virtual';
+  };
+  telaVideo.onerror = () => {
+    temVideo = false;
+    mostrarErro('Esse vídeo não abriu. Link direto de .mp4 funciona; YouTube e Instagram não (eles não deixam o navegador desenhar o vídeo).');
+  };
+}
+$('bCam').addEventListener('click', async () => {
+  viradoPara = viradoPara === 'environment' ? 'user' : 'environment';
+  // limpa mãos e gesto: senão a mão do quadro antigo fica fantasma
+  for (const h of maos) { h.lm = null; h.alfa = 0; }
+  gesto.pegado = false; gesto.modo = '';
+  ultimoQuadro = 0;
+  await ligarCamera();
+  statusEl.textContent = viradoPara === 'user' ? 'câmera frontal' : 'câmera traseira';
+});
+$('comecar').addEventListener('click', async () => {
+  $('entrada').hidden = true;
+  statusEl.textContent = 'ligando a câmera…';
+  await ligarGiroscopio();
+  const ok = await ligarCamera();
+  if (!ok) { $('entrada').hidden = false; return; }
+  try { await carregarMotor(); } catch (e) { mostrarErro('Modelo da mão não abriu: ' + e.message + '. Precisa de internet na primeira vez.'); }
+  ancorarAgora();
+  rodando = true;
+  statusEl.textContent = 'mostre a mão para a câmera';
+  requestAnimationFrame(quadro);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { rodando = false; }
+  else if (cam.srcObject) {
+    rodando = true;
+    ultimoQuadro = 0;
+    requestAnimationFrame(quadro);
+  }
+});
+
+sincronizarAjustes();
+</script>
+</body>
+</html>
