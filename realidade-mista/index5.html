@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>v5 · Mãos AR 4 · mais rápido, aba que não foge</title>
+<title>v6 · Mãos AR 4 · mais rápido, aba que não foge</title>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#05070d;color:#eaf4ff;overflow:hidden;
@@ -517,6 +517,10 @@ const S = {
   mapa: { dw: 0, dh: 0, ox: 0, oy: 0 },
   mao: criarMao(),
   detectadas: [],
+  /* v6: qual mão manda no cursor. Fica travada numa mão até ela sumir
+     por um tempo; antes, a segunda mão roubava o cursor no meio do gesto
+     e a aba pulava (o "zoom" que o Jair viu era isso). */
+  dona: { indice: 0, ultimaVez: 0 },
   temGente: false,
   ultimoGesto: { x: 0, y: 0 },
   fps: 0,
@@ -642,7 +646,11 @@ async function carregarMotor() {
     try {
       S.motor = await vision.HandLandmarker.createFromOptions(fileset, {
         runningMode: 'VIDEO',
-        numHands: 1,                    // 1 mão já resolve e dobra a velocidade
+        /* v6: DUAS mãos. Com 1, quando a segunda mão entra no quadro o
+           modelo elege a outra e o cursor SALTA de dono — foi o que
+           aconteceu no teste em que as duas mãos apontaram uma para a
+           outra. Duas mãos também abrem o caminho para o zoom. */
+        numHands: 2,
         minHandDetectionConfidence: 0.5,
         minHandPresenceConfidence: 0.5,
         minTrackingConfidence: 0.5,
@@ -900,7 +908,7 @@ function desenharHud() {
     : (met.indicadorEsticado && met.pinca < 0.45) ? 'PINÇA'
     : met.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
   const linhas = [
-    'v5 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
+    'v6 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
     S.video.pronto ? (S.video.el.paused ? '⏸ pausado' : '▶ tocando') : 'sem vídeo',
     'mão: ' + gestoAgora + (S.mao.segurando ? '  ✊ segurando' : ''),
     met ? `pinca ${met.pinca.toFixed(2)} · ind ${met.indicadorEsticado ? 'sim' : 'não'}` : 'aponte a mão para a câmera',
@@ -1147,7 +1155,7 @@ function quadro(t) {
   const aba = desenharAba();
   let metPrincipal = null;
   if (temMao) {
-    const lm = S.detectadas[0];
+    const lm = escolherMao(S.detectadas, S.mapa);
     metPrincipal = metricasDaMao(lm);
     S.metUltima = metPrincipal;
     const gesto = atualizarMao(S.mao, metPrincipal, S.mapa, W, S.espelho, t);
@@ -1166,6 +1174,55 @@ function quadro(t) {
   }
   desenharCursor();
   desenharHud();
+}
+
+/* ===================== QUAL MÃO MANDA NO CURSOR (v6) =====================
+   O modelo não devolve as mãos em ordem fixa. Com duas mãos no quadro ele
+   pode trocar quem é a "primeira" de um quadro para o outro, e aí o cursor
+   SALTA de uma mão para a outra. Foi o que o Jair viu: as duas mãos apontando
+   uma para a outra e a aba pulando entre elas ("parece zoom").
+
+   Regra: uma mão é a DONA. Ela só perde o posto se:
+   · a mão dona sumiu, OU
+   · a mão dona está fechada (não vai mandar em nada mesmo), OU
+   · a outra é muito maior (está mais perto) por 12 quadros seguidos.
+   Enquanto a dona estiver aberta e no quadro, ninguém toma o lugar dela. */
+const DONA = { desde: 0 };
+function escolherMao(maos, mapa) {
+  if (!maos || !maos.length) return null;
+  if (maos.length === 1) { S.dona.indice = 0; S.dona.ultimaVez = performance.now(); return maos[0]; }
+
+  const agora = performance.now();
+  const tamanho = (lm) => Math.max(1, dist(lm[0], lm[9]) + dist(lm[5], lm[17]));
+  /* a "primeira" que o modelo devolveu pode não ser a mesma de antes:
+     casa cada mão nova com a dona antiga pelo centro da palma */
+  const centro = (lm) => ({ x: (lm[0].x + lm[9].x) / 2, y: (lm[0].y + lm[9].y) / 2 });
+  let antiga = null, menor = 1e9;
+  const alvo = S.ultimoCentroDona;
+  maos.forEach((lm, i) => {
+    if (!alvo) return;
+    const d = dist(centro(lm), alvo);
+    if (d < menor) { menor = d; antiga = i; }
+  });
+  let escolhida = antiga !== null && menor < 0.25 ? antiga : 0;
+
+  /* troca de dona só com motivo */
+  const dona = maos[escolhida];
+  const outra = maos.find((_, i) => i !== escolhida);
+  if (outra) {
+    const donaFechada = metricasDaMao(dona).fechada;
+    if (!donaFechada && tamanho(outra) > tamanho(dona) * 1.45) {
+      DONA.desde = DONA.desde || agora;
+      if (agora - DONA.desde > 400) {          // 0,4 s insistindo = troca
+        escolhida = maos.indexOf(outra);
+        DONA.desde = 0;
+      }
+    } else DONA.desde = 0;
+  }
+  S.dona.indice = escolhida;
+  S.dona.ultimaVez = agora;
+  S.ultimoCentroDona = centro(maos[escolhida]);
+  return maos[escolhida];
 }
 
 /* ============================== INÍCIO ============================== */
