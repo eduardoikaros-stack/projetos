@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>v6 · Mãos AR 4 · mais rápido, aba que não foge</title>
+<title>v7 · Mãos AR 4 · mais rápido, aba que não foge</title>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#05070d;color:#eaf4ff;overflow:hidden;
@@ -394,10 +394,15 @@ function atualizarMao(estado, met, mapa, W, espelho, t) {
    Quando alguém volta, ela encolhe de novo. */
 const janela = {
   cx: 0, cy: 0,            // centro pedido (px)
-  escala: 1,               // 0.6 .. 1
+  escala: 1,               // 0.2 .. 1  (1 = 3/5 da tela, o teto pedido)
   escalaAlvo: 1,
   ultimaGente: 0,
   ampliada: false,
+  /* ZOOM DE DUAS MÃOS (v7): quando as duas mãos estão no quadro e as duas
+     fazem pinça, a distância entre elas vira o tamanho da aba. Abrir as mãos
+     aumenta (até 3/5), fechar diminui (até 1/5). O centro entre as duas
+     mãos também move a aba, igual ao "zoom + mover" que a v1 fazia. */
+  zoom: { ativo: false, distInicio: 0, escalaInicio: 1, centroInicio: null, panInicio: null },
 };
 
 function alvoDeEscala(temGente, agora) {
@@ -409,6 +414,9 @@ function alvoDeEscala(temGente, agora) {
 
 function passoJanela(agora, temGente) {
   if (temGente) janela.ultimaGente = agora;
+  /* com o zoom de duas mãos ligado, quem manda no tamanho é a distância
+     entre as mãos — aqui não se toca em nada. */
+  if (janela.zoom && janela.zoom.ativo) return;
   janela.escalaAlvo = alvoDeEscala(temGente, agora);
   janela.escala = lerp(janela.escala, janela.escalaAlvo, 0.06);
   if (Math.abs(janela.escala - janela.escalaAlvo) < 0.002) janela.escala = janela.escalaAlvo;
@@ -908,14 +916,17 @@ function desenharHud() {
     : (met.indicadorEsticado && met.pinca < 0.45) ? 'PINÇA'
     : met.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
   const linhas = [
-    'v6 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
+    'v7 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
     S.video.pronto ? (S.video.el.paused ? '⏸ pausado' : '▶ tocando') : 'sem vídeo',
     'mão: ' + gestoAgora + (S.mao.segurando ? '  ✊ segurando' : ''),
     met ? `pinca ${met.pinca.toFixed(2)} · ind ${met.indicadorEsticado ? 'sim' : 'não'}` : 'aponte a mão para a câmera',
     /* v5: os ângulos na tela. É o número que diz se o app está enxergando a
        mão fechada (~50°) ou aberta (~175°). Serve para o Jair me dizer o
        valor em vez de só "não funciona". */
-    met ? `ângulos ${[8, 12, 16, 20].map((p) => Math.round(met.angulos[p]) + '°').join(' ')}` : ' ', 
+    met ? `ângulos ${[8, 12, 16, 20].map((p) => Math.round(met.angulos[p]) + '°').join(' ')}` : ' ',
+    S.detectadas.length > 1
+      ? (janela.zoom.ativo ? `🔍 ZOOM · aba ${Math.round(janela.escala * 100)}%` : '✌️ duas mãos · junte as pinças para o zoom')
+      : ' ', 
   ];
   const alt = 18, larg = 268;
   p.fillStyle = 'rgba(6,12,22,.62)';
@@ -1149,7 +1160,12 @@ function quadro(t) {
 
   const temMao = S.detectadas.length > 0;
   S.temGente = temMao;
-  passoJanela(t, temMao);
+
+  // ----- ZOOM primeiro (v7). A ordem importa: passoJanela puxa a escala
+  //       para 1 a cada quadro; se ele rodasse DEPOIS do zoom, desfaria o
+  //       zoom no mesmo quadro e a aba voltaria ao tamanho de sempre.
+  const zoomAgora = passoZoom(S.detectadas, S.mapa, W, S.espelho, t);
+  if (!zoomAgora) passoJanela(t, temMao);
 
   // ----- aba + mão
   const aba = desenharAba();
@@ -1159,7 +1175,10 @@ function quadro(t) {
     metPrincipal = metricasDaMao(lm);
     S.metUltima = metPrincipal;
     const gesto = atualizarMao(S.mao, metPrincipal, S.mapa, W, S.espelho, t);
-    usarCursor(aba, gesto);
+    /* durante o zoom a mão não arrasta a aba: as duas coisas juntas brigam
+       e a aba treme. O toast do zoom já avisa o que está acontecendo. */
+    if (!zoomAgora) usarCursor(aba, gesto);
+    else if (arrasto.ativo) terminarArrasto();
   } else {
     S.mao.cursor = null;
     S.metUltima = null;
@@ -1223,6 +1242,61 @@ function escolherMao(maos, mapa) {
   S.dona.ultimaVez = agora;
   S.ultimoCentroDona = centro(maos[escolhida]);
   return maos[escolhida];
+}
+
+/* ======================== ZOOM COM AS DUAS MÃOS (v7) ========================
+   Gatilho: as DUAS mãos no quadro, as DUAS em pinça. Assim não dispara por
+   acidente com as mãos só abertas na frente da câmera.
+   Regra: a distância entre as duas pinças vira o tamanho da aba.
+     distância dobra  -> a aba dobra (até 3/5 da tela, o teto)
+     distância cai    -> a aba encolhe (até 1/5)
+   O meio entre as duas mãos arrasta a aba, como na v1 ("zoom + mover").
+   Enquanto o zoom está ativo, a mão dona NÃO arrasta: senão as duas coisas
+   brigam e a aba treme. */
+function passoZoom(maos, mapa, W, espelho, t) {
+  const z = janela.zoom;
+  const duas = (maos || []).filter(Boolean);
+  if (duas.length < 2) { if (z.ativo) z.ativo = false; return false; }
+
+  /* centro da pinça de cada mão, em px da tela */
+  const pontos = duas.slice(0, 2).map((lm) => {
+    const m = metricasDaMao(lm);
+    const p = paraTela({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }, mapa, W, espelho);
+    return { p, pinçando: m.indicadorEsticado && m.pinca < 0.45 };
+  });
+  const asDuas = pontos[0].pinçando && pontos[1].pinçando;
+
+  if (!z.ativo) {
+    if (!asDuas) return false;
+    z.ativo = true;
+    z.distInicio = Math.max(30, dist(pontos[0].p, pontos[1].p));
+    z.escalaInicio = janela.escala;
+    z.centroInicio = { x: (pontos[0].p.x + pontos[1].p.x) / 2, y: (pontos[0].p.y + pontos[1].p.y) / 2 };
+    z.panInicio = { x: janela.cx, y: janela.cy };
+    mostrarAviso('🔍 zoom com as duas mãos · abra = maior, feche = menor', 2200);
+    /* aplica JÁ neste quadro, senão a aba ficaria um quadro no tamanho velho
+       e só mexeria quando as mãos se movessem — no teste isso dava "abriu
+       mas não aconteceu nada". */
+  }
+
+  /* uma das mãos soltou a pinça: termina o zoom e deixa onde está */
+  if (!asDuas) { z.ativo = false; return false; }
+
+  const d = Math.max(30, dist(pontos[0].p, pontos[1].p));
+  /* 0.2 (1/5 da largura) até 1.0 (3/5, o teto pedido).
+     ATENÇÃO ao "1": a escala em repouso já é o TETO. Se eu usasse só
+     (escalaInicio * d / dInicio), abrir as mãos não teria para onde crescer
+     e o zoom só saberia diminuir. Por isso o ganho é 1,6: com as mãos à
+     distância de quando você começa, a aba fica um pouco menor que o teto;
+     afastando, chega ao 3/5; juntando, cai ao 1/5. */
+  const GANHO = 1.6;
+  janela.escala = clamp((z.escalaInicio * d) / (z.distInicio * GANHO), 0.2, 1);
+  z.ultimaDist = d;
+  const centro = { x: (pontos[0].p.x + pontos[1].p.x) / 2, y: (pontos[0].p.y + pontos[1].p.y) / 2 };
+  janela.cx = z.panInicio.x + (centro.x - z.centroInicio.x);
+  janela.cy = z.panInicio.y + (centro.y - z.centroInicio.y);
+  limitarJanela();
+  return true;
 }
 
 /* ============================== INÍCIO ============================== */
