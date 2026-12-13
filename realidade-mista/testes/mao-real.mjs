@@ -103,7 +103,7 @@ function fechadaAntiga(lm) {
   const srcH = h.match(/<script type="module">([\s\S]*)<\/script>/)[1];
   const ini = srcH.indexOf('const PONTAS');
   const bloco = srcH.slice(ini, srcH.indexOf('function criarMao'));
-  const APP = new Function('dist', 'clamp', bloco + '; return { metricasDaMao };')(
+  const APP = new Function('dist', 'clamp', bloco + '; return { metricasDaMao, P_INCA };')(
     (x, y) => Math.hypot(x.x - y.x, x.y - y.y),
     (v, a, b) => Math.max(a, Math.min(b, v)));
 
@@ -111,6 +111,61 @@ function fechadaAntiga(lm) {
   ok(`${arq}: mão ABERTA não é lida como fechada`, m.fechada === false);
   const mf = APP.metricasDaMao(norm(FECHADA));
   ok(`${arq}: mão FECHADA é lida como fechada`, mf.fechada === true);
+}
+
+
+/* ============ A LIÇÃO DO VÍDEO HTML 7 (v8) ============
+   O app chamou de "mão aberta" uma pinça de verdade, com razão 0,66.
+   Estes números vieram do HUD dele, quadro a quadro. Se alguém baixar o
+   limite da pinça de novo, este teste acusa. */
+{
+  const arq = process.env.ARQ || 'index5.html';
+  const h = fs.readFileSync(new URL('../' + arq, import.meta.url), 'utf8');
+  const srcH = h.match(/<script type="module">([\s\S]*)<\/script>/)[1];
+  const ini = srcH.indexOf('const PONTAS');
+  const bloco = srcH.slice(ini, srcH.indexOf('function criarMao'));
+  const APP = new Function('dist', 'clamp', bloco + '; return { metricasDaMao, P_INCA };')(
+    (x, y) => Math.hypot(x.x - y.x, x.y - y.y),
+    (v, a, b) => Math.max(a, Math.min(b, v)));
+
+  /* monta mãos com uma RAZÃO DE PINÇA escolhida (polegar a essa distância) */
+  const comRazao = (razao, outrosDobrados = false) => {
+    const lm = norm(ABERTA);
+    if (outrosDobrados) {
+      /* pinça de verdade: médio, anelar e mínimo recolhidos (ponta junto
+         do nó base), só o indicador esticado */
+      [[12, 9], [16, 13], [20, 17]].forEach(([t, b]) => {
+        lm[t] = { x: lm[b].x + 0.01, y: lm[b].y + 0.02, z: 0 };
+        lm[t - 1] = { x: lm[b].x + 0.005, y: lm[b].y + 0.012, z: 0 };
+      });
+    }
+    const S = Math.hypot(lm[5].x - lm[17].x, lm[5].y - lm[17].y) +
+              0.6 * Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
+    const alvo = { x: lm[8].x - razao * S, y: lm[8].y };
+    lm[4] = { ...alvo, z: 0 };
+    lm[3] = { x: (lm[2].x + alvo.x) / 2, y: (lm[2].y + alvo.y) / 2, z: 0 };
+    return lm;
+  };
+
+  /* A memória da pinça é a histerese entre quadros. Em cada caso isolado
+     do teste ela precisa começar do zero — senão a pinça anterior "gruda"
+     no caso seguinte e o teste mente. */
+  const comMemoriaLimpa = (razao, outrosDobrados) => {
+    if (APP.P_INCA) APP.P_INCA.memoria = false;
+    return APP.metricasDaMao(comRazao(razao, outrosDobrados));
+  };
+
+  /* as pinças que ele realmente fez, lidas do HUD dos três vídeos */
+  for (const r of [0.12, 0.17, 0.19, 0.35, 0.66, 0.71]) {
+    const m = comMemoriaLimpa(r, true);
+    ok(`pinça de ${r.toFixed(2)} (feita por ele) é aceita como pinça`, m.pincaFirmada === true,
+       'o app disse que era mão aberta — foi o defeito do vídeo HTML 7');
+  }
+  /* e as mãos abertas dele, idem */
+  for (const r of [0.85, 0.92, 1.10, 1.24]) {
+    const m = comMemoriaLimpa(r);
+    ok(`mão aberta de ${r.toFixed(2)} NÃO vira pinça`, m.pincaFirmada === false);
+  }
 }
 
 console.log(falhas ? `\n${falhas} FALHOU` : '\nTUDO OK');

@@ -14,6 +14,7 @@ const zSrc = src.slice(src.indexOf('const janela = {'), src.indexOf('/* ========
 const pzSrc = src.slice(src.indexOf('function passoZoom'), src.indexOf('/* ============================== INÍCIO'));
 
 let falhas = 0;
+let memoP = false;   // memória da pinça, igual à do app
 const ok = (n, c, x = '') => { console.log(`${c ? '✔' : '✘'} ${n}${c ? '' : '  ' + x}`); if (!c) falhas++; };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -34,10 +35,27 @@ function mao(cx, cy, pincando) {
     [13, 12, 0], [14, 14, -24], [15, 15, -44], [16, 16, -58],
     [17, 24, 6], [18, 28, -14], [19, 30, -32], [20, 32, -48]];
   const lm = base.map(([i, dx, dy]) => ({ x: cx + dx / 400, y: cy + dy / 400, z: 0 }));
-  if (pincando) { lm[4] = { x: lm[8].x + 0.004, y: lm[8].y + 0.006, z: 0 }; }
+  if (pincando) {
+    /* v8: PINÇA de verdade = indicador esticado + os outros TRÊS dobrados.
+       Só encostar o polegar não basta (foi o falso positivo do HTML 7). */
+    lm[4] = { x: lm[8].x + 0.004, y: lm[8].y + 0.006, z: 0 };
+    [[12, 9], [16, 13], [20, 17]].forEach(([t, b]) => {
+      lm[t] = { x: lm[b].x + 0.01, y: lm[b].y + 0.02, z: 0 };
+      lm[t - 1] = { x: lm[b].x + 0.005, y: lm[b].y + 0.012, z: 0 };
+    });
+  } else {
+    /* v8: mão ABERTA no simulador precisa do polegar LONGE do indicador.
+       Antes, o polegar nascia a 0,13 do indicador — o que é uma pinça!
+       Os testes de "mão aberta" estavam passando por outro motivo. */
+    /* polegar bem aberto, como a mão real do Jair (razão ~0,92-1,24) */
+    lm[2] = { x: cx - 0.080, y: cy - 0.12, z: 0 };
+    lm[3] = { x: cx - 0.150, y: cy - 0.16, z: 0 };
+    lm[4] = { x: cx - 0.215, y: cy - 0.18, z: 0 };
+  }
   return lm;
 }
 function montar() {
+  memoP = false;
   return new Function('dist', 'clamp', 'lerp', 'W', 'H', 'mapa', 'S', 'mostrarAviso',
     'paraTela', 'metricasDaMao',
     abaSrc + '\n' + bloco + '\n' + zSrc + '\n' + pzSrc + `
@@ -45,9 +63,18 @@ function montar() {
     dist, clamp, lerp, W, H, mapa, S, (t) => avisos.push(t),
     (p, m) => ({ x: p.x * W, y: p.y * H }),
     (lm) => {
-      // métricas mínimas para o zoom: pinça e indicador
-      const P = { 8: 5 }, S2 = Math.hypot(lm[5].x - lm[17].x, lm[5].y - lm[17].y) + 0.6 * Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
-      return { pinca: dist(lm[4], lm[8]) / S2, indicadorEsticado: true };
+      /* v8: o zoom agora usa pincaFirmada (limite 0,78 com histerese), não
+         mais pinca < 0,45. O simulador acompanha: a mão "pincando" tem o
+         polegar encostado no indicador, a "aberta" tem ele longe. */
+      const S2 = Math.hypot(lm[5].x - lm[17].x, lm[5].y - lm[17].y) + 0.6 * Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
+      const razao = dist(lm[4], lm[8]) / S2;
+      /* mesma histerese do app: entra em 0,80, só solta acima de 0,92 */
+      if (razao < 0.80) memoP = true;
+      else if (razao > 0.92) memoP = false;
+      /* os outros três dobrados? (ponta perto do nó base) */
+      const dobrado = (t, b) => dist(lm[t], lm[b]) < dist(lm[b], lm[0]) * 0.6;
+      const outros = dobrado(12, 9) && dobrado(16, 13) && dobrado(20, 17);
+      return { pinca: razao, pincaFirmada: memoP && outros, indicadorEsticado: true };
     },
     (a, b) => Math.hypot(a.x - b.x, a.y - b.y));
 }
@@ -117,7 +144,11 @@ function montar() {
   Z.passoZoom([mao(0.3, 0.5, true), mao(0.7, 0.5, true)], mapa, W, true, 0);
   Z.passoZoom([mao(0.2, 0.5, true), mao(0.8, 0.5, true)], mapa, W, true, 100);
   const antes = Z.janela.escala;
-  const r = Z.passoZoom([mao(0.2, 0.5, true), mao(0.8, 0.5, false)], mapa, W, true, 200);
+  /* solta a pinça da direita: aproxima o polegar do indicador? não —
+     afasta. A histerese guarda memória, então preciso de uma mão ABERTA
+     de verdade (> 0,90 da razão) por algumas leituras. */
+  let r;
+  for (let k = 0; k < 6; k++) r = Z.passoZoom([mao(0.2, 0.5, true), mao(0.8, 0.5, false)], mapa, W, true, 200 + k * 100);
   ok('soltar a pinça de uma mão encerra o zoom', r === false && Z.janela.zoom.ativo === false);
   ok('a aba FICA no tamanho em que estava', Z.janela.escala === antes, `${antes.toFixed(2)} -> ${Z.janela.escala.toFixed(2)}`);
 }

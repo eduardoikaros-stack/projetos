@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>v7 · Mãos AR 4 · mais rápido, aba que não foge</title>
+<title>v8 · Mãos AR 4 · mais rápido, aba que não foge</title>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#05070d;color:#eaf4ff;overflow:hidden;
@@ -80,6 +80,9 @@
 <button id="bVideos" title="Vídeos do celular" style="position:fixed;top:10px;right:60px;z-index:9;
   height:42px;padding:0 14px;border-radius:21px;border:1px solid rgba(140,210,255,.4);
   background:rgba(8,18,30,.82);color:#cfeeff;font:800 13px system-ui">📁 vídeos</button>
+<button id="bMaos" title="Trocar entre 1 e 2 mãos" style="position:fixed;top:10px;right:112px;z-index:9;
+  height:42px;padding:0 12px;border-radius:21px;border:1px solid rgba(140,210,255,.4);
+  background:rgba(8,18,30,.82);color:#cfeeff;font:800 13px system-ui">🖐️ 1 mão</button>
 <button id="bAjuda" title="Comandos" style="position:fixed;top:10px;right:10px;z-index:9;
   width:42px;height:42px;border-radius:50%;border:1px solid rgba(140,210,255,.4);
   background:rgba(8,18,30,.82);color:#cfeeff;font:800 18px system-ui;font-size:18px">?</button>
@@ -90,9 +93,10 @@
     <div class="sub">Use a mão a uns 50–80 cm da câmera, com a palma virada para ela.</div>
     <table>
       <tr><td>Mão aberta</td><td>não pega nada — é a posição de descanso <span class="val">dedos esticados</span></td></tr>
-      <tr><td>Pinça</td><td><b>pega</b> e arrasta a aba (o cursor é a ponta da pinça) <span class="val">polegar + indicador encostados, indicador esticado</span></td></tr>
+      <tr><td>Pinça</td><td><b>pega</b> e arrasta a aba (o cursor é a ponta da pinça) <span class="val">indicador esticado + os outros três dobrados</span></td></tr>
       <tr><td>Mão fechada</td><td><b>pega</b> e arrasta também — mais fácil de acertar <span class="val">os quatro dedos dobrados</span></td></tr>
       <tr><td>Dois dedos</td><td><b>pega</b> e arrasta (indicador + médio) <span class="val">os outros dois dobrados</span></td></tr>
+      <tr><td>Duas mãos</td><td><b>zoom</b> — afasta as mãos = aba maior, aproxima = menor <span class="val">as duas em pinça · precisa do botão "2 mãos"</span></td></tr>
       <tr><td>Pegar na barra</td><td>arrastar para os lados muda o <b>tempo do vídeo</b></td></tr>
       <tr><td>Tocar botão</td><td>pinça em cima do ▶ / ■ / 📁 dá play, para ou abre os vídeos</td></tr>
       <tr><td>Abrir a mão</td><td><b>solta</b> a aba onde ela está</td></tr>
@@ -262,6 +266,7 @@ function anguloDedo(lm, a, b, c) {
    decidido NESTE quadro. Sem separar os dois, a primeira leitura de um dedo
    na zona morta contaminava a leitura do dedo seguinte no mesmo quadro. */
 const ANGULO_ESQUECIDO = { fixo: {}, lido: {} };
+const P_INCA = { memoria: false };
 /* nó base (MCP) de cada dedo — NÃO é ponta-3, cada dedo tem sua coluna */
 const BASE_DO_DEDO = { 4: 2, 8: 5, 12: 9, 16: 13, 20: 17 };
 function dedoEsticado(lm, ponta) {
@@ -296,6 +301,36 @@ function metricasDaMao(lm) {
   ANGULO_ESQUECIDO.lido = {};   // começo de quadro: nada decidido ainda
   /* pinça: polegar na ponta do indicador, normalizado pela mão */
   const pinca = dist(lm[4], lm[8]) / S;
+  /* v8: o limite da pinça estava baixo DEMAIS.
+     Nos vídeos dele, os valores de pinça nas três versões foram:
+       HTM2 (v2):  0,12 a 0,35  -> pegava
+       HTML 4 (v4): 0,17 a 0,71 -> pegava
+       HTML 7 (v7): 0,66 e 0,71 -> o app chamou de "mão aberta" e NÃO pegou
+     Ou seja: a pinça dele vive entre 0,10 e 0,75, e o limite 0,45 cortava no
+     meio. A mão aberta dele mede 0,85 a 1,24. Então 0,78 separa os dois
+     grupos com folga dos dois lados (0,03 acima da pior pinça, 0,07 abaixo
+     da melhor mão aberta).
+     Tentei também o ângulo do polegar: TESTEI e ele NÃO serve — na pinça ele
+     fica em 178° e na mão aberta em 180°. O polegar não dobra, ele abre para
+     o lado. Fica registrado para ninguém tentar de novo.
+     E TEM MAIS, o erro que causou quase todos os falsos positivos do HTML 7:
+     a regra era "indicador esticado E polegar perto". Na MÃO ABERTA o
+     polegar às vezes encosta no indicador de lado e a razão despenca —
+     no HTML 7 ela marcou 0,19 com os QUATRO dedos esticados, e o app
+     escreveu PINÇA. O que separa a pinça de verdade é ISTO:
+       pinça = indicador esticado E os outros TRÊS dobrados.
+     Na pinça real os três dedos longos se recolhem para o polegar poder
+     encostar; na mão aberta os quatro estão esticados. */
+  const anguloPolegar = anguloDedo(lm, 2, 3, 4);
+  const LIMITE_PINCA = 0.88;
+  const outrosTresDobrados = !dedoEsticado(lm, 12) && !dedoEsticado(lm, 16) && !dedoEsticado(lm, 20);
+  /* histerese só onde ela é necessária: perto do limite, mantém o que era.
+     entra em 0,80 · solta em 0,92 · entre os dois, não decide sozinho. */
+  let pincaPerto;
+  if (pinca < 0.80) { P_INCA.memoria = true; pincaPerto = true; }
+  else if (pinca > 0.92) { P_INCA.memoria = false; pincaPerto = false; }
+  else pincaPerto = P_INCA.memoria === true;
+  const pincaFirmada = pincaPerto && outrosTresDobrados;
   /* mão fechada: nenhuma ponta esticada e as pontas perto da palma */
   const esticados = PONTAS.filter((p) => dedoEsticado(lm, p));
   const palma = { x: (lm[0].x + lm[5].x + lm[17].x) / 3, y: (lm[0].y + lm[5].y + lm[17].y) / 3 };
@@ -313,6 +348,7 @@ function metricasDaMao(lm) {
     !dedoEsticado(lm, 16) && !dedoEsticado(lm, 20);
   return {
     S, pinca, fechada, doisDedos, esticados, encosta, angulos,
+    anguloPolegar, pincaFirmada,
     indicadorEsticado: dedoEsticado(lm, 8),
     /* cursor: meio entre polegar e indicador (o "bico" da pinça) */
     cursor: { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 },
@@ -354,7 +390,7 @@ function pegaAgora(met) {
   /* PINÇA vem primeiro: na pinça os outros dedos também ficam recolhidos,
      mas o INDICADOR está esticado com o polegar encostado nele. É o gesto
      de precisão (o "cursor" do Kinect). */
-  if (met.indicadorEsticado && met.pinca < 0.45) return 'pinca';
+  if (met.indicadorEsticado && met.pincaFirmada) return 'pinca';
   /* FECHADA: os quatro dedos recolhidos (indicador dobrado também). */
   if (met.fechada) return 'fechada';
   if (met.doisDedos) return 'dois';
@@ -442,8 +478,20 @@ function moverArrasto(cursor) {
 /* prende o centro da aba de forma que ela continue visível */
 function limitarJanela() {
   const a = montarAba(janela.cx, janela.cy, S.W, S.H, S.video.aspecto || 9 / 16, janela.escala);
-  janela.cx = clamp(janela.cx, a.r.w * 0.4, S.W - a.r.w * 0.4);
-  janela.cy = clamp(janela.cy, a.r.h * 0.4, S.H - a.r.h * 0.4);
+  /* v8: o limite era frouxo — deixava o CENTRO da aba ir até 40% PARA FORA
+     da tela. No vídeo HTML 7 a aba sumiu por vários segundos (só a borda
+     aparecendo no canto). Agora ela não pode encostar na borda:
+     pelo menos 30% da aba fica sempre visível, e o centro fica dentro. */
+  const margem = Math.min(12, a.r.w * 0.05);
+  const minX = margem + a.r.w * 0.30;              // 30% da aba para dentro
+  const maxX = S.W - margem - a.r.w * 0.30;
+  const minY = margem + a.r.h * 0.30;
+  const maxY = S.H - margem - a.r.h * 0.30;
+  janela.cx = clamp(janela.cx, Math.min(minX, S.W / 2), Math.max(maxX, S.W / 2));
+  janela.cy = clamp(janela.cy, Math.min(minY, S.H / 2), Math.max(maxY, S.H / 2));
+  /* e o centro nunca sai da tela, aconteça o que acontecer */
+  janela.cx = clamp(janela.cx, 1, S.W - 1);
+  janela.cy = clamp(janela.cy, 1, S.H - 1);
 }
 function terminarArrasto() { arrasto.ativo = false; }
 
@@ -535,6 +583,13 @@ const S = {
   det: document.createElement('canvas'),
   motor: null,
   delegate: '',
+  /* v8: DUAS mãos custa caro. No vídeo HTML 4 (1 mão) o app deu 39 fps;
+     no HTML 7 (2 mãos) caiu para 5-12 fps. O zoom com as duas mãos é bom,
+     mas não vale perder a fluidez do dia a dia. Agora:
+       'uma'   = 1 mão, rápido — é o padrão
+       'duas'  = 2 mãos, liga o zoom
+     O modo é um botão; ao trocar, o motor é recriado com o outro numHands. */
+  modoMaos: 'uma',
   video: { el: document.createElement('video'), pronto: false, nome: '', aspecto: 9 / 16 },
 };
 
@@ -654,11 +709,10 @@ async function carregarMotor() {
     try {
       S.motor = await vision.HandLandmarker.createFromOptions(fileset, {
         runningMode: 'VIDEO',
-        /* v6: DUAS mãos. Com 1, quando a segunda mão entra no quadro o
-           modelo elege a outra e o cursor SALTA de dono — foi o que
-           aconteceu no teste em que as duas mãos apontaram uma para a
-           outra. Duas mãos também abrem o caminho para o zoom. */
-        numHands: 2,
+        /* v8: numHands vem do modo. Com 2 mãos o modelo doubra o trabalho
+           e no celular do Jair o app caiu de 39 para ~6 fps (medido no vídeo
+           HTML 7). O padrão é UMA mão; duas só quando ele pede o zoom. */
+        numHands: S.modoMaos === 'duas' ? 2 : 1,
         minHandDetectionConfidence: 0.5,
         minHandPresenceConfidence: 0.5,
         minTrackingConfidence: 0.5,
@@ -913,10 +967,10 @@ function desenharHud() {
   const gestoAgora = !met ? 'nenhuma mão'
     : met.fechada ? 'MÃO FECHADA'
     : met.doisDedos ? 'DOIS DEDOS'
-    : (met.indicadorEsticado && met.pinca < 0.45) ? 'PINÇA'
-    : met.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
+    : (met.indicadorEsticado && met.pincaFirmada) ? 'PINÇA'
+    : met.pincaFirmada ? 'quase pinça' : 'mão aberta';
   const linhas = [
-    'v7 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
+    'v8 · ' + Math.round(S.fps) + ' fps · ' + (S.delegate || '—'),
     S.video.pronto ? (S.video.el.paused ? '⏸ pausado' : '▶ tocando') : 'sem vídeo',
     'mão: ' + gestoAgora + (S.mao.segurando ? '  ✊ segurando' : ''),
     met ? `pinca ${met.pinca.toFixed(2)} · ind ${met.indicadorEsticado ? 'sim' : 'não'}` : 'aponte a mão para a câmera',
@@ -1262,7 +1316,7 @@ function passoZoom(maos, mapa, W, espelho, t) {
   const pontos = duas.slice(0, 2).map((lm) => {
     const m = metricasDaMao(lm);
     const p = paraTela({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }, mapa, W, espelho);
-    return { p, pinçando: m.indicadorEsticado && m.pinca < 0.45 };
+    return { p, pinçando: m.indicadorEsticado && m.pincaFirmada };
   });
   const asDuas = pontos[0].pinçando && pontos[1].pinçando;
 
@@ -1299,6 +1353,30 @@ function passoZoom(maos, mapa, W, espelho, t) {
   return true;
 }
 
+/* ===================== MODO 1 MÃO / 2 MÃOS (v8) =====================
+   Ligar e desligar o zoom não pode ser só uma bandeira: o número de mãos é
+   fixado na criação do motor. Para trocar de verdade, fecha o motor e abre
+   outro. Enquanto o novo carrega (o modelo já está no cache do aparelho,
+   então é rápido), o app avisa. */
+async function trocarModoMaos(modo) {
+  if (modo === S.modoMaos && S.motor) return;
+  S.modoMaos = modo;
+  try { localStorage.setItem('maos-ar-modo', modo); } catch (e) {}
+  const b = document.getElementById('bMaos');
+  if (b) b.textContent = modo === 'duas' ? '✌️ 2 mãos' : '🖐️ 1 mão';
+  if (!S.rodando) return;
+  mostrarAviso(modo === 'duas'
+    ? '✌️ modo 2 mãos · mais lento no celular · liga o zoom'
+    : '🖐️ modo 1 mão · mais rápido', 2600);
+  const antigo = S.motor;
+  S.motor = null;
+  S.detectadas = [];
+  S.mao.segurando = false;
+  if (janela.zoom) janela.zoom.ativo = false;
+  try { if (antigo && antigo.close) antigo.close(); } catch (e) {}
+  try { await carregarMotor(); } catch (e) { mostrarAviso('não consegui reabrir o motor: ' + e.message, 5000); }
+}
+
 /* ============================== INÍCIO ============================== */
 async function iniciar() {
   document.getElementById('inicio').hidden = true;
@@ -1315,6 +1393,14 @@ async function iniciar() {
 }
 document.getElementById('bVideos').onclick = () => abrirFolha();
 document.getElementById('bAjuda').onclick = () => abrirLegenda();
+document.getElementById('bMaos').onclick = () => trocarModoMaos(S.modoMaos === 'duas' ? 'uma' : 'duas');
+try {
+  const guardado = localStorage.getItem('maos-ar-modo');
+  if (guardado === 'duas' || guardado === 'uma') {
+    S.modoMaos = guardado;
+    document.getElementById('bMaos').textContent = guardado === 'duas' ? '✌️ 2 mãos' : '🖐️ 1 mão';
+  }
+} catch (e) {}
 document.getElementById('bFecharLegenda').onclick = () => { document.getElementById('legenda').hidden = true; };
 function abrirLegenda() {
   document.getElementById('legenda').hidden = false;
@@ -1330,7 +1416,7 @@ function atualizarAoVivo() {
   if (!m) { alvo.textContent = 'nenhuma mão no quadro · aponte a palma para a câmera'; }
   else {
     const gesto = m.fechada ? 'MÃO FECHADA' : m.doisDedos ? 'DOIS DEDOS'
-      : (m.indicadorEsticado && m.pinca < 0.45) ? 'PINÇA' : m.pinca < 0.45 ? 'quase pinça' : 'mão aberta';
+      : (m.indicadorEsticado && m.pincaFirmada) ? 'PINÇA' : m.pincaFirmada ? 'quase pinça' : 'mão aberta';
     alvo.innerHTML = `lendo agora: <b>${gesto}</b><br>
       pinça ${m.pinca.toFixed(2)} (pega abaixo de 0,45 com indicador esticado) ·
       indicador ${m.indicadorEsticado ? 'esticado' : 'dobrado'} ·
