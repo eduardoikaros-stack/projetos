@@ -6,6 +6,8 @@ set -eu
 [ ! -e /build/construcao ] || { echo 'Não substituir construção anterior.' >&2; exit 1; }
 apk add --no-cache python3 abuild apk-tools alpine-conf fakeroot syslinux xorriso \
     squashfs-tools mtools coreutils openssl kmod mkinitfs
+# Resolver todos os nomes antes de iniciar o trabalho pesado. Não instala o desktop no construtor.
+apk add --simulate --no-cache $(python3 -c 'import sys; sys.path.insert(0,"/src"); import imagem; print(" ".join(imagem.LIVE_PACKAGES + imagem.FIRMWARE_PACKAGES))')
 # Chave efêmera do construtor. Não sai do container nem entra nos artefatos.
 umask 077
 openssl genrsa -out /tmp/minixp-ci.rsa 3072

@@ -23,6 +23,8 @@ DesktopNames=IceWM
     'usr/local/bin/minixp-sessao': '''#!/bin/sh
 set -eu
 [ "$(id -u)" -ne 0 ] || { echo 'A sessão não pode rodar como root.' >&2; exit 1; }
+export LANG=pt_BR.UTF-8
+export LC_CTYPE=pt_BR.UTF-8
 # Configuração do teclado também existe no Xorg; falha não fica silenciosa.
 setxkbmap -model abnt2 -layout br || echo 'Não foi possível aplicar ABNT2.' >&2
 exec dbus-run-session -- icewm-session

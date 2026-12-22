@@ -17,7 +17,7 @@ APORTS_COMMIT = 'ba7aae098dd7715de5adfb5ba1ef83d095ed221a'
 ALPINE_BRANCH = 'v3.23'
 META_BYTES = 230_000_000  # 230 MB decimais; meta, não tamanho confirmado.
 REQUIRED_FREE = 6 * 1024 ** 3
-FIRMWARE_PACKAGES = ('linux-firmware-brcm', 'linux-firmware-rtl_nic', 'linux-firmware-iwlegacy')
+FIRMWARE_PACKAGES = ('linux-firmware-brcm', 'linux-firmware-rtl_nic', 'linux-firmware-ath9k_htc')
 LIVE_PACKAGES = tuple(dict.fromkeys(('alpine-base', 'openrc', 'dhcpcd', 'ca-certificates', 'e2fsprogs',
                                     'eudev-openrc', 'dbus-openrc', 'lightdm-openrc', 'udev-init-scripts') + preparar.PACKAGES))
 LIVE_FILES = {
@@ -132,7 +132,7 @@ profile_minixp() {
     section_kernels() {
         local _f _pkgs _id
         for _f in $kernel_flavors; do
-            _pkgs="linux-$_f linux-firmware-brcm linux-firmware-rtl_nic linux-firmware-iwlegacy wireless-regdb $modloop_addons"
+            _pkgs="linux-$_f linux-firmware-brcm linux-firmware-rtl_nic linux-firmware-ath9k_htc wireless-regdb $modloop_addons"
             _id=$( (echo "$initfs_features::$_hostkeys"; apk fetch --root "$APKROOT" --simulate alpine-base $_pkgs | sort) | checksum)
             build_section kernel $ARCH $_f "$_id" $_pkgs
         done
