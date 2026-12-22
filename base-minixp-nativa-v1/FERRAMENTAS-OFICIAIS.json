@@ -22,6 +22,11 @@
       "sha256": "b355b300658b72cff13c8341a7082a7de365657aa176058ede66821fec383e4b",
       "bytes": 2506,
       "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/scripts/mkimg.standard.sh"
+    },
+    "xorg-server.APKBUILD": {
+      "sha256": "aaacc15def960e297f1e4d7dbc3c8958f6ce03eae09174435f19c3502791f907",
+      "bytes": 5216,
+      "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/community/xorg-server/APKBUILD"
     }
   },
   "observacao": "Ferramentas oficiais consultadas/baixadas. Não executadas para construir uma ISO nesta bancada."

@@ -74,7 +74,7 @@ class VM:
             self.until(rb'Password: ', 30)
             self.serial.sendall(self.password.encode() + b'\n')
         self.until(rb'[#] ', 45)
-        self.cmd('stty -echo; export TERM=dumb')
+        self.cmd('stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb')
         self.cmd('test "$(apk --print-arch)" = x86 && test "$(getconf LONG_BIT)" = 32')
 
     def until(self, expression, timeout):
@@ -176,6 +176,7 @@ def gui(vm, prefix):
                 vm.screenshot(prefix + '-falha-desktop')
                 raise
             time.sleep(3)
+    vm.cmd('! apk info -e llvm21-libs')
     vm.cmd('apk add --no-cache xdotool xprop --repository https://dl-cdn.alpinelinux.org/alpine/v3.23/main '
            '--repository https://dl-cdn.alpinelinux.org/alpine/v3.23/community', timeout=240)
     env = vm.cmd("p=$(pgrep -u minixp -x icewm | head -1); tr '\\0' '\\n' </proc/$p/environ | grep -E '^(DISPLAY|XAUTHORITY)='")

@@ -273,8 +273,10 @@ def build(prepared, upstream, destination):
                SOURCE_DATE_EPOCH='0')
     command = ['sh', str(scripts / 'mkimage.sh'), '--arch', 'x86', '--profile', 'minixp',
                '--tag', 'v1-candidata', '--workdir', str(destination / 'trabalho'),
-               '--outdir', str(destination / 'imagens'), '--checksum',
-               '--repository', f'https://dl-cdn.alpinelinux.org/alpine/{ALPINE_BRANCH}/main',
+               '--outdir', str(destination / 'imagens'), '--checksum']
+    if os.environ.get('MINIXP_EXTRA_REPOSITORY'):
+        command += ['--repository', os.environ['MINIXP_EXTRA_REPOSITORY']]
+    command += ['--repository', f'https://dl-cdn.alpinelinux.org/alpine/{ALPINE_BRANCH}/main',
                '--repository', f'https://dl-cdn.alpinelinux.org/alpine/{ALPINE_BRANCH}/community']
     # Nenhum valor secreto entra no log, nem se copia a chave para o artefato.
     (destination / 'COMANDO.txt').write_text(shlex.join(command) + '\n')
