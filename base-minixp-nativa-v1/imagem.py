@@ -17,6 +17,7 @@ APORTS_COMMIT = 'ba7aae098dd7715de5adfb5ba1ef83d095ed221a'
 ALPINE_BRANCH = 'v3.23'
 META_BYTES = 230_000_000  # 230 MB decimais; meta, não tamanho confirmado.
 REQUIRED_FREE = 6 * 1024 ** 3
+FIRMWARE_PACKAGES = ('linux-firmware-brcm', 'linux-firmware-rtl_nic', 'linux-firmware-iwlegacy')
 LIVE_PACKAGES = tuple(dict.fromkeys(('alpine-base', 'openrc', 'dhcpcd', 'ca-certificates', 'e2fsprogs',
                                     'eudev-openrc', 'dbus-openrc', 'lightdm-openrc', 'udev-init-scripts') + preparar.PACKAGES))
 LIVE_FILES = {
@@ -126,6 +127,16 @@ profile_minixp() {
     grub_mod=""
     modloop_sign=yes
     apks="''' + packages + '''"
+    # Perfil enxuto para Atom antigo/Ethernet. Outros firmwares são opcionais.
+    # Função interna não duplica a seção descoberta pelo loader oficial.
+    section_kernels() {
+        local _f _pkgs _id
+        for _f in $kernel_flavors; do
+            _pkgs="linux-$_f linux-firmware-brcm linux-firmware-rtl_nic linux-firmware-iwlegacy wireless-regdb $modloop_addons"
+            _id=$( (echo "$initfs_features::$_hostkeys"; apk fetch --root "$APKROOT" --simulate alpine-base $_pkgs | sort) | checksum)
+            build_section kernel $ARCH $_f "$_id" $_pkgs
+        done
+    }
     hostname="minixp-nativo"
     apkovl="${MINIXP_APKOVL_SCRIPT:?defina MINIXP_APKOVL_SCRIPT}"
 }
@@ -150,7 +161,7 @@ cp "$MINIXP_APKOVL_ARCHIVE" minixp-nativo.apkovl.tar.gz
     report = {'estado': 'ENTRADAS_DE_CONSTRUCAO_NAO_ISO', 'alpine_repositorio': ALPINE_BRANCH,
               'aports_commit_consultado': APORTS_COMMIT, 'arquitetura': 'x86', 'firmware_alvo': 'BIOS',
               'meta_ISO_bytes': META_BYTES, 'tamanho_ISO_real': None, 'persistencia_live': False,
-              'apkovl_sha256': hashlib.sha256(data).hexdigest(), 'pacotes': list(LIVE_PACKAGES)}
+              'apkovl_sha256': hashlib.sha256(data).hexdigest(), 'pacotes': list(LIVE_PACKAGES), 'firmware': list(FIRMWARE_PACKAGES)}
     (destination / 'PREPARACAO.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     return report
 
@@ -203,6 +214,29 @@ def stage_workspace(prepared, upstream, destination):
     return scripts
 
 
+def limited_kernel_updater(source, destination):
+    """Adapta só a seleção de firmware; não modifica assinatura/modloop/mkinitfs."""
+    source, destination = Path(source), Path(destination)
+    original = source.read_text()
+    old = 'PACKAGES="$PACKAGES linux-$FLAVOR linux-firmware"'
+    if original.count(old) != 1:
+        raise RuntimeError('update-kernel mudou: revisar seleção de firmware antes de construir.')
+    new = 'PACKAGES="$PACKAGES linux-$FLAVOR ' + ' '.join(FIRMWARE_PACKAGES) + '"'
+    adapted = original.replace(old, new)
+    destination.mkdir()
+    script = destination / 'update-kernel'
+    script.write_text(adapted)
+    script.chmod(0o755)
+    info = {'fonte_instalada_sha256': hashlib.sha256(original.encode()).hexdigest(),
+            'adaptacao_sha256': hashlib.sha256(adapted.encode()).hexdigest(),
+            'substituicoes': 1, 'antes': old, 'depois': new,
+            'assinatura_modloop': 'Código de assinatura inalterado; modloop_sign=yes no perfil.',
+            'firmware_selecionado': list(FIRMWARE_PACKAGES),
+            'limite': 'Não anuncia Wi-Fi/GPU de outros fabricantes; instalar firmware específico pelo APK.'}
+    (destination / 'ADAPTACAO-FIRMWARE.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    return script
+
+
 def build(prepared, upstream, destination):
     """Executar só num construtor Alpine com ferramentas e chave já configuradas."""
     prepared, upstream, destination = (Path(p).absolute() for p in (prepared, upstream, destination))
@@ -231,7 +265,9 @@ def build(prepared, upstream, destination):
     if not public_key.is_file():
         raise RuntimeError('Falta chave pública correspondente para o índice e modloop assinados.')
     scripts = stage_workspace(prepared, upstream, destination)
+    updater = limited_kernel_updater(shutil.which('update-kernel'), destination / 'ferramentas-firmware')
     env = dict(os.environ,
+               PATH=str(updater.parent) + os.pathsep + os.environ.get('PATH', ''),
                MINIXP_APKOVL_SCRIPT='genapkovl-minixp.sh',
                MINIXP_APKOVL_ARCHIVE=str(prepared / 'minixp-nativo.apkovl.tar.gz'),
                SOURCE_DATE_EPOCH='0')

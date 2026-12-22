@@ -50,13 +50,14 @@ jobs:
       - name: Homologar em VM de 512 MiB com disco descartável
         timeout-minutes: 35
         run: |
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/minixp-construcao"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils python3-pil
           imagens=("$RUNNER_TEMP"/minixp-construcao/construcao/imagens/*.iso)
           test "${#imagens[@]}" -eq 1
           test -s "${imagens[0]}"
           python3 base-minixp-nativa-v1/ci/homologar.py --iso "${imagens[0]}" \
-            --saida "$RUNNER_TEMP/minixp-construcao/homologacao"
+            --saida "$RUNNER_TEMP/minixp-construcao/homologacao" 2>&1 | tee "$RUNNER_TEMP/minixp-construcao/HOMOLOGADOR.log"
       - name: Preparar evidências públicas e anotar falhas
         if: always()
         env:
@@ -74,7 +75,7 @@ jobs:
           if validation.is_file():
               print('::notice title=Homologação real::' + validation.read_text().replace('%', '%25').replace('\n', '%0A'))
           if os.environ['RESULTADO'] != 'success':
-              for filename in ('CONSTRUTOR.log', 'construcao/construcao.log', 'homologacao/CONSOLE-SANITIZADO.txt', 'homologacao/qemu.log'):
+              for filename in ('CONSTRUTOR.log', 'construcao/construcao.log', 'homologacao/CONSOLE-SANITIZADO.txt', 'homologacao/qemu.log', 'HOMOLOGADOR.log'):
                   path = base / filename
                   if path.is_file():
                       text = '\n'.join(path.read_text(errors='replace').splitlines()[-80:])[-48000:]
@@ -89,6 +90,8 @@ jobs:
           path: |
             ${{ runner.temp }}/minixp-construcao/CONTAINER.json
             ${{ runner.temp }}/minixp-construcao/CONSTRUTOR.log
+            ${{ runner.temp }}/minixp-construcao/HOMOLOGADOR.log
+            ${{ runner.temp }}/minixp-construcao/construcao/ferramentas-firmware/ADAPTACAO-FIRMWARE.json
             ${{ runner.temp }}/minixp-construcao/construcao/COMANDO.txt
             ${{ runner.temp }}/minixp-construcao/construcao/construcao.log
             ${{ runner.temp }}/minixp-construcao/construcao/TAMANHO-REAL.json

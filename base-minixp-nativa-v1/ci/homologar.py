@@ -267,7 +267,8 @@ def network(vm, directory):
         assert result.getvalue() == content
     return {'https_leitura_de_outro_sistema': True, 'ftps_upload_download_de_outro_sistema': True,
             'ftps_arquivo_sha256': hashlib.sha256(content).hexdigest(),
-            'identidade_sha256': hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()}
+            'identidade_sha256': hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest(),
+            'certificado_sha256': hashlib.sha256(ssl.PEM_cert_to_DER_cert(certificate)).hexdigest()}
 
 
 def main():
@@ -294,9 +295,11 @@ def main():
         vm.start(live=False)
         result['apos_desligar_e_iniciar_sem_iso'] = gui(vm, '03-reinicio')
         vm.cmd("test \"$(cat /home/minixp/documento-prova.txt)\" = 'documento persistente'; tree --version; apk info -e tree")
-        vm.cmd('test -s /var/lib/minixp/FTP/enviado-pelo-host.txt')
+        assert vm.cmd('sha256sum /var/lib/minixp/FTP/enviado-pelo-host.txt').split()[0] == result['rede_antes']['ftps_arquivo_sha256']
+        vm.cmd("test \"$(cat /var/lib/minixp/LAN/prova.txt)\" = 'LAN persistente'")
         result['rede_depois'] = network(vm, args.saida)
         assert result['rede_antes']['identidade_sha256'] == result['rede_depois']['identidade_sha256']
+        assert result['rede_antes']['certificado_sha256'] == result['rede_depois']['certificado_sha256']
         result['persistencia_arquivos_e_programa_tree'] = True
         result['aprovada'] = True
         vm.stop(graceful=True)

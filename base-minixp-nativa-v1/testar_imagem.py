@@ -184,6 +184,24 @@ section_apkovl
         self.assertEqual((image_files / 'minixp-nativo.apkovl.tar.gz').read_bytes(),
                          (self.dest / 'minixp-nativo.apkovl.tar.gz').read_bytes())
 
+    def test_17_adaptacao_so_muda_selecao_firmware(self):
+        source = Path(self.temp.name) / 'update-kernel-original'
+        original = '#!/bin/sh\nPACKAGES="$PACKAGES linux-$FLAVOR linux-firmware"\nsign_modloop "$STAGING/$MODIMG"\n'
+        source.write_text(original)
+        script = imagem.limited_kernel_updater(source, Path(self.temp.name) / 'adaptado')
+        adapted = script.read_text()
+        self.assertIn('sign_modloop "$STAGING/$MODIMG"', adapted)
+        self.assertEqual(source.read_text(), original)
+        self.assertIn('linux-firmware-rtl_nic', adapted)
+        self.assertNotIn('linux-$FLAVOR linux-firmware"', adapted)
+
+    def test_18_adaptacao_recusa_upstream_desconhecido(self):
+        source = Path(self.temp.name) / 'updater-diferente'
+        source.write_text('# mudou completamente\n')
+        with self.assertRaisesRegex(RuntimeError, 'mudou'):
+            imagem.limited_kernel_updater(source, Path(self.temp.name) / 'nao-criar')
+        self.assertFalse((Path(self.temp.name) / 'nao-criar').exists())
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
