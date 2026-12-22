@@ -48,8 +48,11 @@ for repositorio in main community; do
     grep -Fxq "$url" /etc/apk/repositories || printf '%s\n' "$url" >> /etc/apk/repositories
 done
 # setup-disk/lbu preservam /etc e estes arquivos próprios, não a pilha antiga.
+# Os scripts de serviço em /etc/init.d precisam estar aqui, senão o rc-update
+# do live não persiste e o sistema instalado não reconhece minixp-rede.
 lbu include /usr/local/bin/minixp-sessao /usr/local/bin/minixp-terminal \
     /usr/local/bin/minixp-rede /usr/local/bin/minixp-instalar \
+    /etc/init.d/minixp-rede /etc/init.d/minixp-pastas \
     /usr/local/lib/minixp /usr/share/xsessions/minixp.desktop /usr/share/minixp /home/minixp
 cp /usr/share/minixp/menu-instalado /etc/icewm/menu
 cat > /etc/motd <<'EOF'
