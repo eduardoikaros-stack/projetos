@@ -60,13 +60,15 @@ EOF
 rc-update add minixp-rede default
 # A confirmação já foi feita para este único alvo literal. setup-disk faz o
 # particionamento, ext4, swap e bootloader; não há dd ou particionador caseiro.
+# BOOTLOADER via variável de ambiente: a opção -B não existe no setup-disk
+# do Alpine 3.23 e causaria "Illegal option -B".
 export ERASE_DISKS="$disco"
 export BOOTLOADER=syslinux
 export DISKLABEL=dos
 export ROOTFS=ext4
 export BOOTFS=ext4
 export KERNELOPTS='quiet console=tty0 console=ttyS0,115200'
-setup-disk -m sys -B syslinux -k lts -s 256 "$disco"
+setup-disk -m sys -k lts -s 256 "$disco"
 sync
 echo 'Instalação concluída pelo setup-disk. Desligue, remova a mídia live e inicie pelo disco.'
 echo 'Ainda é necessário conferir o boot e a persistência; esta mensagem não aprova o sistema.'
