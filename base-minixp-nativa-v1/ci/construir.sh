@@ -24,7 +24,7 @@ cp /build/fontes/xorg-server/XORG-2D.json /build/XORG-2D.json
 chown -R builder:builder /build/fontes
 # APKBUILD é a cópia oficial verificada, com alteração limitada e registrada.
 # Dependências de compilação ficam apenas no construtor descartável.
-apk add --no-cache $(cd /build/fontes/xorg-server; . ./APKBUILD; printf '%s\n' $makedepends)
+apk add --no-cache $(cd /build/fontes/xorg-server; . ./APKBUILD; printf '%s\n' $depends $makedepends | grep -v '^xorg-server-common$')
 export PACKAGER='MiniXP Nativo CI'
 export JOBS=2
 if su builder -c 'cd /build/fontes/xorg-server && abuild -P /build/repo' > /build/XORG-COMPILACAO.log 2>&1; then
