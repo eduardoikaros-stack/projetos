@@ -18,6 +18,7 @@ umask 022
 adduser -D builder
 chown builder:builder /build /tmp/minixp-ci.rsa /tmp/minixp-ci.rsa.pub
 addgroup builder abuild
+chmod 0644 /tmp/minixp-ci.rsa.pub
 cp /tmp/minixp-ci.rsa.pub /etc/apk/keys/
 python3 /src/ci/preparar_xorg_2d.py /build/fontes/xorg-server
 cp /build/fontes/xorg-server/XORG-2D.json /build/XORG-2D.json
