@@ -9,6 +9,10 @@ on:
       - '.github/workflows/minixp-nativo-v1.yml'
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash
+
 permissions:
   contents: read
 
@@ -38,6 +42,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/minixp-construcao"
           docker pull --platform linux/386 alpine:3.23
           docker image inspect alpine:3.23 --format '{{json .RepoDigests}}' > "$RUNNER_TEMP/minixp-construcao/CONTAINER.json"
+          set -euo pipefail
           docker run --rm --platform linux/386 \
             --mount type=bind,src="$GITHUB_WORKSPACE/base-minixp-nativa-v1",dst=/src,readonly \
             --mount type=bind,src="$RUNNER_TEMP/minixp-construcao",dst=/build \
@@ -51,8 +56,11 @@ jobs:
           python3 - <<'PYTHON'
           import os
           from pathlib import Path
+          base = Path(os.environ['RUNNER_TEMP']) / 'minixp-construcao'
+          measure = base / 'construcao/TAMANHO-REAL.json'
+          if measure.is_file():
+              print('::notice title=Medida da ISO::' + measure.read_text().replace('\n', '%0A'))
           if os.environ['RESULTADO'] != 'success':
-              base = Path(os.environ['RUNNER_TEMP']) / 'minixp-construcao'
               for filename in ('CONSTRUTOR.log', 'construcao/construcao.log'):
                   path = base / filename
                   if path.is_file():
