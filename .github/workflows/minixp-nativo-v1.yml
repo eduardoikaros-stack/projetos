@@ -41,7 +41,25 @@ jobs:
           docker run --rm --platform linux/386 \
             --mount type=bind,src="$GITHUB_WORKSPACE/base-minixp-nativa-v1",dst=/src,readonly \
             --mount type=bind,src="$RUNNER_TEMP/minixp-construcao",dst=/build \
-            alpine:3.23 /bin/sh /src/ci/construir.sh
+            alpine:3.23 /bin/sh /src/ci/construir.sh 2>&1 | tee "$RUNNER_TEMP/minixp-construcao/CONSTRUTOR.log"
+      - name: Preparar evidências públicas e anotar falhas
+        if: always()
+        env:
+          RESULTADO: ${{ job.status }}
+        run: |
+          sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao"
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          if os.environ['RESULTADO'] != 'success':
+              base = Path(os.environ['RUNNER_TEMP']) / 'minixp-construcao'
+              for filename in ('CONSTRUTOR.log', 'construcao/construcao.log'):
+                  path = base / filename
+                  if path.is_file():
+                      text = '\n'.join(path.read_text(errors='replace').splitlines()[-80:])[-48000:]
+                      text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                      print('::error title=Diagnóstico ' + filename + '::' + text)
+          PYTHON
       - name: Guardar somente imagem, medidas e logs públicos
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -49,6 +67,7 @@ jobs:
           name: minixp-x86-candidata-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/minixp-construcao/CONTAINER.json
+            ${{ runner.temp }}/minixp-construcao/CONSTRUTOR.log
             ${{ runner.temp }}/minixp-construcao/construcao/COMANDO.txt
             ${{ runner.temp }}/minixp-construcao/construcao/construcao.log
             ${{ runner.temp }}/minixp-construcao/construcao/TAMANHO-REAL.json
