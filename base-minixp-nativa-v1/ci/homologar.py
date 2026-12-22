@@ -222,13 +222,37 @@ def gui(vm, prefix):
 
     old = geometry()
     pointer_before = x('xdotool getmouselocation --shell')
-    # Pressão dentro da barra de título da IceWM (início da janela + margem),
-    # não acima dela: Y=old.Y-12 pressiona o desktop, e a janela nunca move.
+    # Sanity: a janela deve ser móvel por comando. Se nem windowmove move,
+    # o problema é da janela/ambiente, não do mouse.
+    x('xdotool windowmove ' + wid + ' ' + str(old['X'] + 200) + ' ' + str(old['Y'] + 80))
+    time.sleep(0.5)
+    moved = geometry()
+    if abs(moved['X'] - old['X']) < 10 and abs(moved['Y'] - old['Y']) < 10:
+        diagnostic = {'sanity_windowmove': 'NÃO MOVERA',
+                      'janela_antes': old, 'janela_depois': moved,
+                      'qemu_mice': vm.q('query-mice')}
+        raise AssertionError('Janela não é móvel por comando: ' + json.dumps(diagnostic, ensure_ascii=False))
+    x('xdotool windowmove ' + wid + ' ' + str(old['X']) + ' ' + str(old['Y']))
+    time.sleep(0.5)
+    # Garante foco na janela antes do arraste real.
+    x('xdotool windowactivate --sync ' + wid)
+    time.sleep(0.5)
+    # Pressão dentro da barra de título da IceWM (início da janela + margem).
+    # Arraste em pequenos passos, não um pulo, para o Xorg processar o
+    # movimento com o botão pressionado.
     title_y = old['Y'] + 10
-    mouse(old['X'] + 80, title_y)
-    mouse(old['X'] + 80, title_y, True)
-    mouse(old['X'] + 150, title_y + 45)
-    mouse(old['X'] + 150, title_y + 45, False)
+    sx, sy = old['X'] + 80, title_y
+    tx, ty = old['X'] + 150, title_y + 45
+    mouse(sx, sy)
+    mouse(sx, sy, True)
+    steps = 6
+    for i in range(1, steps + 1):
+        px = sx + (tx - sx) * i // steps
+        py = sy + (ty - sy) * i // steps
+        mouse(px, py)
+        time.sleep(0.15)
+    mouse(tx, ty, False)
+    time.sleep(0.5)
     new = geometry()
     if abs(new['X'] - old['X']) < 10 and abs(new['Y'] - old['Y']) < 10:
         diagnostic = {'janela_antes': old, 'janela_depois': new,
