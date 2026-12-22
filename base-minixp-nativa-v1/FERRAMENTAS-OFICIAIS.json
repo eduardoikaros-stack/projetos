@@ -1,0 +1,28 @@
+{
+  "repositorio": "alpinelinux/aports",
+  "commit": "ba7aae098dd7715de5adfb5ba1ef83d095ed221a",
+  "branch_consultada": "3.23-stable",
+  "arquivos": {
+    "mkimage.sh": {
+      "sha256": "0a0e27c69ee8a4d9f977cae5cbe898e5c14bd14b7bab05f1d20945717eb13de7",
+      "bytes": 7545,
+      "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/scripts/mkimage.sh"
+    },
+    "mkimage-yaml.sh": {
+      "sha256": "c659890f67640585310b032215355bf69b235480207fe19875356698535c9494",
+      "bytes": 1846,
+      "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/scripts/mkimage-yaml.sh"
+    },
+    "mkimg.base.sh": {
+      "sha256": "88519fc25119d715d20226e4dd02f3a9d5a9fcb94a918e0a188960d20b549737",
+      "bytes": 9265,
+      "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/scripts/mkimg.base.sh"
+    },
+    "mkimg.standard.sh": {
+      "sha256": "b355b300658b72cff13c8341a7082a7de365657aa176058ede66821fec383e4b",
+      "bytes": 2506,
+      "url": "https://github.com/alpinelinux/aports/blob/ba7aae098dd7715de5adfb5ba1ef83d095ed221a/scripts/mkimg.standard.sh"
+    }
+  },
+  "observacao": "Ferramentas oficiais consultadas/baixadas. Não executadas para construir uma ISO nesta bancada."
+}

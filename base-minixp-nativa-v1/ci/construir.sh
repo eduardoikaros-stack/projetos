@@ -1,0 +1,21 @@
+#!/bin/sh
+# Somente no container Alpine descartável do CI. Não executar no computador alvo.
+set -eu
+[ -f /etc/alpine-release ] || { echo 'Requer Alpine descartável.' >&2; exit 1; }
+[ "$(apk --print-arch)" = x86 ] || { echo 'Requer ambiente x86 de 32 bits.' >&2; exit 1; }
+[ ! -e /build/construcao ] || { echo 'Não substituir construção anterior.' >&2; exit 1; }
+apk add --no-cache python3 abuild apk-tools alpine-conf fakeroot syslinux xorriso \
+    squashfs-tools mtools coreutils openssl kmod mkinitfs
+# Chave efêmera do construtor. Não sai do container nem entra nos artefatos.
+umask 077
+openssl genrsa -out /tmp/minixp-ci.rsa 3072
+openssl rsa -in /tmp/minixp-ci.rsa -pubout -out /tmp/minixp-ci.rsa.pub
+export PACKAGER_PRIVKEY=/tmp/minixp-ci.rsa
+export PACKAGER_PUBKEY=/tmp/minixp-ci.rsa.pub
+python3 /src/imagem.py preparar /build/preparacao
+if python3 /src/imagem.py construir /build/preparacao /src/ferramentas-oficiais /build/construcao; then
+    cat /build/construcao/TAMANHO-REAL.json
+else
+    [ ! -f /build/construcao/construcao.log ] || tail -200 /build/construcao/construcao.log
+    exit 1
+fi
