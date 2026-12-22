@@ -273,7 +273,12 @@ def gui(vm, prefix):
 
 
 def network(vm, directory):
-    vm.cmd('rc-service minixp-rede status', timeout=30)
+    # Inicia o serviço se não estiver rodando; ele cria a identidade/certificado
+    # na primeira execução, e a leitura abaixo depende desses arquivos.
+    status = vm.cmd('rc-service minixp-rede status', timeout=30)
+    if 'running' not in status:
+        vm.cmd('rc-service minixp-rede start', timeout=60)
+        time.sleep(2)
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
