@@ -222,11 +222,13 @@ def gui(vm, prefix):
 
     old = geometry()
     pointer_before = x('xdotool getmouselocation --shell')
-    # Barra de título acima da área cliente, com margem para não atingir botões.
-    mouse(old['X'] + 80, max(8, old['Y'] - 12))
-    mouse(old['X'] + 80, max(8, old['Y'] - 12), True)
-    mouse(old['X'] + 150, max(8, old['Y'] - 12) + 45)
-    mouse(old['X'] + 150, max(8, old['Y'] - 12) + 45, False)
+    # Pressão dentro da barra de título da IceWM (início da janela + margem),
+    # não acima dela: Y=old.Y-12 pressiona o desktop, e a janela nunca move.
+    title_y = old['Y'] + 10
+    mouse(old['X'] + 80, title_y)
+    mouse(old['X'] + 80, title_y, True)
+    mouse(old['X'] + 150, title_y + 45)
+    mouse(old['X'] + 150, title_y + 45, False)
     new = geometry()
     if abs(new['X'] - old['X']) < 10 and abs(new['Y'] - old['Y']) < 10:
         diagnostic = {'janela_antes': old, 'janela_depois': new,
