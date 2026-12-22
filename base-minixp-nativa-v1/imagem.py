@@ -20,6 +20,16 @@ REQUIRED_FREE = 6 * 1024 ** 3
 LIVE_PACKAGES = tuple(dict.fromkeys(('alpine-base', 'openrc', 'dhcpcd', 'ca-certificates', 'e2fsprogs',
                                     'eudev-openrc', 'dbus-openrc', 'lightdm-openrc', 'udev-init-scripts') + preparar.PACKAGES))
 LIVE_FILES = {
+    'etc/inittab': '''::sysinit:/sbin/openrc sysinit
+::sysinit:/sbin/openrc boot
+::wait:/sbin/openrc default
+tty1::respawn:/sbin/getty 38400 tty1
+tty2::respawn:/sbin/getty 38400 tty2
+ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100
+::ctrlaltdel:/sbin/reboot
+::shutdown:/sbin/openrc shutdown
+''',
+    'usr/share/minixp/menu-instalado': preparar.FILES['etc/icewm/menu'],
     # A live não oferece identidade persistente: não anunciar serviços online aqui.
     'etc/icewm/menu': '''prog "Terminal" xterm /usr/local/bin/minixp-terminal
 separator
@@ -29,6 +39,8 @@ prog "FTP — pasta local; live em RAM" folder /usr/local/bin/minixp-terminal ft
     'etc/hostname': 'minixp-nativo\n',
     'etc/motd': '''MiniXP Nativo — candidata de teste, Alpine x86.
 SESSÃO LIVE EM RAM: documentos e pacotes podem desaparecer ao desligar.
+Para instalar: como root, minixp-instalar --apagar-e-instalar /dev/DISCO
+ATENÇÃO: esse comando exige confirmação e APAGA TODO o disco escolhido.
 LAN e FTP são pastas locais nesta live; serviços exigem instalação persistente.
 ''',
     'etc/network/interfaces': 'auto lo\niface lo inet loopback\nauto eth0\niface eth0 inet dhcp\n',
@@ -50,8 +62,8 @@ start() {
 }
 ''',
     'etc/icewm/startup': '''#!/bin/sh
-# O primeiro terminal deixa explícito que esta ISO ainda é de teste em RAM.
-xterm -T "Terminal — teste em RAM" -e /bin/ash -lc 'cat /etc/motd; exec /bin/ash -l' &
+# O motd distingue a sessão live da instalação persistente.
+xterm -T "Terminal" -e /bin/ash -lc 'cat /etc/motd; exec /bin/ash -l' &
 ''',
 }
 RUNLEVELS = {
@@ -107,6 +119,7 @@ profile_minixp() {
     arch="x86"
     image_name="minixp-nativo"
     kernel_flavors="lts"
+    kernel_cmdline="console=tty0 console=ttyS0,115200"
     kernel_addons=""
     boot_addons=""
     # Primeiro alvo: BIOS legado. Não anunciar UEFI/Secure Boot.

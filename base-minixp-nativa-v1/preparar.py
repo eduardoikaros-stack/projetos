@@ -8,7 +8,7 @@ import shlex
 
 PACKAGES = (
     'xorg-server', 'xinit', 'xf86-input-libinput', 'xf86-video-vesa',
-    'mesa-dri-gallium', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
+    'xf86-video-fbdev', 'xf86-video-intel', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
     'xkeyboard-config', 'dbus', 'lightdm', 'lightdm-gtk-greeter', 'python3',
     'eudev', 'alpine-conf', 'py3-pyftpdlib', 'openssl',
 )
@@ -82,11 +82,19 @@ start() {
     checkpath --directory --mode 0750 --owner minixp:minixp /var/lib/minixp || return 1
     checkpath --directory --mode 0750 --owner minixp:minixp /var/lib/minixp/LAN || return 1
     checkpath --directory --mode 0750 --owner minixp:minixp /var/lib/minixp/FTP || return 1
+    for pasta in LAN FTP; do
+        atalho="/home/minixp/$pasta"
+        if [ ! -e "$atalho" ] && [ ! -L "$atalho" ]; then
+            ln -s "/var/lib/minixp/$pasta" "$atalho" || return 1
+            chown -h minixp:minixp "$atalho" || return 1
+        fi
+    done
     eend 0
 }
 ''',
 }
 # A implementação fonte também é copiada no overlay; não depende de arquivos de fora da entrega.
+FILES['usr/local/bin/minixp-instalar'] = Path(__file__).with_name('instalar-disco.sh').read_text(encoding='utf-8')
 FILES['usr/local/lib/minixp/servicos.py'] = Path(__file__).with_name('servicos.py').read_text(encoding='utf-8')
 FILES['usr/local/bin/minixp-rede'] = '''#!/bin/sh
 set -eu
@@ -131,7 +139,7 @@ start_pre() {
 }
 '''
 EXECUTABLES = {'usr/local/bin/minixp-sessao', 'usr/local/bin/minixp-terminal', 'etc/init.d/minixp-pastas',
-               'usr/local/bin/minixp-rede', 'etc/init.d/minixp-rede'}
+               'usr/local/bin/minixp-rede', 'etc/init.d/minixp-rede', 'usr/local/bin/minixp-instalar'}
 
 
 def plan():
@@ -196,9 +204,6 @@ rc-update add minixp-pastas default
 rc-update add minixp-rede default
 rc-update add lightdm default
 rc-service minixp-pastas start
-ln -s /var/lib/minixp/LAN /home/minixp/LAN
-ln -s /var/lib/minixp/FTP /home/minixp/FTP
-chown -h minixp:minixp /home/minixp/LAN /home/minixp/FTP
 printf '%s\\n' 'Preparação concluída. Reinicie e execute o roteiro de homologação.'
 printf '%s\\n' 'LAN HTTPS e FTPS configurados para o próximo boot; validar de outra máquina. Consulte minixp-rede no perfil local.'
 '''

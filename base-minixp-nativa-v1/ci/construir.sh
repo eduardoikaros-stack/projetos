@@ -14,8 +14,11 @@ export PACKAGER_PRIVKEY=/tmp/minixp-ci.rsa
 export PACKAGER_PUBKEY=/tmp/minixp-ci.rsa.pub
 # Só a chave é privada; imagens e logs devem ser legíveis pelo runner hospedeiro.
 umask 022
-python3 /src/imagem.py preparar /build/preparacao
-if python3 /src/imagem.py construir /build/preparacao /src/ferramentas-oficiais /build/construcao; then
+# mkimage/apk 3 usam --no-chown/usermode: devem rodar sem root.
+adduser -D builder
+chown builder:builder /build /tmp/minixp-ci.rsa /tmp/minixp-ci.rsa.pub
+su builder -c 'python3 /src/imagem.py preparar /build/preparacao'
+if su builder -c 'python3 /src/imagem.py construir /build/preparacao /src/ferramentas-oficiais /build/construcao'; then
     cat /build/construcao/TAMANHO-REAL.json
 else
     [ ! -f /build/construcao/construcao.log ] || tail -200 /build/construcao/construcao.log
