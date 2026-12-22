@@ -6,6 +6,7 @@ on:
       - arena/af9be5fc-projetos
     paths:
       - 'base-minixp-nativa-v1/**'
+      - '!base-minixp-nativa-v1/ci/entregas/**'
       - '.github/workflows/minixp-nativo-v1.yml'
   workflow_dispatch:
 
@@ -72,6 +73,7 @@ jobs:
         run: |
           sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao"
           python3 - <<'PYTHON'
+          import base64
           import os
           from pathlib import Path
           base = Path(os.environ['RUNNER_TEMP']) / 'minixp-construcao'
@@ -81,6 +83,9 @@ jobs:
           validation = base / 'homologacao/HOMOLOGACAO.json'
           if validation.is_file():
               print('::notice title=Homologação real::' + validation.read_text().replace('%', '%25').replace('\n', '%0A'))
+          for image in sorted((base / 'homologacao').glob('*.png')):
+              if image.stat().st_size < 40000:
+                  print('::notice title=Captura PNG ' + image.name + '::' + base64.b64encode(image.read_bytes()).decode())
           if os.environ['RESULTADO'] != 'success':
               for filename in ('CONSTRUTOR.log', 'construcao/construcao.log', 'homologacao/CONSOLE-SANITIZADO.txt', 'homologacao/qemu.log', 'HOMOLOGADOR.log', 'XORG-COMPILACAO.log'):
                   path = base / filename

@@ -45,7 +45,7 @@ def upload(uri, path):
     offset = 0
     final = False
     with path.open('rb') as file:
-        while chunk := file.read(8 * 1024 * 1024):
+        while chunk := file.read(256 * 1024):
             last = offset + len(chunk) == total
             headers = {'Content-Type': 'application/x-iso9660-image',
                        'Content-Length': str(len(chunk)),

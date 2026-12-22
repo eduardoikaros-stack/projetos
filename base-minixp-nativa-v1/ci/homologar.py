@@ -39,7 +39,7 @@ class VM:
             (self.path / name).unlink(missing_ok=True)
         command = ['qemu-system-x86_64', '-machine', 'pc', '-accel', 'tcg,thread=single',
                    '-cpu', 'n270', '-smp', '1', '-m', '512M', '-display', 'none', '-vga', 'std',
-                   '-device', 'qemu-xhci', '-device', 'usb-tablet',
+                   '-usb', '-device', 'usb-tablet',
                    '-drive', 'file=' + str(self.disk) + ',format=qcow2,if=ide',
                    '-serial', 'unix:' + str(self.path / 'serial.sock') + ',server=on,wait=off',
                    '-qmp', 'unix:' + str(self.path / 'qmp.sock') + ',server=on,wait=off',
@@ -221,6 +221,7 @@ def gui(vm, prefix):
         return {key: int(value) for key, value in re.findall(r'(?m)^(X|Y|WIDTH|HEIGHT)=(\d+)', output)}
 
     old = geometry()
+    pointer_before = x('xdotool getmouselocation --shell')
     # Barra de título acima da área cliente, com margem para não atingir botões.
     mouse(old['X'] + 80, max(8, old['Y'] - 12))
     mouse(old['X'] + 80, max(8, old['Y'] - 12), True)
@@ -228,7 +229,13 @@ def gui(vm, prefix):
     mouse(old['X'] + 150, max(8, old['Y'] - 12) + 45, False)
     new = geometry()
     if abs(new['X'] - old['X']) < 10 and abs(new['Y'] - old['Y']) < 10:
-        raise AssertionError('Arraste via mouse USB/QMP não moveu a janela: ' + str((old, new)))
+        diagnostic = {'janela_antes': old, 'janela_depois': new,
+                      'ponteiro_antes': pointer_before,
+                      'ponteiro_depois': x('xdotool getmouselocation --shell'),
+                      'qemu_mice': vm.q('query-mice'),
+                      'dispositivos_guest': vm.cmd('cat /proc/bus/input/devices'),
+                      'xorg_input': vm.cmd("grep -E 'libinput|mouse|Mouse|Tablet|USB|EE\\)' /var/log/Xorg.0.log || true")}
+        raise AssertionError('Arraste USB não moveu a janela: ' + json.dumps(diagnostic, ensure_ascii=False))
     # Mostra saída de comandos reais no Terminal da captura.
     x('xdotool type --clearmodifiers -- ' + shlex.quote('id; uname -m; cat /etc/alpine-release; free -m'))
     vm.q('send-key', {'keys': [{'type': 'qcode', 'data': 'ret'}]})

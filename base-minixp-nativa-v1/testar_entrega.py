@@ -54,7 +54,7 @@ class EntregaDrive(unittest.TestCase):
             self.assertEqual(sent.data, b'fixture')
 
     def test_drive_v3_multiplos_blocos(self):
-        size = 8 * 1024 * 1024 + 3
+        size = 256 * 1024 + 3
         self.path.write_bytes(b'x' * size)
         progress = urllib.error.HTTPError(self.uri, 308, 'Resume Incomplete', {}, io.BytesIO(b''))
         with patch('urllib.request.urlopen', side_effect=[progress, Response(200)]) as request:
@@ -62,7 +62,7 @@ class EntregaDrive(unittest.TestCase):
             self.assertEqual(result['bytes_enviados'], size)
             self.assertEqual(request.call_count, 2)
             self.assertEqual(request.call_args.args[0].get_header('Content-range'),
-                             f'bytes 8388608-8388610/{size}')
+                             f'bytes 262144-262146/{size}')
 
     def test_xgoog_decide_por_estado_final(self):
         with patch('urllib.request.urlopen', return_value=Response(200, {'X-Goog-Upload-Status': 'active'})):
