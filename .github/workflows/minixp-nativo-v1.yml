@@ -15,6 +15,7 @@ defaults:
 
 permissions:
   contents: read
+  checks: write
 
 concurrency:
   group: minixp-nativo-${{ github.ref }}
@@ -58,6 +59,12 @@ jobs:
           test -s "${imagens[0]}"
           python3 base-minixp-nativa-v1/ci/homologar.py --iso "${imagens[0]}" \
             --saida "$RUNNER_TEMP/minixp-construcao/homologacao" 2>&1 | tee "$RUNNER_TEMP/minixp-construcao/HOMOLOGADOR.log"
+      - name: Entregar somente após homologação e sessão Drive autorizada
+        timeout-minutes: 17
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 base-minixp-nativa-v1/ci/entregar_drive.py --base "$RUNNER_TEMP/minixp-construcao"
       - name: Preparar evidências públicas e anotar falhas
         if: always()
         env:
@@ -89,6 +96,7 @@ jobs:
           name: minixp-x86-candidata-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/minixp-construcao/CONTAINER.json
+            ${{ runner.temp }}/minixp-construcao/RECIBO-ENVIO-DRIVE.json
             ${{ runner.temp }}/minixp-construcao/CONSTRUTOR.log
             ${{ runner.temp }}/minixp-construcao/HOMOLOGADOR.log
             ${{ runner.temp }}/minixp-construcao/construcao/ferramentas-firmware/ADAPTACAO-FIRMWARE.json

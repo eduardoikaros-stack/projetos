@@ -8,7 +8,7 @@ import shlex
 
 PACKAGES = (
     'xorg-server', 'xinit', 'xf86-input-libinput', 'xf86-video-vesa',
-    'xf86-video-fbdev', 'xf86-video-intel', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
+    'xf86-video-fbdev', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
     'xkeyboard-config', 'dbus', 'lightdm', 'lightdm-gtk-greeter', 'python3',
     'eudev', 'alpine-conf', 'py3-pyftpdlib', 'openssl',
 )
@@ -63,6 +63,13 @@ EndSection
     MatchIsPointer "on"
     MatchDevicePath "/dev/input/event*"
     Driver "libinput"
+EndSection
+''',
+    'etc/X11/xorg.conf.d/42-minixp-intel-2d.conf': '''Section "OutputClass"
+    Identifier "MiniXP Intel antigo sem pilha 3D pesada"
+    MatchDriver "i915"
+    Driver "modesetting"
+    Option "AccelMethod" "none"
 EndSection
 ''',
     'etc/lightdm/lightdm.conf.d/50-minixp.conf': '''[Seat:*]
