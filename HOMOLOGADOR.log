@@ -1,0 +1,16 @@
+Formatting '/home/runner/work/_temp/minixp-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 381, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 348, in main
+    vm.cmd('apk add --no-cache tree', timeout=240)
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 112, in cmd
+    raise RuntimeError('Comando guest falhou (' + str(code) + '): ' + command + '\n' + result[-5000:])
+RuntimeError: Comando guest falhou (1): apk add --no-cache tree
+WARNING: opening file:///media/cdrom/apks/x86/APKINDEX.tar.gz: No such file or directory
+ERROR: unable to select packages:
+  tree (no such package):
+    required by: world[tree]
+
+__FIM_c6e19f1fb1cc7fbc_1__
+

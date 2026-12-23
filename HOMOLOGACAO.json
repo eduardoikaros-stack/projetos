@@ -1,0 +1,51 @@
+{
+  "aprovada": false,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          89         206         352         222\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          41         358           8          87         423\r\nSwap:           256           0         256"
+  },
+  "erro": "Comando guest falhou (1): apk add --no-cache tree\nWARNING: opening file:///media/cdrom/apks/x86/APKINDEX.tar.gz: No such file or directory\r\nERROR: unable to select packages:\r\n  tree (no such package):\r\n    required by: world[tree]\r\n\r\n__FIM_c6e19f1fb1cc7fbc_1__\r\n",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 348, in main\n    vm.cmd('apk add --no-cache tree', timeout=240)\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 112, in cmd\n    raise RuntimeError('Comando guest falhou (' + str(code) + '): ' + command + '\\n' + result[-5000:])\nRuntimeError: Comando guest falhou (1): apk add --no-cache tree\nWARNING: opening file:///media/cdrom/apks/x86/APKINDEX.tar.gz: No such file or directory\r\nERROR: unable to select packages:\r\n  tree (no such package):\r\n    required by: world[tree]\r\n\r\n__FIM_c6e19f1fb1cc7fbc_1__\r\n\n"
+}

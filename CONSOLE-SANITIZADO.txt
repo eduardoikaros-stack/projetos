@@ -1,0 +1,250 @@
+
+icewm-3.9.0-r0 installed size:
+2736 KiB
+
+py3-pyftpdlib-1.5.10-r0 description:
+Extremely fast and scalable Python FTP server library.
+
+py3-pyftpdlib-1.5.10-r0 webpage:
+https://pypi.org/project/pyftpdlib/
+
+py3-pyftpdlib-1.5.10-r0 installed size:
+536 KiB
+
+python3-3.12.16-r0 description:
+High-level scripting language
+
+python3-3.12.16-r0 webpage:
+https://www.python.org/
+
+python3-3.12.16-r0 installed size:
+22 MiB
+
+xorg-server-21.1.23-r1 description:
+X.Org X servers
+
+xorg-server-21.1.23-r1 webpage:
+https://www.x.org/wiki
+
+xorg-server-21.1.23-r1 installed size:
+2243 KiB
+
+Instalação concluída pelo setup-disk com pacotes do sistema. Desligue, remova a mídia live e inicie pelo disco.
+Ainda é necessário conferir o boot e a persistência; esta mensagem não aprova o sistema.
+
+__FIM_c7c84674fa8cff2e_0__
+
+   OpenRC 0.63 is starting up Linux 6.18.70-0-lts (i686)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Remounting devtmpfs on /dev ... [ ok ]
+ * Mounting /dev/mqueue ... [ ok ]
+ * Mounting security filesystem ... [ ok ]
+ * Mounting debug filesystem ... [ ok ]
+ * Mounting trace filesystem ... [ ok ]
+ * Mounting persistent storage (pstore) filesystem ... [ ok ]
+ * Mounting bpf filesystem ... [ ok ]
+ * Starting udev ... [ ok ]
+ * Generating a rule to create a /dev/root symlink ... [ ok ]
+ * Populating /dev with existing devices through uevents ... [ ok ]
+ * Loading hardware drivers ... [ ok ]
+ * Loading modules ... [ ok ]
+ * Setting system clock using the hardware clock [UTC] ... [ ok ]
+ * Checking local filesystems  .../dev/sda3: clean, 12957/488640 files, 129179/1954560 blocks
+/dev/sda1: clean, 25/76912 files, 54463/307200 blocks
+ [ ok ]
+ * Remounting root filesystem read/write ... [ ok ]
+ * Remounting filesystems ... [ ok ]
+ * Activating swap devices ... [ ok ]
+ * Mounting local filesystems ... [ ok ]
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Setting hostname to minixp-nativo from /etc/hostname ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Starting networking ... *   lo ... [ ok ]
+ *   eth0 ...dhcpcd-10.5.2 starting
+DUID 00:01:00:01:32:be:0c:7d:52:54:00:12:34:56
+eth0: IAID 00:12:34:56
+eth0: soliciting a DHCP lease
+eth0: offered 10.0.2.15 from 10.0.2.2
+eth0: probing address 10.0.2.15/24
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::8064:41a5:2d86:271/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando pastas LAN e FTP ... * /var/lib/minixp: creating directory
+ * /var/lib/minixp: correcting owner
+ * /var/lib/minixp/LAN: creating directory
+ * /var/lib/minixp/LAN: correcting owner
+ * /var/lib/minixp/FTP: creating directory
+ * /var/lib/minixp/FTP: correcting owner
+ [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting minixp-rede ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+Password: [REDACTED]
+
+MiniXP Nativo — Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticaç��o.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_cd61f7bacf2bca0e__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_cd61f7bacf2bca0e_%s__\n' "$__rc"
+
+__INICIO_cd61f7bacf2bca0e__
+
+__FIM_cd61f7bacf2bca0e_0__
+
+__INICIO_fd881b1fb53c7c79__
+
+__FIM_fd881b1fb53c7c79_0__
+
+__INICIO_e0617a65a5bbc5b3__
+
+__FIM_e0617a65a5bbc5b3_1__
+
+__INICIO_e5055d819af9cf1e__
+
+__FIM_e5055d819af9cf1e_0__
+
+__INICIO_aa9fa39e59167bac__
+
+__FIM_aa9fa39e59167bac_0__
+
+__INICIO_9f5eddeafd442f92__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0KWARNING: opening file:///media/cdrom/apks/x86/APKINDEX.tar.gz: No such file or directory
+7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_9f5eddeafd442f92_0__
+
+__INICIO_ae3046cc2ed4698d__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_ae3046cc2ed4698d_0__
+
+__INICIO_adccb3ed53fe0c9c__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_adccb3ed53fe0c9c_0__
+
+__INICIO_c03d2a3c34e269e4__
+
+__FIM_c03d2a3c34e269e4_0__
+
+__INICIO_4be69b39b2463952__
+4194316
+
+__FIM_4be69b39b2463952_0__
+
+__INICIO_7963265a0e28ce1c__
+
+__FIM_7963265a0e28ce1c_0__
+
+__INICIO_2275f1fb0cd0fd5f__
+
+__FIM_2275f1fb0cd0fd5f_0__
+
+__INICIO_8cfe6f2b36aabfb5__
+
+__FIM_8cfe6f2b36aabfb5_0__
+
+__INICIO_081e7c3fef4e9948__
+
+__FIM_081e7c3fef4e9948_0__
+
+__INICIO_a49c087949cd0156__
+1280 800
+
+__FIM_a49c087949cd0156_0__
+
+__INICIO_1ba2dc11c839a59b__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_1ba2dc11c839a59b_0__
+
+__INICIO_4be4e97d7b4cd4f9__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_4be4e97d7b4cd4f9_0__
+
+__INICIO_765eee77089f17ca__
+
+__FIM_765eee77089f17ca_0__
+
+__INICIO_56de853184ac8f84__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_56de853184ac8f84_0__
+
+__INICIO_ccfd7b3a3ce69eeb__
+
+__FIM_ccfd7b3a3ce69eeb_0__
+
+__INICIO_7128397bce0103c0__
+
+__FIM_7128397bce0103c0_0__
+
+__INICIO_5a20f17e03958ea9__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_5a20f17e03958ea9_0__
+
+__INICIO_0039d73d5c73c324__
+
+__FIM_0039d73d5c73c324_0__
+
+__INICIO_1bff3bbdce8ca0e8__
+              total        used        free      shared  buff/cache   available
+Mem:            485          41         358           8          87         423
+Swap:           256           0         256
+
+__FIM_1bff3bbdce8ca0e8_0__
+
+__INICIO_c6e19f1fb1cc7fbc__
+WARNING: opening file:///media/cdrom/apks/x86/APKINDEX.tar.gz: No such file or directory
+ERROR: unable to select packages:
+  tree (no such package):
+    required by: world[tree]
+
+__FIM_c6e19f1fb1cc7fbc_1__
