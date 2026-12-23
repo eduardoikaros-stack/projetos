@@ -1,0 +1,30 @@
+Formatting '/home/runner/work/_temp/minixp-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 399, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 368, in main
+    result['rede_antes'] = network(vm, args.saida)
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 330, in network
+    con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})
+  File "/usr/lib/python3.12/http/client.py", line 1365, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1411, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1360, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1120, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.12/http/client.py", line 1064, in send
+    self.connect()
+  File "/usr/lib/python3.12/http/client.py", line 1506, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ssl.py", line 1042, in _create
+    self.do_handshake()
+  File "/usr/lib/python3.12/ssl.py", line 1320, in do_handshake
+    self._sslobj.do_handshake()
+ConnectionResetError: [Errno 104] Connection reset by peer
