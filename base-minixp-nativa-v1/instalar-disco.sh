@@ -91,16 +91,21 @@ sync
 # os pacotes oficiais da mesma série, com validação TLS e assinatura.
 # Monta por path de dispositivo, não por UUID: após o setup-disk o
 # /dev/disk/by-uuid ainda não está recreado, e mount por UUID falha com
-# "Can't lookup blockdev". A partição de boot (sda1, 256 MiB) também é
-# ext4, então a raiz é a ext4 MAIOR. blockdev pode não estar presente
-# na live; lê o tamanho do sysfs (/sys/class/block/<p>/size, em 512B).
+# "Can't lookup blockdev". Layout real: sda1=boot(ext4), sda2=swap,
+# sda3=root(ext4). blkid -t no disco inteiro não recursa nas partições,
+# então percorre as partições pelo sysfs e pega a ext4 MAIOR (a raiz).
 blkid -c /dev/null 2>/dev/null || true
 root_part=""; root_size=0
-echo "Devices ext4 encontrados: $(blkid -o device -t TYPE=ext4 "$disco" 2>/dev/null | tr '\n' ' ')"
-for d in $(blkid -o device -t TYPE=ext4 "$disco" 2>/dev/null); do
-    base=$(basename "$d")
-    sz=$(( $(cat /sys/class/block/"$base"/size 2>/dev/null || echo 0) * 512 ))
-    [ "$sz" -gt "$root_size" ] && { root_part="$d"; root_size=$sz; }
+base_disk=$(basename "$disco")
+echo "Partições de $disco:"
+for sd in /sys/class/block/"${base_disk}"*; do
+    dev=/dev/$(basename "$sd")
+    [ -e "$dev" ] || continue
+    ft=$(blkid -s TYPE -o value "$dev" 2>/dev/null)
+    echo "  $dev TYPE=$ft"
+    [ "$ft" = "ext4" ] || continue
+    sz=$(( $(cat "$sd/size" 2>/dev/null || echo 0) * 512 ))
+    [ "$sz" -gt "$root_size" ] && { root_part="$dev"; root_size=$sz; }
 done
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
 echo "Root escolhido: $root_part ($root_size bytes)"
