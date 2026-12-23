@@ -1,0 +1,250 @@
+ * Setting hostname to minixp-nativo from /etc/hostname ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Starting networking ... *   lo ... [ ok ]
+ *   eth0 ...dhcpcd-10.5.2 starting
+DUID 00:01:00:01:32:be:13:09:52:54:00:12:34:56
+eth0: IAID 00:12:34:56
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::6f14:aede:54f1:1237/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: soliciting a DHCP lease
+eth0: offered 10.0.2.15 from 10.0.2.2
+eth0: probing address 10.0.2.15/24
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando pastas LAN e FTP ... * /var/lib/minixp: creating directory
+ * /var/lib/minixp: correcting owner
+ * /var/lib/minixp/LAN: creating directory
+ * /var/lib/minixp/LAN: correcting owner
+ * /var/lib/minixp/FTP: creating directory
+ * /var/lib/minixp/FTP: correcting owner
+ [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting minixp-rede ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+Password: [REDACTED]
+
+MiniXP Nativo �� Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticaç��o.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_84c00d29fc8e1231__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_84c00d29fc8e1231_%s__\n' "$__rc"
+
+__INICIO_84c00d29fc8e1231__
+
+__FIM_84c00d29fc8e1231_0__
+
+__INICIO_7440206a30d10fcd__
+
+__FIM_7440206a30d10fcd_0__
+
+__INICIO_48814793f8c1f915__
+
+__FIM_48814793f8c1f915_1__
+
+__INICIO_457bc3ee47762380__
+
+__FIM_457bc3ee47762380_0__
+
+__INICIO_e0739cae627a3fa0__
+
+__FIM_e0739cae627a3fa0_0__
+
+__INICIO_e18dfc648a31bb87__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_e18dfc648a31bb87_0__
+
+__INICIO_d16f24de56bd4f95__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_d16f24de56bd4f95_0__
+
+__INICIO_7274d4bdc67f6a39__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_7274d4bdc67f6a39_0__
+
+__INICIO_169035f79eae85a4__
+
+__FIM_169035f79eae85a4_0__
+
+__INICIO_75471d541651879b__
+4194316
+
+__FIM_75471d541651879b_0__
+
+__INICIO_3510e4613856782e__
+
+__FIM_3510e4613856782e_0__
+
+__INICIO_1917ed1d5a0586b0__
+
+__FIM_1917ed1d5a0586b0_0__
+
+__INICIO_863b4eb7dbcd1757__
+
+__FIM_863b4eb7dbcd1757_0__
+
+__INICIO_8256070ac6dc46e3__
+
+__FIM_8256070ac6dc46e3_0__
+
+__INICIO_fd5baad56c4b5366__
+1280 800
+
+__FIM_fd5baad56c4b5366_0__
+
+__INICIO_b0d4153fc7bf7922__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_b0d4153fc7bf7922_0__
+
+__INICIO_ee1d9981dc32a384__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_ee1d9981dc32a384_0__
+
+__INICIO_cb2d0cc385071765__
+
+__FIM_cb2d0cc385071765_0__
+
+__INICIO_509d39274518eaf4__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_509d39274518eaf4_0__
+
+__INICIO_bc25c77c66fe7cfb__
+
+__FIM_bc25c77c66fe7cfb_0__
+
+__INICIO_4ca8ecb8ebcbc72d__
+
+__FIM_4ca8ecb8ebcbc72d_0__
+
+__INICIO_350031c3971dec07__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_350031c3971dec07_0__
+
+__INICIO_d5c11a4d56b81024__
+
+__FIM_d5c11a4d56b81024_0__
+
+__INICIO_460297deab31d27b__
+              total        used        free      shared  buff/cache   available
+Mem:            485          42         356           8          87         422
+Swap:           256           0         256
+
+__FIM_460297deab31d27b_0__
+
+__INICIO_75b43a872bd8c8ef__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% █████��█�����██��������                              8[0K7100% ██████���█████�����█���██�����█�����██��█������██��███��██���██���█��8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_75b43a872bd8c8ef_0__
+
+__INICIO_36b177e079b9c80b__
+
+__FIM_36b177e079b9c80b_0__
+
+__INICIO_44f661af4e36a92b__
+ [1m[32m*[m status: started[K
+
+__FIM_44f661af4e36a92b_0__
+
+__INICIO_ab3205854e742d45__
+ [1m[33m*[m WARNING: minixp-rede has already been started[K
+
+__FIM_ab3205854e742d45_0__
+
+__INICIO_8c7a0c3578685dfb__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: c94f814b42e487991d14feba7f5cebbf97e5f2cab35f84e3b84e67f728214b6b
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+
+__FIM_8c7a0c3578685dfb_0__
+>> diag servicos.py acesso:
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: c94f814b42e487991d14feba7f5cebbf97e5f2cab35f84e3b84e67f728214b6b
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+__INICIO_aa1cd8b6fa5dc03b__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_aa1cd8b6fa5dc03b_0__
+
+__INICIO_5fbb3cd47d2887f9__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUTboX8KiHpEtGnwd9/maclOE7l0QwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwNTA2MDNaFw0z
+NjEyMjAwNTA2MDNaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQCTVO3721zf0Si8Y750QsUf0sDjs6m4BySs
+NGTRC37wdBvrew9nLbDAq5CUMP808FZW1siZLPd0yurWXHINwaacCcaK58960brn
+PsZugJdVsqfgyyBXbV4oZ40wB/10SE6XZb3j+IwANncKEi7ND7iT1YkQhh88Z66J
+vmoaV+vUYupWw2zrUkdKf96Mo2YB3hl/5R88Xv08Xj56C99yMdtApCLrj+odF9+4
+MVZqd0jOjUJw7y6hmJKFBdsFb0U3z9eW0uwHYbsjUhzoq+uyRWfs/66wYkJl5NSl
+mWod6MmZYYwaehPL1rl5S1a9yj9wYv1ISmnHxNRhyJD1VumAsO30wbgIlbIky6J5
+rgprhf3dLrlL2czm5SjA8SEmlUn/6vegkz6S+bNxRwqHM73kjRMuweTGFSB3soqb
+MvM5ZUzJGeIqJZ9W+kfcn9G1MJd3K8rB8vYPrsGqgg1hRLOVWV6aADvC/98nSk77
+ITvbq4ha9Dccp80nX9SrAwV2GmpSxCcCAwEAAaN+MHwwHQYDVR0OBBYEFIEJSSjo
+M+Ckv944SHYlZYTXrG8UMB8GA1UdIwQYMBaAFIEJSSjoM+Ckv944SHYlZYTXrG8U
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQBYx5dvGt1IrdG3H3JlHYg8
+gw51DtYxEATHrfDkjU3XBFVYksJxFrMEudH1sWWeqeb4ebCrClz89Vxr/aRcqnJl
+DYHE0w5n9Hj/eJckrC0okEBvmiIU4WOqA3DJhfaAv3Al3LDLN4iEI4uAK8FfUvXe
+vuNOHsgXRmpxHJkoovPOE1aukGFcR3Di5Rj3CTFvYpd/5auEV/Zg/A4ASpWzVnJU
+N4vxpCYzQlH0K1plJfQIB8ZGddK1Hj2lHrKvCh6hpWhxGns8XkW6hLbgNozv5lmx
+cVWK7y0ob9J67sDsmeWT66fmwksx+E21F3Lg8XvfJ9xtUMJe/jm8Ax4DwOnM6rEm
+yA1sy7GjXmkvroawU1PZM2TmSxuSp2W05jCCUAoCrNzAuo+RbJ4TnArosaQoUjE0
+EZc9+7lGP6983zrmtsgjTRuVqSYWb6iQC2e7Vffzj2PCaIyeiXfLEp7QiuEOAnE2
+uUJvHH/EhpUjpa5IRaJSxJIUCNKC919ospMJlem1XT4=
+-----END CERTIFICATE-----
+
+__FIM_5fbb3cd47d2887f9_0__
+
+__INICIO_a408e07954912c66__
+
+__FIM_a408e07954912c66_0__
