@@ -1,0 +1,250 @@
+__FIM_8e8e2d6297c10276_0__
+
+__INICIO_fa158a9990da35c8__
+1280 800
+
+__FIM_fa158a9990da35c8_0__
+
+__INICIO_00967d9c9bac97d5__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_00967d9c9bac97d5_0__
+
+__INICIO_d937056c161bdbda__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_d937056c161bdbda_0__
+
+__INICIO_995be1d56d388491__
+
+__FIM_995be1d56d388491_0__
+
+__INICIO_cc08d4be7f2bdc6a__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_cc08d4be7f2bdc6a_0__
+
+__INICIO_d6dae141f1072779__
+
+__FIM_d6dae141f1072779_0__
+
+__INICIO_656bbe0123e8fc11__
+
+__FIM_656bbe0123e8fc11_0__
+
+__INICIO_e72734d4e8cdc103__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_e72734d4e8cdc103_0__
+
+__INICIO_17296858e95ff2b6__
+
+__FIM_17296858e95ff2b6_0__
+
+__INICIO_824494e75bf37d60__
+              total        used        free      shared  buff/cache   available
+Mem:            485          41         357           8          87         423
+Swap:           256           0         256
+
+__FIM_824494e75bf37d60_0__
+
+__INICIO_77e5edfe727ab3ca__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% █████�����██�������██                              8[0K7100% ��██��█���█��██����██��██���██��█�����█���██��█������������█���██��█���█���█8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_77e5edfe727ab3ca_0__
+
+__INICIO_fbe0ce9246e823d6__
+
+__FIM_fbe0ce9246e823d6_0__
+
+__INICIO_92b57d182b6750c9__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_92b57d182b6750c9_0__
+>> diag apk: py3-openssl
+py3-pyftpdlib
+__INICIO_2327067dd21d1f32__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 086f5883170afe903997bfefda346a20fb9587389fa56d1e45456698d2e15f4d
+Confira o certificado por canal confiável. N��o exponha estes serviços na Internet.
+
+__FIM_2327067dd21d1f32_0__
+
+__INICIO_0aeb3980f0182aa0__
+ [1m[32m*[m Stopping minixp-rede[K ...
+ [ ok ]
+ [1m[32m*[m Starting minixp-rede[K ...
+ [ ok ]
+
+__FIM_0aeb3980f0182aa0_0__
+
+__INICIO_57cd14a5770ab490__
+
+__FIM_57cd14a5770ab490_0__
+
+__INICIO_f88dac9fa6233732__
+
+__FIM_f88dac9fa6233732_0__
+
+__INICIO_26303b6430467300__
+
+__FIM_26303b6430467300_0__
+
+__INICIO_98d4686cff020f36__
+
+__FIM_98d4686cff020f36_0__
+
+__INICIO_ca42e381fb73015b__
+
+__FIM_ca42e381fb73015b_0__
+
+__INICIO_8656925ba458d480__
+
+__FIM_8656925ba458d480_0__
+
+__INICIO_6997a61481e82f7f__
+
+__FIM_6997a61481e82f7f_0__
+
+__INICIO_cf086985ed79b797__
+
+__FIM_cf086985ed79b797_0__
+
+__INICIO_af29166226d2232d__
+
+__FIM_af29166226d2232d_0__
+
+__INICIO_9627fbafb1dca72b__
+
+__FIM_9627fbafb1dca72b_0__
+
+__INICIO_b60e81861b803c69__
+
+__FIM_b60e81861b803c69_0__
+
+__INICIO_36e01eed65fd9da6__
+
+__FIM_36e01eed65fd9da6_0__
+
+__INICIO_585e03ff9895d4d3__
+
+__FIM_585e03ff9895d4d3_0__
+
+__INICIO_4e21bab2b9c2ec70__
+
+__FIM_4e21bab2b9c2ec70_0__
+
+__INICIO_df51c81ec2b9f6a2__
+
+__FIM_df51c81ec2b9f6a2_0__
+
+__INICIO_d0ac71f33d99ffc1__
+
+__FIM_d0ac71f33d99ffc1_0__
+
+__INICIO_5b911e66617052bb__
+
+__FIM_5b911e66617052bb_0__
+
+__INICIO_0df99fd8d6505ac5__
+
+__FIM_0df99fd8d6505ac5_0__
+
+__INICIO_cd79a9665bcc81cb__
+
+__FIM_cd79a9665bcc81cb_0__
+
+__INICIO_731cc382c969e32d__
+
+__FIM_731cc382c969e32d_0__
+
+__INICIO_23050bd2289bfff2__
+
+__FIM_23050bd2289bfff2_0__
+
+__INICIO_33ae9a7a5d8f571d__
+
+__FIM_33ae9a7a5d8f571d_0__
+
+__INICIO_1713917930d748d8__
+
+__FIM_1713917930d748d8_0__
+
+__INICIO_9a6cb5460501f29b__
+
+__FIM_9a6cb5460501f29b_0__
+
+__INICIO_5559254827a10d1b__
+
+__FIM_5559254827a10d1b_0__
+>> portas minixp-rede:
+
+__INICIO_c91723e895053c85__
+2334 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2415 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_c91723e895053c85_0__
+>> diag servicos:
+2334 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2415 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_a94c8de58426e781__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_a94c8de58426e781_0__
+
+__INICIO_2346168be0aee5c5__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUEzyiaYxftAovfazFNYAfhL6PgsMwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwNzI4MjFaFw0z
+NjEyMjAwNzI4MjFaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQC4VeVDj6qXzHxAhT8suaGCl2tQygF3fp7n
+nsIpHRfb5aE3NXc3lbS2kBZjCRuewQ9ILeIZI7iiKr2fkcPNGH9SXQpHu2FDKEMf
+NWMUPiD6afAXCdGMQf+tHPdUHmm/Ku3ukOeOZ2TCLIHFawg0zDZpRV0HmWc5V7In
+NuaQGjf4Q5JHi8Iom4PSRpoQBTfUHAat8SPqUfbJPXJxP1mM7WOe8mYW/n067g1k
+o4++m6dC0hQIRVdxiPPPlLK6ZzEbytF59qvT+l8366ONCeDA4x2a41+VJiba6XCT
+SG2mZFbNqaxoy4hk/bOnAihxuFi6H6ntFR5bFzNCWD8uBEOxUxBx+lQGO7jVdBQl
+RRpJphh5TwOhFeqlCbWcYmSeG/jr7bRfIti2RpPrwRzIF0musm0EfCoOQSTK4ElT
+J2J+8G5Ge2K/fkFSvDiXupVpn9tRAeN9As/Zpo4IDYKgMGkjGg26PJMC4xqRIro9
+0YyzhCNlFOpafkep+cJBj7Md7Eo8u80CAwEAAaN+MHwwHQYDVR0OBBYEFAN58MhO
+RJ/JlyDXqoVlaN+aOUQ4MB8GA1UdIwQYMBaAFAN58MhORJ/JlyDXqoVlaN+aOUQ4
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQCUPnPuNP5HOkgLClYzwOl3
+N1zHTxPQ1fAwxu0lfcAuL+8w0CcZEdY7WJZ8vNCw0swFoUS/yp+hNVxR/xDRq6bU
+EUxpP3MzTpiVJnzGE6PAlc9N3tmxdFxLMfbSohAE7j+bQgrcZe4TLhw1DA/OQjMi
+L8aCssyBHEzyk8gNs8zTLQOa6CFu58jCBHJiaetHDleKhSdSXA/EmcAexdIoQc1n
+q4WCSDSU/CBecmDDFl4hcEVOVZ+UwhpQALhlaeToCDAGK3ogVJ4cs08tEy/zG1bv
+VYS11FN7CZxZgZabj0XRj/rj7E36XXMoG58wz0s5fmrgq8iNMVrpNn0p753pBtyp
+RU0uDDv5FNgLKReAR+5xTvez8FRBKNJRzKY7YyaywkBQ3a4TVktf0KWdeAqGgf2H
+Rip4Tm959hr9AkjDL2GEDIqfX5bEuQchC2BqWEpoEoOHsHGnxdFAYGvs5rDpcvjn
+LrK7cEy5lNK/9eYc+t/KNZaVoCCNBkOUREY+8BpGl3o=
+-----END CERTIFICATE-----
+
+__FIM_2346168be0aee5c5_0__
+
+__INICIO_55acb5f421a2bbd5__
+
+__FIM_55acb5f421a2bbd5_0__
