@@ -144,6 +144,13 @@ chroot "$montagem" /bin/sh -c '
         icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
         lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
     apk info xorg-server icewm python3 py3-pyftpdlib
+    # Após a instalação, o sistema instalado precisa de repos de rede para
+    # apk futuramente: após o reboot sem a ISO, file:///media/cdrom/apks
+    # não existe mais. Escreve os repos oficiais de rede.
+    printf "%s\n" "https://dl-cdn.alpinelinux.org/alpine/v3.23/main" \
+        "https://dl-cdn.alpinelinux.org/alpine/v3.23/community" > /etc/apk/repositories
+    echo "--- repositórios finais do sistema instalado ---"
+    cat /etc/apk/repositories
 '
 umount "$montagem"/media/cdrom 2>/dev/null || true
 umount "$montagem"/proc "$montagem"/sys "$montagem"/dev 2>/dev/null || true
