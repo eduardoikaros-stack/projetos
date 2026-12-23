@@ -1,0 +1,36 @@
+Formatting '/home/runner/work/_temp/minixp-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 381, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 344, in main
+    vm.cmd("printf 'APAGAR /dev/sda\\n' | minixp-instalar --apagar-e-instalar /dev/sda", timeout=900)
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 112, in cmd
+    raise RuntimeError('Comando guest falhou (' + str(code) + '): ' + command + '\n' + result[-5000:])
+RuntimeError: Comando guest falhou (32): printf 'APAGAR /dev/sda\n' | minixp-instalar --apagar-e-instalar /dev/sda
+██████████████████                    8[0K7 56% █████████████████████████                   8[0K7 57% █████████████████████████                   8[0K7 58% █████████████████████████                   8[0K7 59% █████████████████████████                   8[0K7 59% ██████████████████████████                  8[0K7 60% ██████████████████████████                  8[0K7 61% ██████████████████████████                  8[0K7 61% ███████████████████████████                 8[0K7 62% ███████████████████████████                 8[0K7 63% ███████████████████████████                 8[0K7 63% ████████████████████████████                8[0K7 64% ████████████████████████████                8[0K7 65% ████████████████████████████                8[0K7 65% █████████████████████████████               8[0K7 66% █████████████████████████████               8[0K7 67% █████████████████████████████               8[0K7 68% █████████████████████████████               8[0K7 68% ██████████████████████████████              8[0K7 69% ██████████████████████████████              8[0K7 70% ██████████████████████████████              8[0K7 70% ███████████████████████████████             8[0K7 71% ███████████████████████████████             8[0K7 72% ███████████████████████████████             8[0K7 72% ████████████████████████████████            8[0K7 73% ████████████████████████████████            8[0K7 74% ████████████████████████████████            8[0K7 75% █████████████████████████████████           8[0K7 76% █████████████████████████████████           8[0K7 77% █████████████████████████████████           8[0K7 77% ██████████████████████████████████          8[0K7 78% ██████████████████████████████████          8[0K7 79% ██████████████████████████████████          8[0K7 79% ███████████████████████████████████         8[0K7 80% ███████████████████████████████████         8[0K7 81% ███████████████████████████████████         8[0K7 81% ████████████████████████████████████        8[0K7 82% ████████████████████████████████████        8[0K7 83% ████████████████████████████████████        8[0K7 84% ████████████████████████████████████        8[0K7 84% █████████████████████████████████████       8[0K7 85% █████████████████████████████████████       8[0K7 86% █████████████████████████████████████       8[0K7 86% ██████████████████████████████████████      8[0K7 87% ██████████████████████████████████████      8[0K7 88% ██████████████████████████████████████      8[0K7 88% ███████████████████████████████████████     8[0K7 89% ███████████████████████████████████████     8[0K7 90% ███████████████████████████████████████     8[0K7 90% ████████████████████████████████████████    8[0K7 91% ████████████████████████████████████████    8[0K7 92% ████████████████████████████████████████    8[0K7 93% ████████████████████████████████████████    8[0K7 93% █████████████████████████████████████████   8[0K7 94% █████████████████████████████████████████   8[0K7 95% █████████████████████████████████████████   8[0K7 95% ██████████████████████████████████████████  8[0K7 96% ██████████████████████████████████████████  8[0K7 97% ██████████████████████████████████████████  8[0K7 97% ███████████████████████████████████████████ 8[0K7 98% ███████████████████████████████████████████ 8[0K7 99% ███████████████████████████████████████████ 8[0K7100% ████████████████████████████████████████████8[0K* creating /boot/initramfs-lts for 6.18.70-0-lts
+* /boot is device /dev/sda1
+
+Installation is complete. Please reboot.
+--- montagens atuais (live) ---
+sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0
+devtmpfs /dev devtmpfs rw,nosuid,noexec,relatime,size=10240k,nr_inodes=60377,mode=755 0 0
+proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
+devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000 0 0
+shm /dev/shm tmpfs rw,nosuid,nodev,noexec,relatime 0 0
+/dev/sr0 /media/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8 0 0
+tmpfs / tmpfs rw,relatime,mode=755 0 0
+tmpfs /run tmpfs rw,nosuid,nodev,size=99396k,nr_inodes=819200,mode=755 0 0
+mqueue /dev/mqueue mqueue rw,nosuid,nodev,noexec,relatime 0 0
+/dev/loop0 /.modloop squashfs ro,relatime,errors=continue 0 0
+securityfs /sys/kernel/security securityfs rw,nosuid,nodev,noexec,relatime 0 0
+debugfs /sys/kernel/debug debugfs rw,nosuid,nodev,noexec,relatime 0 0
+tracefs /sys/kernel/tracing tracefs rw,nosuid,nodev,noexec,relatime 0 0
+none /sys/fs/pstore pstore rw,nosuid,nodev,noexec,relatime 0 0
+bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime 0 0
+/dev/sda1 /mnt/minixp-novo ext4 rw,relatime 0 0
+Repo local do ISO: /media/sr0
+mount: /mnt/minixp-novo/proc: mount point does not exist.
+       dmesg(1) may have more information after failed mount system call.
+
+__FIM_54b22d741c2208d9_32__
+

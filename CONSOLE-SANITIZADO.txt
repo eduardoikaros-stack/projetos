@@ -1,0 +1,250 @@
+   OpenRC 0.63 is starting up Linux 6.18.70-0-lts (i686)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Remounting devtmpfs on /dev ... [ ok ]
+ * Mounting /dev/mqueue ... [ ok ]
+ * Mounting modloop  ... * Verifying modloop
+ [ ok ]
+ * Mounting security filesystem ... [ ok ]
+ * Mounting debug filesystem ... [ ok ]
+ * Mounting trace filesystem ... [ ok ]
+ * Mounting persistent storage (pstore) filesystem ... [ ok ]
+ * Mounting bpf filesystem ... [ ok ]
+ * Starting udev ... [ ok ]
+ * Generating a rule to create a /dev/root symlink ... [ ok ]
+ * Populating /dev with existing devices through uevents ... [ ok ]
+ * Loading hardware drivers ... [ ok ]
+ * Loading modules ... [ ok ]
+ * Setting system clock using the hardware clock [UTC] ... [ ok ]
+ * Checking local filesystems  ... [ ok ]
+ * Remounting filesystems ... [ ok ]
+ * Mounting local filesystems ... [ ok ]
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Cleaning /tmp directory ... [ ok ]
+ * Setting hostname to minixp-nativo from /etc/hostname ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Starting networking ... *   lo ... [ ok ]
+ *   eth0 ...dhcpcd-10.5.2 starting
+DUID 00:01:00:01:32:be:03:61:52:54:00:12:34:56
+eth0: IAID 00:12:34:56
+eth0: soliciting a DHCP lease
+eth0: offered 10.0.2.15 from 10.0.2.2
+eth0: probing address 10.0.2.15/24
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::546:9cb5:e219:84e4/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando usuário local minixp ... [ ok ]
+ * Preparando pastas LAN e FTP ... * /var/lib/minixp: creating directory
+ * /var/lib/minixp: correcting owner
+ * /var/lib/minixp/LAN: creating directory
+ * /var/lib/minixp/LAN: correcting owner
+ * /var/lib/minixp/FTP: creating directory
+ * /var/lib/minixp/FTP: correcting owner
+ [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+MiniXP Nativo �� candidata de teste, Alpine x86.
+SESSÃO LIVE EM RAM: documentos e pacotes podem desaparecer ao desligar.
+Para instalar: como root, minixp-instalar --apagar-e-instalar /dev/DISCO
+ATEN��ÃO: esse comando exige confirmação e APAGA TODO o disco escolhido.
+LAN e FTP s��o pastas locais nesta live; servi��os exigem instala��ão persistente.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_5da542977c3ee86a__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_5da542977c3ee86a_%s__\n' "$__rc"
+
+__INICIO_5da542977c3ee86a__
+
+__FIM_5da542977c3ee86a_0__
+
+__INICIO_42ccb0c990863f5e__
+
+__FIM_42ccb0c990863f5e_0__
+
+__INICIO_75186fac3e67ff06__
+
+__FIM_75186fac3e67ff06_1__
+
+__INICIO_accba607e8058d59__
+
+__FIM_accba607e8058d59_0__
+
+__INICIO_3dfaedd6a50de91a__
+
+__FIM_3dfaedd6a50de91a_0__
+
+__INICIO_6311730dacf70f7d__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/2) Installing xdotool (4.20251130.1-r0)
+7  0%                                             8[0K7 24% █��������█��������█                                  8[0K(2/2) Installing xprop (1.2.8-r0)
+7 24% ██������██���██���                                  8[0K7 57% ����█���██���███��██��█���██���█���██���█                   8[0K7 66% ��█��█���██���█���█���████��█���█���█���██��█��█               8[0K7100% ███████��█��������█��█��█���█��█��██�������█���█���█��█��██��███���██8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 178.4 MiB in 250 packages
+
+__FIM_6311730dacf70f7d_0__
+
+__INICIO_80347d11a9f8bdad__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_80347d11a9f8bdad_0__
+
+__INICIO_e2e8fa3f88f84415__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_e2e8fa3f88f84415_0__
+
+__INICIO_06d53dfd150c9a62__
+
+__FIM_06d53dfd150c9a62_0__
+
+__INICIO_52b1b73fe2d8635f__
+4194316
+
+__FIM_52b1b73fe2d8635f_0__
+
+__INICIO_5c55023acaf1e01c__
+
+__FIM_5c55023acaf1e01c_0__
+
+__INICIO_25998da1385333f1__
+
+__FIM_25998da1385333f1_0__
+
+__INICIO_64aa7c476cdda148__
+
+__FIM_64aa7c476cdda148_0__
+
+__INICIO_46efc5efa4914959__
+
+__FIM_46efc5efa4914959_0__
+
+__INICIO_c310f5db6ba19f98__
+1280 800
+
+__FIM_c310f5db6ba19f98_0__
+
+__INICIO_3c263a3c83b4ec15__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_3c263a3c83b4ec15_0__
+
+__INICIO_b11e92b4af2ba607__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_b11e92b4af2ba607_0__
+
+__INICIO_eaa91051b0e7726d__
+
+__FIM_eaa91051b0e7726d_0__
+
+__INICIO_e81eca280d72b401__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_e81eca280d72b401_0__
+
+__INICIO_0e6b72983b01fb31__
+
+__FIM_0e6b72983b01fb31_0__
+
+__INICIO_25e974fabd98a4e4__
+
+__FIM_25e974fabd98a4e4_0__
+
+__INICIO_b0377f1436a4b883__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_b0377f1436a4b883_0__
+
+__INICIO_468c59a0a1b24f7c__
+
+__FIM_468c59a0a1b24f7c_0__
+
+__INICIO_1d10c43d3ae1d82d__
+              total        used        free      shared  buff/cache   available
+Mem:            485          45          88         206         352         221
+Swap:             0           0           0
+
+__FIM_1d10c43d3ae1d82d_0__
+
+__INICIO_4cff195e46e89ed7__
+chpasswd: password for 'root' changed
+
+__FIM_4cff195e46e89ed7_0__
+
+__INICIO_54b22d741c2208d9__
+ATENÇÃO: todas as partições e arquivos de /dev/sda ser��o APAGADOS.
+Digite exatamente: APAGAR /dev/sda
+Reposit��rios para setup-disk: 
+file:///media/sr0/apks
+https://dl-cdn.alpinelinux.org/alpine/v3.23/main
+https://dl-cdn.alpinelinux.org/alpine/v3.23/community
+ [1m[32m*[m service minixp-rede added to runlevel default[K
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KCreating file systems...
+Installing system on /dev/sda3:
+/mnt/boot is device /dev/sda1
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7  1%                                             8[0K7  2%                                             8[0K7  2% █                                           8[0K7  3% █                                           8[0K7  4% █                                           8[0K7  4% ██                                          8[0K7  5% ██                                          8[0K7  6% ██                                          8[0K7  6% ███                                         8[0K7  7% ███                                         8[0K7  8% ███                                         8[0K7  9% ███                                         8[0K7  9% ████                                        8[0K7 10% ████                                        8[0K7 11% ████                                        8[0K7 11% █���███                                       8[0K7 12% █████                                       8[0K7 13% █████                                       8[0K7 13% ██��███                                      8[0K7 14% ██████                                      8[0K7 15% █��████                                      8[0K7 15% ██���████                                     8[0K7 16% ███████                                     8[0K7 17% ██���████                                     8[0K7 18% █��█████                                     8[0K7 18% ████████                                    8[0K7 19% ████████                                    8[0K7 20% ████████                                    8[0K7 20% █████████                                   8[0K7 21% ███████���█                                   8[0K7 22% █████████                                   8[0K7 22% ██████████                                  8[0K7 23% ���█████���███                                  8[0K7 24% ██████████                                  8[0K7 25% ███████████                                 8[0K7 26% ███████████                                 8[0K7 27% ███████████                                 8[0K7 27% █���██████████                                8[0K7 28% ████████████                                8[0K7 29% ���███████���███                                8[0K7 29% ███████████��█                               8[0K7 30% █████��███████                               8[0K7 31% █████████████                               8[0K7 31% ██████████████                              8[0K7 32% ███████���██████                              8[0K7 33% ��█████████████                              8[0K7 34% ████████████���█                              8[0K7 34% ███��███████���███                             8[0K7 35% ███████████████                             8[0K7 36% █████████��█��███                             8[0K7 36% ████████████��███                            8[0K7 37% ███████████████���                            8[0K7 38% ███████████���████                            8[0K7 38% ███████��████████���                           8[0K7 39% ███████��█████████                           8[0K7 40% ███████████████���█                           8[0K7 40% ██████████████████                          8[0K7 41% ████��█████████████                          8[0K7 42% ██████████████████                          8[0K7 43% ██████████████████                          8[0K7 43% ███████████████████                         8[0K7 44% ███████████████��███                         8[0K7 45% ███████████████████                         8[0K7 45% ��██████████���████████                        8[0K7 46% ���██████████���████████                        8[0K7 47% ███████���███��████████                        8[0K7 47% ███████████████████��█                       8[0K7 48% ██████████████████��██                       8[0K7 49% ██���██████████████████                       8[0K7 50% ██████████████████████                      8[0K7 51% ██████████████████████                      8[0K7 52% ██████████████████��███                      8[0K7 52% ████████████████���██████                     8[0K7 53% ███████████████████████                     8[0K7 54% ███████████████████████                     8[0K7 54% ██████████████��█████████                    8[0K7 55% ████████████████████████                    8[0K7 56% ████████████████████████                    8[0K7 56% █████████████████████████                   8[0K7 57% ���██████████████���█████████                   8[0K7 58% ���████████████████████████                   8[0K7 59% █████████████████████████                   8[0K7 59% ██████████��███████████████                  8[0K7 60% ██████████████████████████                  8[0K7 61% ��████████████��████████████                  8[0K7 61% ██���██████████���█████████████                 8[0K7 62% ████████████████���██████████                 8[0K7 63% ███████████████████���███████                 8[0K7 63% ████████████████████████████                8[0K7 64% ███���████████████████��███████                8[0K7 65% ████████████████████████████                8[0K7 65% █���███████████████████████���███               8[0K7 66% ��████████████████���███████████               8[0K7 67% █████���███████████████████████               8[0K7 68% ███���███████████████████████��█               8[0K7 68% ██████████���███████████��███████              8[0K7 69% ██████████████████████��███████              8[0K7 70% ███████████████████████���██████              8[0K7 70% ██████████████████████���████████             8[0K7 71% ███████████████████████��███████             8[0K7 72% ███████████████████���███████████             8[0K7 72% █████████████████████��██████████            8[0K7 73% ████████████████████████████████            8[0K7 74% ████████████████████████████████            8[0K7 75% █████████████████████████████████           8[0K7 76% ██���█████████████████████████��████           8[0K7 77% █████████████████████████████████           8[0K7 77% ██████���███████████████████████████          8[0K7 78% █���████████████████████████████████          8[0K7 79% ██████████████████████████████���███          8[0K7 79% ███████████████████████████████████         8[0K7 80% █████████████████████��█████████████         8[0K7 81% █████████████████████████��█████████         8[0K7 81% ███████████████████��████████████████        8[0K7 82% █████████████████████��█████████████��        8[0K7 83% ████████████████████████████████████        8[0K7 84% ███████████████████████████���████████        8[0K7 84% ���████████████████████████████████████       8[0K7 85% █████████████████████████████████████       8[0K7 86% ███████████████████████���█████████████       8[0K7 86% ███████████████████████���██████████████      8[0K7 87% █████████████████████���████████████████      8[0K7 88% ████████████████████████████��█████████      8[0K7 88% ███���███████████████████████████��███████     8[0K7 89% ███████████████████████████��███████████     8[0K7 90% █���█████████████████████████���███████████     8[0K7 90% ████████████████████████████���███████████    8[0K7 91% █���███████████████████████████���██████████    8[0K7 92% ████████████████████████████████████���███    8[0K7 93% ██���█████████████████████████████████████    8[0K7 93% █████████████████████████████████████████   8[0K7 94% █████████████████████████████████████████   8[0K7 95% ███████████████████████��█████████████████   8[0K7 95% ███████████████████████████��██████████████  8[0K7 96% █████████████████████████████████��████████  8[0K7 97% █████████████████████████████��████████████  8[0K7 97% ���████████████████████████��█████████████████ 8[0K7 98% ████████████████████████��██████████████████ 8[0K7 99% ��██████████████████████████████████████████ 8[0K7100% ███████████████████████���████████████████████8[0K* creating /boot/initramfs-lts for 6.18.70-0-lts
+* /boot is device /dev/sda1
+
+Installation is complete. Please reboot.
+--- montagens atuais (live) ---
+sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0
+devtmpfs /dev devtmpfs rw,nosuid,noexec,relatime,size=10240k,nr_inodes=60377,mode=755 0 0
+proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
+devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000 0 0
+shm /dev/shm tmpfs rw,nosuid,nodev,noexec,relatime 0 0
+/dev/sr0 /media/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8 0 0
+tmpfs / tmpfs rw,relatime,mode=755 0 0
+tmpfs /run tmpfs rw,nosuid,nodev,size=99396k,nr_inodes=819200,mode=755 0 0
+mqueue /dev/mqueue mqueue rw,nosuid,nodev,noexec,relatime 0 0
+/dev/loop0 /.modloop squashfs ro,relatime,errors=continue 0 0
+securityfs /sys/kernel/security securityfs rw,nosuid,nodev,noexec,relatime 0 0
+debugfs /sys/kernel/debug debugfs rw,nosuid,nodev,noexec,relatime 0 0
+tracefs /sys/kernel/tracing tracefs rw,nosuid,nodev,noexec,relatime 0 0
+none /sys/fs/pstore pstore rw,nosuid,nodev,noexec,relatime 0 0
+bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime 0 0
+/dev/sda1 /mnt/minixp-novo ext4 rw,relatime 0 0
+Repo local do ISO: /media/sr0
+mount: /mnt/minixp-novo/proc: mount point does not exist.
+       dmesg(1) may have more information after failed mount system call.
+
+__FIM_54b22d741c2208d9_32__
