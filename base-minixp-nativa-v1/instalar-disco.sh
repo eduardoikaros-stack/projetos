@@ -82,32 +82,34 @@ root_part=$(blkid -l -o value -s UUID -t ext4 "$disco")
 montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
 mount "$root_part" "$montagem"
-# chroot com dispositivos necessários, mais confiável que apk --root para
-# fetch de pacotes. Retries contra falha de rede transiente.
-mkdir -p "$montagem"/{proc,sys,dev}
+# A ISO já contém todos os APKs; usar o repo local do CD-ROM no chroot
+# evita fetch instável de ~900 MB pela rede do VM. O ISO é montado na
+# sessão live; detectamos o ponto e bind-mountamos no chroot.
+iso_ponto=$(awk '$3 == "iso9660" {print $2}' /proc/mounts | head -1)
+[ -n "$iso_ponto" ] || iso_ponto=$(awk '$3 == "squashfs" {print $2}' /proc/mounts | head -1)
+mkdir -p "$montagem"/{proc,sys,dev,media/cdrom}
 mount -t proc proc "$montagem"/proc
 mount -t sysfs sys "$montagem"/sys
 mount -t devtmpfs dev "$montagem"/dev 2>/dev/null || true
+if [ -n "$iso_ponto" ] && [ -d "$iso_ponto/apks" ]; then
+    mount --bind "$iso_ponto" "$montagem"/media/cdrom
+fi
 chroot "$montagem" /bin/sh -c '
     set -eu
+    # Repo local do CD-ROM primeiro; rede só para o que faltar.
+    echo "file:///media/cdrom/apks" >> /etc/apk/repositories
     for repositorio in main community; do
         url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
         grep -Fxq "$url" /etc/apk/repositories || printf "%s\n" "$url" >> /etc/apk/repositories
     done
-    for tentativa in 1 2 3; do
-        apk --network-timeout 60 update && break
-        echo "Retry update ($tentativa)" >&2; sleep 3
-    done
-    for tentativa in 1 2 3; do
-        apk add --network-timeout 60 \
-            xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
-            icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
-            lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl \
-            && break
-        echo "Retry apk add ($tentativa)" >&2; sleep 5
-    done
+    apk update
+    apk add --no-network \
+        xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
+        icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
+        lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
     apk info xorg-server icewm python3 py3-pyftpdlib
 '
+umount "$montagem"/media/cdrom 2>/dev/null || true
 umount "$montagem"/proc "$montagem"/sys "$montagem"/dev 2>/dev/null || true
 umount "$montagem"
 sync
