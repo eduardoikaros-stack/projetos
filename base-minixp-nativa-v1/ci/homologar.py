@@ -309,6 +309,15 @@ def network(vm, directory):
     except RuntimeError as exc:
         vm.console.append('>> EXECUTAR foreground FALHOU: ' + str(exc))
     vm.cmd('rc-service minixp-rede start', timeout=60)
+    vm.console.append('>> status: ' + vm.cmd('rc-service minixp-rede status 2>&1 || true'))
+    vm.console.append('>> ls log: ' + vm.cmd('ls -la /var/log/minixp-rede* 2>&1 || true'))
+    # Imita a invocação exata do supervise-daemon (env mínimo, cwd, python absoluto).
+    try:
+        sim = vm.cmd('timeout 8 su minixp -s /bin/sh -c "cd /var/lib/minixp && env -i /usr/bin/python3 /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_sim=$?"',
+                     timeout=30)
+        vm.console.append('>> EXECUTAR mimico supervise:\n' + sim)
+    except RuntimeError as exc:
+        vm.console.append('>> EXECUTAR mimico FALHOU: ' + str(exc))
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     portas = ''
     for _ in range(25):
