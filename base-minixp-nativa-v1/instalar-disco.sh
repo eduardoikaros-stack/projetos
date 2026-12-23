@@ -89,7 +89,7 @@ sync
 # icewm, python3, py3-pyftpdlib, etc.) não estão no sistema novo, então o
 # serviço minixp-rede falha. Entra com chroot no root instalado e instala
 # os pacotes oficiais da mesma série, com validação TLS e assinatura.
-root_part=$(blkid -l -o value -s UUID -t ext4 "$disco")
+root_part=$(blkid -l -o value -s UUID -t TYPE=ext4 "$disco")
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
 montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
