@@ -1,0 +1,85 @@
+{
+  "aprovada": true,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          89         206         352         222\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          53         323           8         109         411\r\nSwap:           256           0         256"
+  },
+  "rede_antes": {
+    "https_leitura_de_outro_sistema": true,
+    "ftps_upload_download_de_outro_sistema": true,
+    "ftps_arquivo_sha256": "2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d",
+    "identidade_sha256": "8746ede91dc8bf68c312f16d22c33ebffc8348d7519e0bac98b7844520304380",
+    "certificado_sha256": "a6058a20426fb1aca1b3828c23da4553de1fd61aff83038638e9aa91f75a9c7a"
+  },
+  "apos_desligar_e_iniciar_sem_iso": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          55         336           8          95         409\r\nSwap:           256           0         256"
+  },
+  "rede_depois": {
+    "https_leitura_de_outro_sistema": true,
+    "ftps_upload_download_de_outro_sistema": true,
+    "ftps_arquivo_sha256": "2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d",
+    "identidade_sha256": "8746ede91dc8bf68c312f16d22c33ebffc8348d7519e0bac98b7844520304380",
+    "certificado_sha256": "a6058a20426fb1aca1b3828c23da4553de1fd61aff83038638e9aa91f75a9c7a"
+  },
+  "persistencia_arquivos_e_programa_tree": true
+}

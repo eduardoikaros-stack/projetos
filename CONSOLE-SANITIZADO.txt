@@ -1,0 +1,250 @@
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autentica����o.
+Use minialpine-rede no perfil local para consultar o acesso aos compartilhamentos.
+minialpine-nativo:~# PS1=''; printf '\n__INICIO_4d3a3061419dd52a__\n'; /bin/sh -
+ec 'stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n
+__FIM_4d3a3061419dd52a_%s__\n' "$__rc"
+
+__INICIO_4d3a3061419dd52a__
+
+__FIM_4d3a3061419dd52a_0__
+
+__INICIO_0f99e74a2cf91210__
+
+__FIM_0f99e74a2cf91210_0__
+
+__INICIO_9223666dfb27c5d7__
+
+__FIM_9223666dfb27c5d7_1__
+
+__INICIO_d1f70415d3d6c4ab__
+
+__FIM_d1f70415d3d6c4ab_1__
+
+__INICIO_64b9a60c62123ffd__
+
+__FIM_64b9a60c62123ffd_0__
+
+__INICIO_a11a35b481d97c46__
+
+__FIM_a11a35b481d97c46_0__
+
+__INICIO_7f944003ad2e0bfa__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_7f944003ad2e0bfa_0__
+
+__INICIO_8b5a185ced43391c__
+DISPLAY=:0
+XAUTHORITY=/home/minialpine/.Xauthority
+
+__FIM_8b5a185ced43391c_0__
+
+__INICIO_641bbdb7ce860297__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_641bbdb7ce860297_0__
+
+__INICIO_9e03a735719b10ed__
+
+__FIM_9e03a735719b10ed_0__
+
+__INICIO_cf69fbe081755e21__
+4194316
+
+__FIM_cf69fbe081755e21_0__
+
+__INICIO_4212d792df51547f__
+
+__FIM_4212d792df51547f_0__
+
+__INICIO_f71fa1a927029801__
+
+__FIM_f71fa1a927029801_0__
+
+__INICIO_0855c812db40cc5d__
+
+__FIM_0855c812db40cc5d_0__
+
+__INICIO_51a236d6f17fc132__
+
+__FIM_51a236d6f17fc132_0__
+
+__INICIO_4181317b6f529468__
+1280 800
+
+__FIM_4181317b6f529468_0__
+
+__INICIO_f0f384943787066f__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_f0f384943787066f_0__
+
+__INICIO_f81eb067f8e3b722__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_f81eb067f8e3b722_0__
+
+__INICIO_e666188b844a3461__
+
+__FIM_e666188b844a3461_0__
+
+__INICIO_30d7341e39d8bf8e__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_30d7341e39d8bf8e_0__
+
+__INICIO_de4d9a7daea53625__
+
+__FIM_de4d9a7daea53625_0__
+
+__INICIO_b501d9c35954ba7f__
+
+__FIM_b501d9c35954ba7f_0__
+
+__INICIO_4d59628d02dd8199__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_4d59628d02dd8199_0__
+
+__INICIO_b8db1ac0e426b32d__
+
+__FIM_b8db1ac0e426b32d_0__
+
+__INICIO_87191d7145310ac6__
+              total        used        free      shared  buff/cache   available
+Mem:            485          55         336           8          95         409
+Swap:           256           0         256
+
+__FIM_87191d7145310ac6_0__
+
+__INICIO_a84870af435b4c1d__
+tree v2.2.1 © 1996 - 2024 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro
+tree
+
+__FIM_a84870af435b4c1d_0__
+
+__INICIO_5410af5ca17f59ba__
+2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d  /var/lib/minialpine/FTP/enviado-pelo-host.txt
+
+__FIM_5410af5ca17f59ba_0__
+
+__INICIO_f76e995e3b0040ab__
+
+__FIM_f76e995e3b0040ab_0__
+
+__INICIO_2a4c5ee50488d1e3__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minialpine
+Senha local: [REDACTED]
+SHA256 do certificado: a6058a20426fb1aca1b3828c23da4553de1fd61aff83038638e9aa91f75a9c7a
+Confira o certificado por canal confiável. N��o exponha estes servi��os na Internet.
+
+__FIM_2a4c5ee50488d1e3_0__
+
+__INICIO_f36e2cbdca72a4ad__
+
+__FIM_f36e2cbdca72a4ad_0__
+
+__INICIO_70d86b0453d40b93__
+ [1m[32m*[m Stopping minialpine-rede[K ...
+ [ ok ]
+ [1m[32m*[m Starting minialpine-rede[K ...
+ [ ok ]
+
+__FIM_70d86b0453d40b93_0__
+
+__INICIO_21b321254f36abc2__
+
+__FIM_21b321254f36abc2_0__
+
+__INICIO_1d61effe57b4581c__
+
+__FIM_1d61effe57b4581c_0__
+
+__INICIO_97dbe755852ac4bd__
+
+__FIM_97dbe755852ac4bd_0__
+
+__INICIO_9d302d3085051478__
+
+__FIM_9d302d3085051478_0__
+
+__INICIO_cd529d0796e469e5__
+
+__FIM_cd529d0796e469e5_0__
+
+__INICIO_4ed5db00457e0acc__
+
+__FIM_4ed5db00457e0acc_0__
+
+__INICIO_66b3cdb7113042f4__
+
+__FIM_66b3cdb7113042f4_0__
+
+__INICIO_b212bf90149128ca__
+
+__FIM_b212bf90149128ca_0__
+
+__INICIO_8ab7e7a6712e07ab__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_8ab7e7a6712e07ab_0__
+
+__INICIO_7edfddec53b72ba0__
+{"usuario": "minialpine", "senha": "[REDACTED]"}
+
+__FIM_7edfddec53b72ba0_0__
+
+__INICIO_4b8bcae585648354__
+-----BEGIN CERTIFICATE-----
+MIIESjCCArKgAwIBAgIUDSVRF1ERKPXEmN5ci0vjsA6XQvYwDQYJKoZIhvcNAQEL
+BQAwHDEaMBgGA1UEAwwRbWluaWFscGluZS1uYXRpdm8wHhcNMjYxMjIzMTM0ODE5
+WhcNMzYxMjIwMTM0ODE5WjAcMRowGAYDVQQDDBFtaW5pYWxwaW5lLW5hdGl2bzCC
+AaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGBAOgRkUe39ZitfU3CecPbAhQI
+Fd+vHs2KtxGGSZoxFPNIr5nJipke/vGXzWAu2SGXAPCZhSFGhV1qXeeM9idm4ttK
+pnW+Q8GSTYHO632II3RoYuR3GkgrdtC212OA1sK+FtdXI8ojtfvKhuoELRQnS4Eg
+guogxQgpwz4sHgRfFr91fBnA5kzvsrEQXAMarV+0jRsjO4piFFr5sASygsMaoq+I
+pzjcr/GHBYp/8dAp5I1rHCw2tbxitUSR+4YsXLTppm/sluE2+ousuQpdH9Om0VoJ
+IVIqJ9mD36NrIsp53vTaPFa6CY4/Us2PO+4wZf4b3FXUVpUJIVv0SrHeTlWbKY9u
+cIujQ1eLQE2ck1cJThx7rSELCjD0nI355f/IJ2zr5jYP4zZNSNrU7dJSGew37lvj
+MK1tN8BbDG/JwhAMQgy8jSPl8DQckrWEIVOvgbiu6domfVz+iqoZx7HpPgjETBay
+HhDGcvzmMfjINvosxjkuw8/hY1o0OHbQHOk5aNS7uwIDAQABo4GDMIGAMB0GA1Ud
+DgQWBBTADlFZltaGyxIcXXlXDqN4qkK9dzAfBgNVHSMEGDAWgBTADlFZltaGyxIc
+XXlXDqN4qkK9dzAPBgNVHRMBAf8EBTADAQH/MC0GA1UdEQQmMCSCEW1pbmlhbHBp
+bmUtbmF0aXZvgglsb2NhbGhvc3SHBH8AAAEwDQYJKoZIhvcNAQELBQADggGBALrN
+/I2UvYmGDCUUme1E3g4Dg1UvdSO5Evmm4HS/AN9E4rplCKDeeHxrO/J7821nMbll
+V9jVyxs3dTGobibp7ue1ya6unx6rFQKxaFiW0oR1DD6rr/iB+o5JBCKLxCvpqtll
+3kyjVQnzaqZMj9MTX01nHLmgBu+KcejeepNSLhBcMsk/3OZi2ILALBiooYalKqL8
+hn+n+5gSmYCDIv6yHPZqfz4mvIkae6CMdtAxKm3gw7zJ7HDI2UGuVw+iq/HIKiek
+d2skeuhn+rQ59g1PbYYqrMZo38nHmK5yqmmXZmfpHtnQjjM2qdtaBM1ZdyKkQ4lP
+IXZI2166ayA6kXTq4KnBaWex3E6nxKIp9PWqZ1O0E+PLpNUjqjDKM/0jhecmgeTY
+/n5A/rypg2MWfFuBiLdowwl23JVdR+1GEeUGkcXecTAInrGvT4frrggU/kb8h4S3
+bnolPVR4O8jmmO/DJTAize5pZSh9dOG02hYDdGKajgEwdKX2EvBRvgChDZrkeg==
+-----END CERTIFICATE-----
+
+__FIM_4b8bcae585648354_0__
+
+__INICIO_a43e6a4bf53076c0__
+
+__FIM_a43e6a4bf53076c0_0__
