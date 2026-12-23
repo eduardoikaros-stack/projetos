@@ -1,0 +1,51 @@
+{
+  "aprovada": false,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          89         206         352         222\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          42         357           8          87         422\r\nSwap:           256           0         256"
+  },
+  "erro": "[Errno 104] Connection reset by peer",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 386, in main\n    result['rede_antes'] = network(vm, args.saida)\n                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 348, in network\n    con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})\n  File \"/usr/lib/python3.12/http/client.py\", line 1365, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1411, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1360, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1120, in _send_output\n    self.send(msg)\n  File \"/usr/lib/python3.12/http/client.py\", line 1064, in send\n    self.connect()\n  File \"/usr/lib/python3.12/http/client.py\", line 1506, in connect\n    self.sock = self._context.wrap_socket(self.sock,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/ssl.py\", line 455, in wrap_socket\n    return self.sslsocket_class._create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/ssl.py\", line 1042, in _create\n    self.do_handshake()\n  File \"/usr/lib/python3.12/ssl.py\", line 1320, in do_handshake\n    self._sslobj.do_handshake()\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+}
