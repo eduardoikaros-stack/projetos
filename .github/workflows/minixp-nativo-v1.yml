@@ -26,6 +26,9 @@ jobs:
   construir:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      contents: write
+      checks: write
     steps:
       - name: Obter o código desta branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -96,8 +99,6 @@ jobs:
           PYTHON
       - name: Diagnostico pequeno para leitura local
         if: always()
-        permissions:
-          contents: write
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
