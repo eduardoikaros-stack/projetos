@@ -303,7 +303,20 @@ def network(vm, directory):
             break
         time.sleep(1)
     if '8443' not in portas or '2121' not in portas:
-        raise RuntimeError('Serviço minialpine-rede não abriu as portas 8443/2121:\n' + portas)
+        diag = (
+            'Serviço minialpine-rede não abriu as portas 8443/2121:\n' + portas +
+            '\n--- rc-service status ---\n' +
+            vm.cmd('rc-service minialpine-rede status 2>&1 || true') +
+            '\n--- ps servicos ---\n' +
+            vm.cmd("ps aux | grep -E 'servicos|minialpine' | grep -v grep || true") +
+            '\n--- executar.out (tail) ---\n' +
+            vm.cmd('tail -c 2000 /var/lib/minialpine/executar.out 2>/dev/null || true') +
+            '\n--- executar.err (tail) ---\n' +
+            vm.cmd('tail -c 2000 /var/lib/minialpine/executar.err 2>/dev/null || true') +
+            '\n--- ss completo ---\n' +
+            vm.cmd('ss -tlnp 2>/dev/null || true')
+        )
+        raise RuntimeError(diag)
     text = vm.cmd('cat /var/lib/minialpine/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
