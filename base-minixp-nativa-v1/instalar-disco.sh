@@ -91,9 +91,15 @@ sync
 # os pacotes oficiais da mesma série, com validação TLS e assinatura.
 # Monta por path de dispositivo, não por UUID: após o setup-disk o
 # /dev/disk/by-uuid ainda não está recreado, e mount por UUID falha com
-# "Can't lookup blockdev". -l pega a última partição ext4 (a raiz).
-root_part=$(blkid -l -o device -t TYPE=ext4 "$disco")
+# "Can't lookup blockdev". A partição de boot (sda1, 256 MiB) também é
+# ext4, então -l/seleção única pega o boot; a raiz é a ext4 MAIOR.
+root_part=""; root_size=0
+for d in $(blkid -o device -t TYPE=ext4 "$disco" 2>/dev/null); do
+    sz=$(blockdev --getsize64 "$d" 2>/dev/null || echo 0)
+    [ "${sz:-0}" -gt "$root_size" ] && { root_part="$d"; root_size=$sz; }
+done
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
+echo "Root escolhido: $root_part ($root_size bytes)"
 montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
 mount "$root_part" "$montagem"
