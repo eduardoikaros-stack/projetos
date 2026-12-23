@@ -96,6 +96,8 @@ jobs:
           PYTHON
       - name: Diagnostico pequeno para leitura local
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao" 2>/dev/null || true
           mkdir -p "$RUNNER_TEMP/minixp-construcao/diagnostico"
@@ -108,6 +110,15 @@ jobs:
             fi
           done
           ls -la "$RUNNER_TEMP/minixp-construcao/diagnostico" || true
+          # O download de artefatos sofre EOF do Azure; um gist secreto é
+          # o canal confiável para ler o JSON e os logs de falha.
+          GIST_ID=$(gh gist create --secret --desc "minixp diagnostico $(date -u +%Y%m%dT%H%M%SZ)" \
+            "$RUNNER_TEMP/minixp-construcao/diagnostico"/* 2>&1 | grep -oE 'https://gist.github.com/[a-z0-9]+/[a-f0-9]+' | head -1)
+          if [ -n "$GIST_ID" ]; then
+            echo "::notice title=Gist diagnostico::$GIST_ID"
+          else
+            echo "::notice title=Gist diagnostico::falha ao criar gist"
+          fi
       - name: Upload diagnostico pequeno
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
