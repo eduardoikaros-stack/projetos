@@ -299,6 +299,7 @@ def network(vm, directory):
         time.sleep(2)
     # Diagnóstico completo: porta aberta, processo, logs e acesso manual.
     for cmd in ('apk info -e py3-openssl py3-pyftpdlib 2>&1 || true',
+                'timeout 6 su minixp -s /bin/sh -c "python3 /usr/local/lib/minixp/servicos.py executar" 2>&1 || true',
                 'ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true',
                 'pgrep -af servicos.py || true',
                 'tail -40 /var/log/minixp-rede-erros.log 2>&1 || true',
