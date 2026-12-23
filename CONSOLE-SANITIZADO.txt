@@ -1,0 +1,250 @@
+
+__INICIO_b8b32b67d762e274__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_b8b32b67d762e274_0__
+
+__INICIO_13145ac1b634f1d2__
+
+__FIM_13145ac1b634f1d2_0__
+
+__INICIO_7c37714eb118f7a6__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_7c37714eb118f7a6_0__
+
+__INICIO_40e220ca8dcbcbec__
+
+__FIM_40e220ca8dcbcbec_0__
+
+__INICIO_b91c0ec7e98643a8__
+
+__FIM_b91c0ec7e98643a8_0__
+
+__INICIO_21da5c28a3cf7e28__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_21da5c28a3cf7e28_0__
+
+__INICIO_e4b5d5f32c559067__
+
+__FIM_e4b5d5f32c559067_0__
+
+__INICIO_63cce1929082d2b5__
+              total        used        free      shared  buff/cache   available
+Mem:            485          41         358           8          87         423
+Swap:           256           0         256
+
+__FIM_63cce1929082d2b5_0__
+
+__INICIO_65fe8da7a469110b__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% ██���███████���██���                              8[0K7100% ���███���██���█████████��██��███���███████���████████��██8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_65fe8da7a469110b_0__
+
+__INICIO_c9756aab08602ec0__
+
+__FIM_c9756aab08602ec0_0__
+
+__INICIO_701b11c2429e1dca__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_701b11c2429e1dca_0__
+>> diag apk: py3-openssl
+py3-pyftpdlib
+__INICIO_bf7cb977e781cc7a__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS expl��cito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 4829a7130864c2b1f161b58be42240359d378ad7128f1cfbf80281f2bb91ce99
+Confira o certificado por canal confiável. Não exponha estes servi��os na Internet.
+
+__FIM_bf7cb977e781cc7a_0__
+
+__INICIO_3582f163a102da93__
+ [1m[32m*[m Stopping minixp-rede[K ...
+ [ ok ]
+ [1m[32m*[m Starting minixp-rede[K ...
+ [ ok ]
+
+__FIM_3582f163a102da93_0__
+
+__INICIO_aff4dd4af91ab35f__
+
+__FIM_aff4dd4af91ab35f_0__
+
+__INICIO_f3798407612cd3a3__
+
+__FIM_f3798407612cd3a3_0__
+
+__INICIO_60508687692669f1__
+
+__FIM_60508687692669f1_0__
+
+__INICIO_e25f86827df0ece5__
+
+__FIM_e25f86827df0ece5_0__
+
+__INICIO_e5ffc8076fae459f__
+
+__FIM_e5ffc8076fae459f_0__
+
+__INICIO_306db72a331bf973__
+
+__FIM_306db72a331bf973_0__
+
+__INICIO_7205de35be943198__
+
+__FIM_7205de35be943198_0__
+
+__INICIO_42c355458898d370__
+
+__FIM_42c355458898d370_0__
+
+__INICIO_66b1c0cf98e3e47a__
+
+__FIM_66b1c0cf98e3e47a_0__
+
+__INICIO_120f4beb478bc168__
+
+__FIM_120f4beb478bc168_0__
+
+__INICIO_09916135e7a83d66__
+
+__FIM_09916135e7a83d66_0__
+
+__INICIO_befb6b44307f16cc__
+
+__FIM_befb6b44307f16cc_0__
+
+__INICIO_aae06d20b39aabb7__
+
+__FIM_aae06d20b39aabb7_0__
+
+__INICIO_7d9b233179749922__
+
+__FIM_7d9b233179749922_0__
+
+__INICIO_2499ade023032ddb__
+
+__FIM_2499ade023032ddb_0__
+
+__INICIO_7640451eb5ab2e3d__
+
+__FIM_7640451eb5ab2e3d_0__
+
+__INICIO_7d4189ac58e7e1e2__
+
+__FIM_7d4189ac58e7e1e2_0__
+
+__INICIO_66076a27a59f894f__
+
+__FIM_66076a27a59f894f_0__
+
+__INICIO_a7981459b43f3a7c__
+
+__FIM_a7981459b43f3a7c_0__
+
+__INICIO_e2bd7980ca63c41d__
+
+__FIM_e2bd7980ca63c41d_0__
+
+__INICIO_d9e0ed0f22168447__
+
+__FIM_d9e0ed0f22168447_0__
+
+__INICIO_7ab6519b7d47eadb__
+
+__FIM_7ab6519b7d47eadb_0__
+
+__INICIO_6ab01d94c0c89d26__
+
+__FIM_6ab01d94c0c89d26_0__
+
+__INICIO_1bf1d4b703022a49__
+
+__FIM_1bf1d4b703022a49_0__
+
+__INICIO_ecbdc9c910fc5f61__
+
+__FIM_ecbdc9c910fc5f61_0__
+>> portas minixp-rede:
+
+__INICIO_a22e47eb21918aec__
+2335 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2416 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_a22e47eb21918aec_0__
+>> diag servicos:
+2335 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2416 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_8267537a75a0a4be__
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+
+__FIM_8267537a75a0a4be_0__
+>> LOG minixp-rede.log:
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+__INICIO_5ea5ce55933132b4__
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+
+__FIM_5ea5ce55933132b4_0__
+>> LOG minixp-rede-erros.log:
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+__INICIO_91057e008675d9de__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_91057e008675d9de_0__
+
+__INICIO_242936d3ffbe28e3__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUQ4h6oZmjysQcHNdanD16Owky6FwwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwNzQ1MjFaFw0z
+NjEyMjAwNzQ1MjFaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQDMP6Y1uipEjhbucD6adqYvQDRpBfHeqW/r
+2wl0BWPDkc+VZAVQAefYzt1LWvZB2qXA7CY7ZBpHSaMuktBzV5lfEurc+0BLAat5
+1IWXW1psOcOskmehtm5bZ1rN8ifjJhb3DyzLNINKsum8rVelILW+DdgHfY96FAdB
+T5ipgTGk00Cs5V4AVRyN3wWt1gHVpKIegEMUcDJXeYLEUUJy5lRooj0wT9VGBDZS
+rNhXG8ashbBD3hoGc+Z66y58ja+NXRjo5fqgDkXEj5lc4dvymqp5g06El1A89gtH
+w9LJBcenDANlPMMr2NNbpAWHXoYo43MPSVUjdf+OS02v3KpXdFqEbiNPB/SuuRHY
+l3mfZyVymV9+IPfqDnmcjP6J7pUBw4ARX0J++NPOaPIAuuOrBj4YeN+zIJO33nDA
+v6JQtOpkbP3rruxg6Jrqm9t7R+cWW2fzhSMCzUVipbg9K5cRsZI+lU3wjha1/wnw
+SiF1o04EYWeMwagoSmA+Xjq7djMkcDcCAwEAAaN+MHwwHQYDVR0OBBYEFPDUMLJW
+GLinRqp1CRUcbM+ukTXLMB8GA1UdIwQYMBaAFPDUMLJWGLinRqp1CRUcbM+ukTXL
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQCLZ13Z03o9Uk8JkcisC0nn
+1VJ1/0M45IofFomH7hGPpv50TXMMpNEZIL41VLcDtMFjGgiOi+1Aka5SlWUIyjjN
+JLZuLpxpa9E6qZbvzlJ11XuD4anLoYh+q/9d8vnSthURp0Ur1lbIsWjY38JvbeyQ
+KNFxh+8AyvuGP6mnWfTRhZuM3KWb/KpVLsc7LRBSVBKp5xq3cihCtS1jWwZjky+K
+FY0+PKaAIKmLJtpMrL1jNFyZuXZeySQOfifjHhQeTm+Oz25TA87IW9I1Fv3XlJFH
+E8MWlhBMT8UOGncPuHz5t2OApjJdYz1eMtVmSNx1TLywCoBdY4biGN5X5K3GDQYe
+Jj9JeZ5f8tIbXwi1SH0Ym4oIfR4J6PawDW38hiSRf6KVZuhOpSxQ29xAlUxeR5Ga
+qAX7rWVGELJDbBQZqP005WZxOlWYg52Niz09eWknvbKAqoXML2B5HWe8NIP6qT9y
+QpibgFF/htgu+Qwy4pa9fMAO20y7XKu2WgvGXJZ8i60=
+-----END CERTIFICATE-----
+
+__FIM_242936d3ffbe28e3_0__
+
+__INICIO_f6a1e486e5a13422__
+
+__FIM_f6a1e486e5a13422_0__
