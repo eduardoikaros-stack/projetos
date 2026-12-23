@@ -175,11 +175,16 @@ def gui(vm, prefix):
                         vm.console.append('== ' + f + ' ==\n' + vm.cmd('tail -60 ' + f))
                     except RuntimeError:
                         pass
-                try:
-                    vm.console.append('lightdm status: ' + vm.cmd('rc-service lightdm status'))
-                    vm.console.append('procs: ' + vm.cmd('ps aux | grep -E "lightdm|Xorg|icewm" | grep -v grep'))
-                except RuntimeError:
-                    pass
+                for cmd in ('rc-service lightdm status || true',
+                            'pgrep -a lightdm || true',
+                            'pgrep -a Xorg || true',
+                            'ls -la /var/log/lightdm/ 2>&1 || true',
+                            'rc-service dbus status || true',
+                            'cat /etc/inittab 2>&1 | grep -v "^#" | head -30'):
+                    try:
+                        vm.console.append('>> ' + cmd + '\n' + vm.cmd(cmd))
+                    except RuntimeError:
+                        vm.console.append('>> ' + cmd + '\n(falha ao executar)')
                 vm.screenshot(prefix + '-falha-desktop')
                 raise
             time.sleep(3)
