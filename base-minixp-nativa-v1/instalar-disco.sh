@@ -73,5 +73,23 @@ export BOOTFS=ext4
 export KERNELOPTS='quiet console=tty0 console=ttyS0,115200'
 setup-disk -m sys -k lts -s 256 "$disco"
 sync
-echo 'Instalação concluída pelo setup-disk. Desligue, remova a mídia live e inicie pelo disco.'
+# setup-disk instala apenas o Alpine base. Os pacotes da candidata (xorg,
+# icewm, python3, py3-pyftpdlib, etc.) não estão no sistema novo, então o
+# serviço minixp-rede falha. Entra com chroot no root instalado e instala
+# os pacotes oficiais da mesma série, com validação TLS e assinatura.
+root_part=$(blkid -l -o value -s UUID -t ext4 "$disco")
+[ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
+montagem=/mnt/minixp-novo
+mkdir -p "$montagem"
+mount "$root_part" "$montagem"
+# apk --root é a forma suportada de instalar em um root alvo; monta os
+# dispositivos necessários internamente, sem depender de chroot manual.
+apk --root "$montagem" --repositories-file /etc/apk/repositories update
+apk --root "$montagem" --repositories-file /etc/apk/repositories add \
+    xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
+    icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
+    lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
+umount "$montagem"
+sync
+echo 'Instalação concluída pelo setup-disk com pacotes do sistema. Desligue, remova a mídia live e inicie pelo disco.'
 echo 'Ainda é necessário conferir o boot e a persistência; esta mensagem não aprova o sistema.'
