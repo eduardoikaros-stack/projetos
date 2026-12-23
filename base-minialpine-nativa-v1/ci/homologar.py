@@ -296,10 +296,15 @@ def network(vm, directory):
     vm.cmd("su minialpine -s /bin/sh -c 'python3 /usr/local/lib/minialpine/servicos.py acesso'", timeout=90)
     vm.cmd('rc-service minialpine-rede restart', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
+    # Espera também pelo estado ESCUTANDO no executar.out: em runner carregado
+    # o serviço pode levar mais de 40s para subir, e a janela curta causa falso
+    # "não abriu as portas" mesmo quando o serviço depois chega a ESCUTANDO.
     portas = ''
-    for _ in range(40):
+    escutando = ''
+    for _ in range(150):
         portas = vm.cmd('ss -tlnp 2>/dev/null | grep -E "8443|2121" || true')
-        if '8443' in portas and '2121' in portas:
+        escutando = vm.cmd('tail -c 400 /var/lib/minialpine/executar.out 2>/dev/null || true')
+        if '8443' in portas and '2121' in portas and 'ESCUTANDO' in escutando:
             break
         time.sleep(1)
     if '8443' not in portas or '2121' not in portas:
