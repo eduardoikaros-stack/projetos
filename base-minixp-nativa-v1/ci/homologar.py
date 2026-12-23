@@ -291,49 +291,19 @@ def gui(vm, prefix):
 
 
 def network(vm, directory):
-    # Garante a identidade/certificado (cria na primeira execução) e reinicia
-    # o serviço para o executar rodar com a identidade já presente e servir.
-    vm.console.append('>> diag apk: ' + vm.cmd('apk info -e py3-openssl py3-pyftpdlib 2>&1 || true'))
-    try:
-        vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'", timeout=90)
-    except RuntimeError as exc:
-        vm.console.append('>> acesso FALHOU: ' + str(exc))
-    # Capture o erro real do executar: para o serviço (libera flock) e roda
-    # em foreground com timeout — a saída vai direto para o console.
-    vm.cmd('rc-service minixp-rede stop', timeout=30)
-    time.sleep(2)
-    try:
-        exec_out = vm.cmd('timeout 10 su minixp -s /bin/sh -c "python3 -u /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_executar=$?"',
-                          timeout=30)
-        vm.console.append('>> EXECUTAR foreground:\n' + exec_out)
-    except RuntimeError as exc:
-        vm.console.append('>> EXECUTAR foreground FALHOU: ' + str(exc))
-    # Imita a invocação exata do supervise-daemon (env mínimo, cwd, python absoluto),
-    # com o flock livre (serviço parado).
-    try:
-        sim = vm.cmd('timeout 8 su minixp -s /bin/sh -c "cd /var/lib/minixp && env -i /usr/bin/python3 /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_sim=$?"',
-                     timeout=30)
-        vm.console.append('>> EXECUTAR mimico supervise:\n' + sim)
-    except RuntimeError as exc:
-        vm.console.append('>> EXECUTAR mimico FALHOU: ' + str(exc))
-    # Inicia o serviço e captura a saída do start e o log openrc.
-    try:
-        start_out = vm.cmd('rc-service minixp-rede start 2>&1; echo "rc_start=$?"', timeout=60)
-        vm.console.append('>> START minixp-rede:\n' + start_out)
-    except RuntimeError as exc:
-        vm.console.append('>> START minixp-rede FALHOU: ' + str(exc))
-    vm.console.append('>> LOG openrc:\n' + vm.cmd('rc-service minixp-rede log 2>&1 | tail -50 || true'))
-    vm.console.append('>> LOG executar.out:\n' + vm.cmd('tail -40 /var/lib/minixp/executar.out 2>&1 || true'))
-    vm.console.append('>> LOG executar.err:\n' + vm.cmd('tail -40 /var/lib/minixp/executar.err 2>&1 || true'))
+    # Garante a identidade/certificado (cria na primeira execução) e reinicia o
+    # serviço para o executar rodar com a identidade já presente e servir.
+    vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'", timeout=90)
+    vm.cmd('rc-service minixp-rede restart', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     portas = ''
-    for _ in range(25):
+    for _ in range(40):
         portas = vm.cmd('ss -tlnp 2>/dev/null | grep -E "8443|2121" || true')
         if '8443' in portas and '2121' in portas:
             break
-        time.sleep(2)
-    vm.console.append('>> portas minixp-rede:\n' + portas)
-    vm.console.append('>> diag servicos:\n' + vm.cmd('pgrep -af servicos.py || true'))
+        time.sleep(1)
+    if '8443' not in portas or '2121' not in portas:
+        raise RuntimeError('Serviço minixp-rede não abriu as portas 8443/2121:\n' + portas)
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
