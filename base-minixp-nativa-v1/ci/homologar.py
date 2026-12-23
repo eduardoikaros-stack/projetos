@@ -301,7 +301,6 @@ def network(vm, directory):
     for cmd in ('apk info -e py3-openssl py3-pyftpdlib 2>&1 || true',
                 'ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true',
                 'pgrep -af servicos.py || true',
-                'nohup su minixp -s /bin/sh -c "python3 /usr/local/lib/minixp/servicos.py executar" > /tmp/executar.log 2>&1 & sleep 6; cat /tmp/executar.log 2>&1 || true; pkill -f "servicos.py executar" 2>/dev/null || true',
                 'tail -40 /var/log/minixp-rede-erros.log 2>&1 || true',
                 'tail -40 /var/log/minixp-rede.log 2>&1 || true',
                 'ls -la /var/lib/minixp/.servicos 2>&1 || true'):
