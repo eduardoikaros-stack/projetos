@@ -323,7 +323,8 @@ def network(vm, directory):
     except RuntimeError as exc:
         vm.console.append('>> START minixp-rede FALHOU: ' + str(exc))
     vm.console.append('>> LOG openrc:\n' + vm.cmd('rc-service minixp-rede log 2>&1 | tail -50 || true'))
-    vm.console.append('>> ls log: ' + vm.cmd('ls -la /var/log/minixp-rede* 2>&1 || true'))
+    vm.console.append('>> LOG executar.out:\n' + vm.cmd('tail -40 /var/lib/minixp/executar.out 2>&1 || true'))
+    vm.console.append('>> LOG executar.err:\n' + vm.cmd('tail -40 /var/lib/minixp/executar.err 2>&1 || true'))
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     portas = ''
     for _ in range(25):

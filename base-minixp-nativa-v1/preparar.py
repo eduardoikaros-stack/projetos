@@ -124,8 +124,8 @@ command_user="minixp:minixp"
 directory=/var/lib/minixp
 respawn_delay=5
 respawn_max=0
-output_log=/var/log/minixp-rede.log
-error_log=/var/log/minixp-rede-erros.log
+output_log=/var/lib/minixp/executar.out
+error_log=/var/lib/minixp/executar.err
 depend() {
     need localmount minixp-pastas
     use net
