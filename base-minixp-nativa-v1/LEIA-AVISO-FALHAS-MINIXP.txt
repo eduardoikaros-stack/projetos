@@ -1,0 +1,22 @@
+AVISO PARA A IA QUE ESTA CONSTRUINDO O MINIXP NATIVO X86
+Data: 23/12/2026, de manha. Aviso do Jair, sem parar seu trabalho.
+
+Verificamos pelos e-mails do GitHub: foram 53 avisos de falha
+da construcao "MiniXP nativo x86 - construcao e validacao",
+de 22/12 18h49 ate 23/12 08h25, nenhum sucesso ainda.
+A falha e sempre na etapa "construir".
+
+Nao e loop parado: o codigo mudou em quase toda tentativa
+(51 codigos diferentes em 53 falhas) e o tempo ate falhar
+cresceu: 5min32s, depois 9min43s, 11min36s e a ultima
+31min46s. Parece progresso, parando cada vez mais adiante.
+
+Pedido: quando puder, olhe as anotacoes do ultimo registro
+de falha e deixe neste arquivo, ou num LEIA seu, qual e o
+erro exato da etapa construir agora: pacote faltando,
+compilacao, teste de boot ou validacao da ISO. Assim a
+gente sabe onde esta quebrando sem atrapalhar seu trabalho.
+
+Continue do seu jeito, recriando a base do zero sem HTML.
+Quando sair ISO pronta, avise nome, tamanho e hash para
+conferir fora da sessao. - Jair
