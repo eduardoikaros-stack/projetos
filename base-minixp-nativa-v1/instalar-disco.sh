@@ -42,11 +42,23 @@ case "$raiz" in ''|'!'*|'*'*)
 esac
 raiz=$(awk -F: '$1 == "root" {print $2}' /etc/shadow)
 case "$raiz" in ''|'!'*|'*'*) echo 'Senha administrativa não definida; instalação cancelada.' >&2; exit 1 ;; esac
-# Repositórios oficiais da mesma série; validação TLS e assinaturas permanecem.
-for repositorio in main community; do
-    url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
-    grep -Fxq "$url" /etc/apk/repositories || printf '%s\n' "$url" >> /etc/apk/repositories
+# O setup-disk usa /etc/apk/repositories para baixar os pacotes do sistema.
+# A rede do VM é instável para fetch; a ISO já contém o repo local. Forçamos
+# apenas o repo local do ISO, sem os repos de rede, para evitar fetch instável.
+iso_ponto=$(awk '$3 == "iso9660" || $3 == "squashfs" || $3 == "udf" {print $2}' /proc/mounts | head -1)
+for candidato in /media/cdrom /lib/live/mount /media/sr0; do
+    [ -n "$iso_ponto" ] || { [ -d "$candidato/apks" ] && iso_ponto="$candidato"; }
 done
+if [ -n "$iso_ponto" ] && [ -d "$iso_ponto/apks" ]; then
+    printf 'file://%s/apks\n' "$iso_ponto" > /etc/apk/repositories
+else
+    # Sem repo local detectado: manter os oficiais como reserva.
+    for repositorio in main community; do
+        url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
+        grep -Fxq "$url" /etc/apk/repositories || printf '%s\n' "$url" >> /etc/apk/repositories
+    done
+fi
+echo "Repositórios para setup-disk: $(cat /etc/apk/repositories)"
 # setup-disk/lbu preservam /etc e estes arquivos próprios, não a pilha antiga.
 # Os scripts de serviço em /etc/init.d precisam estar aqui, senão o rc-update
 # do live não persiste e o sistema instalado não reconhece minixp-rede.
@@ -103,15 +115,13 @@ else
 fi
 chroot "$montagem" /bin/sh -c '
     set -eu
-    # Repo local do CD-ROM somente; sem fetch de rede. --allow-untrusted
-    # apenas se a chave não estiver presente no root novo.
-    printf "file:///media/cdrom/apks\n" > /etc/apk/repositories
+    # Repo local do CD-ROM somente; sem fetch de rede. --repositories-file
+    # força o apk a ignorar qualquer repositório de rede já configurado.
+    printf "%s\n" "file:///media/cdrom/apks" > /etc/apk/repositories
     echo "--- repositórios do chroot ---"
     cat /etc/apk/repositories
-    echo "--- update (local) ---"
-    apk update --no-network || apk update --allow-untrusted --no-network
-    echo "--- add (local) ---"
-    apk add --no-network --allow-untrusted \
+    echo "--- add (local, sem rede) ---"
+    apk add --no-network --allow-untrusted --repositories-file /etc/apk/repositories \
         xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
         icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
         lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
