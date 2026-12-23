@@ -1,0 +1,250 @@
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticação.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_d25c28e9c2ad1f2c__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_d25c28e9c2ad1f2c_%s__\n' "$__rc"
+
+__INICIO_d25c28e9c2ad1f2c__
+
+__FIM_d25c28e9c2ad1f2c_0__
+
+__INICIO_42594411909febdd__
+
+__FIM_42594411909febdd_0__
+
+__INICIO_ca838b8605d0db53__
+
+__FIM_ca838b8605d0db53_1__
+
+__INICIO_71d8ad17a7654740__
+
+__FIM_71d8ad17a7654740_0__
+
+__INICIO_80c8e53d55742763__
+
+__FIM_80c8e53d55742763_0__
+
+__INICIO_90604016c4ddb78a__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_90604016c4ddb78a_0__
+
+__INICIO_63a85995d4335d43__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_63a85995d4335d43_0__
+
+__INICIO_88829e5a53461642__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_88829e5a53461642_0__
+
+__INICIO_9507cca91d4dadee__
+
+__FIM_9507cca91d4dadee_0__
+
+__INICIO_8615cc323758b1f4__
+4194316
+
+__FIM_8615cc323758b1f4_0__
+
+__INICIO_869a22bb67a3ebe7__
+
+__FIM_869a22bb67a3ebe7_0__
+
+__INICIO_6d52cfd8febeea3b__
+
+__FIM_6d52cfd8febeea3b_0__
+
+__INICIO_9bfda42c4ba56823__
+
+__FIM_9bfda42c4ba56823_0__
+
+__INICIO_d8fd23959bc0370f__
+
+__FIM_d8fd23959bc0370f_0__
+
+__INICIO_c2f27d6f4678af07__
+1280 800
+
+__FIM_c2f27d6f4678af07_0__
+
+__INICIO_2deea392229d6002__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_2deea392229d6002_0__
+
+__INICIO_9220ad181846776b__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_9220ad181846776b_0__
+
+__INICIO_1d3a434437cc95d5__
+
+__FIM_1d3a434437cc95d5_0__
+
+__INICIO_d493af8fd95b5f6e__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_d493af8fd95b5f6e_0__
+
+__INICIO_cda63c876f6396f9__
+
+__FIM_cda63c876f6396f9_0__
+
+__INICIO_8596e1fb445e2158__
+
+__FIM_8596e1fb445e2158_0__
+
+__INICIO_52d411697001d905__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_52d411697001d905_0__
+
+__INICIO_e7c17173731fa4b3__
+
+__FIM_e7c17173731fa4b3_0__
+
+__INICIO_20e5dfa9e4d0fbd1__
+              total        used        free      shared  buff/cache   available
+Mem:            485          41         357           8          87         423
+Swap:           256           0         256
+
+__FIM_20e5dfa9e4d0fbd1_0__
+
+__INICIO_8c6260be7647809a__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% ██████��███████                              8[0K7100% ███████████████████��██████��█████���██��██████��█8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_8c6260be7647809a_0__
+
+__INICIO_41c5fab9c13d03df__
+
+__FIM_41c5fab9c13d03df_0__
+
+__INICIO_cb7622417f67d3bb__
+ [1m[32m*[m status: started[K
+
+__FIM_cb7622417f67d3bb_0__
+
+__INICIO_45677aa0cf6d490d__
+ [1m[33m*[m WARNING: minixp-rede has already been started[K
+
+__FIM_45677aa0cf6d490d_0__
+
+__INICIO_fce986371b69b507__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_fce986371b69b507_0__
+>> diag: apk info -e py3-openssl py3-pyftpdlib 2>&1 || true
+py3-openssl
+py3-pyftpdlib
+__INICIO_10fd303c2df154bb__
+Terminated
+
+__FIM_10fd303c2df154bb_143__
+>> diag: timeout 8 su minixp -s /bin/sh -c "python3 -u /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_executar=$?"
+(falha ao executar)
+__INICIO_23d77f6929a92ea8__
+
+__FIM_23d77f6929a92ea8_0__
+>> diag: ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true
+
+__INICIO_4a274ccdc001db90__
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2312 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_4a274ccdc001db90_0__
+>> diag: pgrep -af servicos.py || true
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2312 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_73bc29fc49edde52__
+total 12
+drwx------    3 minixp   minixp        4096 Dec 23 07:14 [1;34m.[m
+drwxr-x---    5 minixp   minixp        4096 Dec 23 07:14 [1;34m..[m
+drwx------    2 minixp   minixp        4096 Dec 23 07:14 [1;34mnova-identidade[m
+-rw-------    1 minixp   minixp           0 Dec 23 07:14 [0;0mtrava[m
+
+__FIM_73bc29fc49edde52_0__
+>> diag: fuser /var/lib/minixp/.servicos/trava 2>&1 || true; ls -la /var/lib/minixp/.servicos 2>&1 || true
+total 12
+drwx------    3 minixp   minixp        4096 Dec 23 07:14 [1;34m.[m
+drwxr-x---    5 minixp   minixp        4096 Dec 23 07:14 [1;34m..[m
+drwx------    2 minixp   minixp        4096 Dec 23 07:14 [1;34mnova-identidade[m
+-rw-------    1 minixp   minixp           0 Dec 23 07:14 [0;0mtrava[m
+__INICIO_3b1437631d653a38__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 4b2a93643a9bd82b7fa642f9ef548fa1507980fee7f21440ccb13836263b9c86
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+
+__FIM_3b1437631d653a38_0__
+>> diag servicos.py acesso:
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 4b2a93643a9bd82b7fa642f9ef548fa1507980fee7f21440ccb13836263b9c86
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+__INICIO_08aa1f33202e762e__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_08aa1f33202e762e_0__
+
+__INICIO_7b7e6a67ea35c245__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIURHcvV3TRfogZr1iJKBYq0oAGtiMwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwNzE1MTBaFw0z
+NjEyMjAwNzE1MTBaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQCx2WG8QR+jNoLQa0o/xOmfDUpcIKbPrJ7U
+hZJgPDhUL8uaNn67WbPTPG93LhpL53TGX17egVSD+7+gP/AxJAu6ROQ8DRzNf2Dg
+GZQOgyO8JuKvq9xxINDMeXCShmPXqOcFpfkCPWKL11Vl/CXmhTzr+tTN6neNykS6
+N981g7S39BoQlroGVRqhrh5aY4qBcwxi6FXfhi5hWB+kP3zQ5ijQbIV5wn/SV6fd
+rs0i7MjWsjcMle8HwUbnQt+vLSAFgeqG9FstbrXjkrKgmcStnLtT8q7xDXgf4L7g
+S8xkNQ9zP6I6HpvWvllCaXXGnJcHiGcjqibdx+DX/V5gt2u/dN/oo4aPZ7Zjsyr5
+gv7nCAE9Z9mLWkbwgsXR5WQit3QD4GTluU0RMWDENVhnBf/4D6lZ5YORgh4xOpEN
+6j+vrYmaRM/tgyVp308UKDh14xX2/r6Voi0YdsK03t61GStPOMwXo3VqBLWrt901
+cDtFxc4zIZDBCCvt98DiYoNnDviONzcCAwEAAaN+MHwwHQYDVR0OBBYEFFsaCQTI
+xshCn9Kkakv+C1dbbxiXMB8GA1UdIwQYMBaAFFsaCQTIxshCn9Kkakv+C1dbbxiX
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQAuHQqsQH2m9dCSkBTOdn+n
++lNWL+g2893OYCiUNQBl7va1SBRGN49nLzPylZMXIuWRLIE+VEnAg/uNcN40mrI/
+DQWtG/gmy7PleZTlFsGPplk1NdlZ92s9+7IF6G95tQ1JrnffYXvHH0aaQpGil0Iq
+kpaXLTE1bcmpxDbElcPCKXNeiadtPYZ7v5adIeOO8dMcwOpGAGCaH0hFjLwCRi1Z
+CpaG3sS+yuj/vKf4ESEnekKI/KcYEkVG+RtMn0Ua/dF4xhFd2AuRtQamEg78W+Kz
+++jcwB+v6n+V12cCIcz8d5piTM4sHFESAlagNN7JDgzlpE4gy7Q7KUv0d3ObxIFf
+oFqR5xvctzfmCXEgwMFYfj9BKG2nVPNXDjS8Fgen08BFSkgnk7Mu+hw7vvOCdVEY
+jiDhVMQVhLGlOTcmVzCwbo/Ut/pzhK8OQsKAF5us3GjDMy7x1pY8u0TX6rlwQGEj
+cggljqXCq2GKbzREKCgq4P6kM/WTWpWCuiqNeRZxQFU=
+-----END CERTIFICATE-----
+
+__FIM_7b7e6a67ea35c245_0__
+
+__INICIO_f9e884080adc897d__
+
+__FIM_f9e884080adc897d_0__
