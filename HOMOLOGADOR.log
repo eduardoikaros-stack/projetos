@@ -1,0 +1,17 @@
+Formatting '/home/runner/work/_temp/minixp-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 381, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 350, in main
+    result['rede_antes'] = network(vm, args.saida)
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 300, in network
+    text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 112, in cmd
+    raise RuntimeError('Comando guest falhou (' + str(code) + '): ' + command + '\n' + result[-5000:])
+RuntimeError: Comando guest falhou (1): cat /var/lib/minixp/.servicos/acesso.json
+cat: can't open '/var/lib/minixp/.servicos/acesso.json': No such file or directory
+
+__FIM_fc020a883273f942_1__
+

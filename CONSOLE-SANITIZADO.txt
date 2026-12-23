@@ -1,0 +1,250 @@
+22 MiB
+
+xorg-server-21.1.23-r1 description:
+X.Org X servers
+
+xorg-server-21.1.23-r1 webpage:
+https://www.x.org/wiki
+
+xorg-server-21.1.23-r1 installed size:
+2243 KiB
+
+--- repositórios finais do sistema instalado ---
+https://dl-cdn.alpinelinux.org/alpine/v3.23/main
+https://dl-cdn.alpinelinux.org/alpine/v3.23/community
+Instalação concluída pelo setup-disk com pacotes do sistema. Desligue, remova a mídia live e inicie pelo disco.
+Ainda é necessário conferir o boot e a persistência; esta mensagem não aprova o sistema.
+
+__FIM_4530a69d3cc00251_0__
+
+   OpenRC 0.63 is starting up Linux 6.18.70-0-lts (i686)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Remounting devtmpfs on /dev ... [ ok ]
+ * Mounting /dev/mqueue ... [ ok ]
+ * Mounting security filesystem ... [ ok ]
+ * Mounting debug filesystem ... [ ok ]
+ * Mounting trace filesystem ... [ ok ]
+ * Mounting persistent storage (pstore) filesystem ... [ ok ]
+ * Mounting bpf filesystem ... [ ok ]
+ * Starting udev ... [ ok ]
+ * Generating a rule to create a /dev/root symlink ... [ ok ]
+ * Populating /dev with existing devices through uevents ... [ ok ]
+ * Loading hardware drivers ... [ ok ]
+ * Loading modules ... [ ok ]
+ * Setting system clock using the hardware clock [UTC] ... [ ok ]
+ * Checking local filesystems  .../dev/sda3: clean, 12957/488640 files, 129181/1954560 blocks
+/dev/sda1: clean, 25/76912 files, 54463/307200 blocks
+ [ ok ]
+ * Remounting root filesystem read/write ... [ ok ]
+ * Remounting filesystems ... [ ok ]
+ * Activating swap devices ... [ ok ]
+ * Mounting local filesystems ... [ ok ]
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Setting hostname to minixp-nativo from /etc/hostname ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Starting networking ... *   lo ... [ ok ]
+ *   eth0 ...dhcpcd-10.5.2 starting
+DUID 00:01:00:01:32:be:0f:a7:52:54:00:12:34:56
+eth0: IAID 00:12:34:56
+eth0: soliciting a DHCP lease
+eth0: offered 10.0.2.15 from 10.0.2.2
+eth0: probing address 10.0.2.15/24
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::8f37:c766:2d13:6927/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando pastas LAN e FTP ... * /var/lib/minixp: creating directory
+ * /var/lib/minixp: correcting owner
+ * /var/lib/minixp/LAN: creating directory
+ * /var/lib/minixp/LAN: correcting owner
+ * /var/lib/minixp/FTP: creating directory
+ * /var/lib/minixp/FTP: correcting owner
+ [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting minixp-rede ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+Password: [REDACTED]
+
+MiniXP Nativo �� Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticação.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_07a885de49bec0af__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_07a885de49bec0af_%s__\n' "$__rc"
+
+__INICIO_07a885de49bec0af__
+
+__FIM_07a885de49bec0af_0__
+
+__INICIO_6673ba2101cc1c50__
+
+__FIM_6673ba2101cc1c50_0__
+
+__INICIO_704d07e8c5f3022f__
+
+__FIM_704d07e8c5f3022f_1__
+
+__INICIO_3e986f0c80a9351b__
+
+__FIM_3e986f0c80a9351b_0__
+
+__INICIO_98f517e6f3d9e973__
+
+__FIM_98f517e6f3d9e973_0__
+
+__INICIO_97394402437ab9a9__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_97394402437ab9a9_0__
+
+__INICIO_d9a534d4d97694cf__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_d9a534d4d97694cf_0__
+
+__INICIO_c070c5e738f5d1ee__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_c070c5e738f5d1ee_0__
+
+__INICIO_9037e263e35cd18e__
+
+__FIM_9037e263e35cd18e_0__
+
+__INICIO_734f71edc7183295__
+4194316
+
+__FIM_734f71edc7183295_0__
+
+__INICIO_a0d6d1f19d3733b3__
+
+__FIM_a0d6d1f19d3733b3_0__
+
+__INICIO_6cc3721b789a2b4c__
+
+__FIM_6cc3721b789a2b4c_0__
+
+__INICIO_e247e1abeddf61f8__
+
+__FIM_e247e1abeddf61f8_0__
+
+__INICIO_73c1bf4bc59d28a1__
+
+__FIM_73c1bf4bc59d28a1_0__
+
+__INICIO_00efd7a8daffd9a1__
+1280 800
+
+__FIM_00efd7a8daffd9a1_0__
+
+__INICIO_5d9e8bc44e292039__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_5d9e8bc44e292039_0__
+
+__INICIO_2eceecd1b1152685__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_2eceecd1b1152685_0__
+
+__INICIO_ba47408f4511f233__
+
+__FIM_ba47408f4511f233_0__
+
+__INICIO_a3cdc336cf19db97__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_a3cdc336cf19db97_0__
+
+__INICIO_46c68c6b4221b655__
+
+__FIM_46c68c6b4221b655_0__
+
+__INICIO_7b3816655c6f5ee7__
+
+__FIM_7b3816655c6f5ee7_0__
+
+__INICIO_63c1f72981cc74e8__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_63c1f72981cc74e8_0__
+
+__INICIO_29986e5e338a2726__
+
+__FIM_29986e5e338a2726_0__
+
+__INICIO_baa28af0e87cc123__
+              total        used        free      shared  buff/cache   available
+Mem:            485          40         358           8          87         424
+Swap:           256           0         256
+
+__FIM_baa28af0e87cc123_0__
+
+__INICIO_b4727bae4c37a259__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% ███████�����██���������                              8[0K7100% ██████████���██��█�����██���██�����██��██��█���███��█�����█���██��8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_b4727bae4c37a259_0__
+
+__INICIO_0fcbaa939e14231c__
+
+__FIM_0fcbaa939e14231c_0__
+
+__INICIO_61c08351a1bcb0e3__
+ [1m[32m*[m status: started[K
+
+__FIM_61c08351a1bcb0e3_0__
+
+__INICIO_77786bfaff126357__
+ [1m[33m*[m WARNING: minixp-rede has already been started[K
+
+__FIM_77786bfaff126357_0__
+
+__INICIO_fc020a883273f942__
+cat: can't open '/var/lib/minixp/.servicos/acesso.json': No such file or directory
+
+__FIM_fc020a883273f942_1__
