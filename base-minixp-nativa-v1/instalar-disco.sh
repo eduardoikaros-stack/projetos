@@ -92,11 +92,15 @@ sync
 # Monta por path de dispositivo, não por UUID: após o setup-disk o
 # /dev/disk/by-uuid ainda não está recreado, e mount por UUID falha com
 # "Can't lookup blockdev". A partição de boot (sda1, 256 MiB) também é
-# ext4, então -l/seleção única pega o boot; a raiz é a ext4 MAIOR.
+# ext4, então a raiz é a ext4 MAIOR. blockdev pode não estar presente
+# na live; lê o tamanho do sysfs (/sys/class/block/<p>/size, em 512B).
+blkid -c /dev/null 2>/dev/null || true
 root_part=""; root_size=0
+echo "Devices ext4 encontrados: $(blkid -o device -t TYPE=ext4 "$disco" 2>/dev/null | tr '\n' ' ')"
 for d in $(blkid -o device -t TYPE=ext4 "$disco" 2>/dev/null); do
-    sz=$(blockdev --getsize64 "$d" 2>/dev/null || echo 0)
-    [ "${sz:-0}" -gt "$root_size" ] && { root_part="$d"; root_size=$sz; }
+    base=$(basename "$d")
+    sz=$(( $(cat /sys/class/block/"$base"/size 2>/dev/null || echo 0) * 512 ))
+    [ "$sz" -gt "$root_size" ] && { root_part="$d"; root_size=$sz; }
 done
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
 echo "Root escolhido: $root_part ($root_size bytes)"
