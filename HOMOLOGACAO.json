@@ -1,0 +1,79 @@
+{
+  "aprovada": false,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          90         206         352         223\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          48         339           8          99         416\r\nSwap:           256           0         256"
+  },
+  "rede_antes": {
+    "https_leitura_de_outro_sistema": true,
+    "ftps_upload_download_de_outro_sistema": true,
+    "ftps_arquivo_sha256": "2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d",
+    "identidade_sha256": "9758cfcd175b4557cba58ffdb4e25d7d6e5a0a031e2c7def2cee35861da49f7e",
+    "certificado_sha256": "26941ff15dbf4772b09ec1b3aef9297d4e84818b258d164fcb3d8453267db675"
+  },
+  "apos_desligar_e_iniciar_sem_iso": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          54         337           8          95         410\r\nSwap:           256           0         256"
+  },
+  "erro": "[Errno 104] Connection reset by peer",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py\", line 380, in main\n    result['rede_depois'] = network(vm, args.saida)\n                            ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py\", line 335, in network\n    con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})\n  File \"/usr/lib/python3.12/http/client.py\", line 1365, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1411, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1360, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n  File \"/usr/lib/python3.12/http/client.py\", line 1120, in _send_output\n    self.send(msg)\n  File \"/usr/lib/python3.12/http/client.py\", line 1064, in send\n    self.connect()\n  File \"/usr/lib/python3.12/http/client.py\", line 1506, in connect\n    self.sock = self._context.wrap_socket(self.sock,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/ssl.py\", line 455, in wrap_socket\n    return self.sslsocket_class._create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/ssl.py\", line 1042, in _create\n    self.do_handshake()\n  File \"/usr/lib/python3.12/ssl.py\", line 1320, in do_handshake\n    self._sslobj.do_handshake()\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+}

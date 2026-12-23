@@ -1,0 +1,250 @@
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Setting hostname to minialpine-nativo from /etc/hostname ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Starting networking ... *   lo ... [ ok ]
+ *   eth0 ...dhcpcd-10.5.2 starting
+DUID 00:01:00:01:32:be:8a:0c:52:54:00:12:34:56
+eth0: IAID 00:12:34:56
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::1f60:3fae:8b0d:2c90/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: rebinding lease of 10.0.2.15
+eth0: probing address 10.0.2.15/24
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando pastas LAN e FTP ... [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting minialpine-rede ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minialpine-nativo login: root
+Password: 
+MiniAlpine Nativo — Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autentica��ão.
+Use minialpine-rede no perfil local para consultar o acesso aos compartilhamentos.
+minialpine-nativo:~# PS1=''; printf '\n__INICIO_63eb92b8cec12751__\n'; /bin/sh -
+ec 'stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n
+__FIM_63eb92b8cec12751_%s__\n' "$__rc"
+
+__INICIO_63eb92b8cec12751__
+
+__FIM_63eb92b8cec12751_0__
+
+__INICIO_62cf0f7d61068e0b__
+
+__FIM_62cf0f7d61068e0b_0__
+
+__INICIO_d9f305381fa26f2a__
+
+__FIM_d9f305381fa26f2a_1__
+
+__INICIO_768b10c96b66ad40__
+
+__FIM_768b10c96b66ad40_1__
+
+__INICIO_43fbf6e2be64a9b6__
+
+__FIM_43fbf6e2be64a9b6_0__
+
+__INICIO_4341892aa82c167e__
+
+__FIM_4341892aa82c167e_0__
+
+__INICIO_89383d7784a088fa__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_89383d7784a088fa_0__
+
+__INICIO_80629b7cdf03920c__
+DISPLAY=:0
+XAUTHORITY=/home/minialpine/.Xauthority
+
+__FIM_80629b7cdf03920c_0__
+
+__INICIO_69a4043448562c7b__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_69a4043448562c7b_0__
+
+__INICIO_7e42650b92dfc5db__
+
+__FIM_7e42650b92dfc5db_0__
+
+__INICIO_d5fa1e103e168f60__
+4194316
+
+__FIM_d5fa1e103e168f60_0__
+
+__INICIO_61f0aa98d8a72ba0__
+
+__FIM_61f0aa98d8a72ba0_0__
+
+__INICIO_d256472a0cec5fbc__
+
+__FIM_d256472a0cec5fbc_0__
+
+__INICIO_735e76455f928329__
+
+__FIM_735e76455f928329_0__
+
+__INICIO_9c4a2350d86b1520__
+
+__FIM_9c4a2350d86b1520_0__
+
+__INICIO_644f1a4efe8f3de5__
+1280 800
+
+__FIM_644f1a4efe8f3de5_0__
+
+__INICIO_5358d071a5fe1ca6__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_5358d071a5fe1ca6_0__
+
+__INICIO_54693f8544d18c4e__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_54693f8544d18c4e_0__
+
+__INICIO_d5e97f341a41eeb5__
+
+__FIM_d5e97f341a41eeb5_0__
+
+__INICIO_1db03cbc7abb9ae0__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_1db03cbc7abb9ae0_0__
+
+__INICIO_5642c97454262fd9__
+
+__FIM_5642c97454262fd9_0__
+
+__INICIO_06497dbfe91b0455__
+
+__FIM_06497dbfe91b0455_0__
+
+__INICIO_f6c7619e05a15c28__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_f6c7619e05a15c28_0__
+
+__INICIO_2992c8fb0c91ad79__
+
+__FIM_2992c8fb0c91ad79_0__
+
+__INICIO_a9836f3bd68ee91e__
+              total        used        free      shared  buff/cache   available
+Mem:            485          54         337           8          95         410
+Swap:           256           0         256
+
+__FIM_a9836f3bd68ee91e_0__
+
+__INICIO_e906745abe14236a__
+tree v2.2.1 © 1996 - 2024 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro
+tree
+
+__FIM_e906745abe14236a_0__
+
+__INICIO_c8442f1b7f8cd425__
+2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d  /var/lib/minialpine/FTP/enviado-pelo-host.txt
+
+__FIM_c8442f1b7f8cd425_0__
+
+__INICIO_572469ac3b39292f__
+
+__FIM_572469ac3b39292f_0__
+
+__INICIO_7f910bc5d3bac6c2__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minialpine
+Senha local: [REDACTED]
+SHA256 do certificado: 26941ff15dbf4772b09ec1b3aef9297d4e84818b258d164fcb3d8453267db675
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+
+__FIM_7f910bc5d3bac6c2_0__
+
+__INICIO_50692b1ba1e65cb7__
+ [1m[32m*[m Stopping minialpine-rede[K ...
+ [ ok ]
+ [1m[32m*[m Starting minialpine-rede[K ...
+ [ ok ]
+
+__FIM_50692b1ba1e65cb7_0__
+
+__INICIO_1574fe1dcb308094__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_1574fe1dcb308094_0__
+
+__INICIO_03090149a0ccca40__
+{"usuario": "minialpine", "senha": "[REDACTED]"}
+
+__FIM_03090149a0ccca40_0__
+
+__INICIO_11df97a27e47460a__
+-----BEGIN CERTIFICATE-----
+MIIESjCCArKgAwIBAgIUSKi4/utrVVuAm7w19yNbnjr37RgwDQYJKoZIhvcNAQEL
+BQAwHDEaMBgGA1UEAwwRbWluaWFscGluZS1uYXRpdm8wHhcNMjYxMjIzMTMzMzU5
+WhcNMzYxMjIwMTMzMzU5WjAcMRowGAYDVQQDDBFtaW5pYWxwaW5lLW5hdGl2bzCC
+AaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGBAMtOMkwY/l8ES5VAsEW6JZns
+LdAEZugV6ccoWNOX7/RAnOzF6Hr9yHdv85quM0aZorM/ln54buFVdBW3520AwLkY
+MaiU6JpZbisftKwamCJj//jCZn6o3s6h0BTVZMJws/rla1o83KuATjTddGOD/k9t
+JFny5/Kt49NOZsddPtZWuYQZSZ/MmJSYkDfql2C9Cqas+tVzMN0IwNARChKdZ/yX
+GXAObKje9wcs0+1yVTBg9uOy0ZScAlzyJfL+znS+BR+h+SGfabSrppBqiM7Roray
+4O8VmkISu6+U8AmGhdqdFmq6g/6t/SIfV4yLVxUYHvlXWgi1MZ0gVjorzgbt9RTJ
+UULgkUpahFgaaDEqVLnRagexMDN1fWLibKO04E8VqRa1C9B4COtkcvDV9El6PRdm
+HveEdLujuge58KZ38xgsw9DrDxhwKIVFDj8lreXLNzxnlaNFiVa/HXdxVx7TR/ff
+pAI9ATMjHtAUFAnfFFAxDxTjA+pR8ca/3J6j+sPPCwIDAQABo4GDMIGAMB0GA1Ud
+DgQWBBTl3jiZ6NQKSlFKEeDuHqzvL1p2WjAfBgNVHSMEGDAWgBTl3jiZ6NQKSlFK
+EeDuHqzvL1p2WjAPBgNVHRMBAf8EBTADAQH/MC0GA1UdEQQmMCSCEW1pbmlhbHBp
+bmUtbmF0aXZvgglsb2NhbGhvc3SHBH8AAAEwDQYJKoZIhvcNAQELBQADggGBACEb
+UCxoLhmOM36wbkdkyPPAJ+GOVPKtPaSMsTr+Ji02mvCFyuNPyveUN5Lr4CeC99Qi
+KRGNcSKSVdb2K7clWWN3TKsz+ijYmFWpr6wHkHb6sVdXOkxzOVgBKQnVlVRAeAlB
+ubeHuQ/g+61H2QsojZXBWj9UOM/8iPEZNIo7HSdiTMDWuHSMVmPTuLEG8OVY9hgV
+RQYQ+ja/9UraUM/EO0O6Eh/4wk61xKuy3RxhrkEWJ54TyZNeJDblyjCfRy2l1Q0U
+tdGyXX8FsREBMsy1E9yGmCHTKgvgr/7VZJpGSv7tEXLHQCg2QiMvjp9I84k8jX8s
+Uq2RO7YS/FbejOCDr/rE2+J8WoOYsOABaxBSrX+/xoepa6BHiNuz6x7Ar0435wG1
+6LgRf5nL8XKTBCALBS5HaxoI9YIsrSdwy2P4OjHJnmQnnb1aiCvD5M3It929jKwJ
+MsjY80jVooWWRLw+Zs1B5CD7PozqhTxqaEizQDoMPOal9JscnmSlhxJLqunaMA==
+-----END CERTIFICATE-----
+
+__FIM_11df97a27e47460a_0__
+
+__INICIO_d35f45168d1c0ad5__
+
+__FIM_d35f45168d1c0ad5_0__
