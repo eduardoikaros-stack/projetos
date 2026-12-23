@@ -298,7 +298,17 @@ def network(vm, directory):
         vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'", timeout=90)
     except RuntimeError as exc:
         vm.console.append('>> acesso FALHOU: ' + str(exc))
-    vm.cmd('rc-service minixp-rede restart', timeout=60)
+    # Capture o erro real do executar: para o serviço (libera flock) e roda
+    # em foreground com timeout — a saída vai direto para o console.
+    vm.cmd('rc-service minixp-rede stop', timeout=30)
+    time.sleep(2)
+    try:
+        exec_out = vm.cmd('timeout 10 su minixp -s /bin/sh -c "python3 -u /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_executar=$?"',
+                          timeout=30)
+        vm.console.append('>> EXECUTAR foreground:\n' + exec_out)
+    except RuntimeError as exc:
+        vm.console.append('>> EXECUTAR foreground FALHOU: ' + str(exc))
+    vm.cmd('rc-service minixp-rede start', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     portas = ''
     for _ in range(25):
@@ -308,8 +318,6 @@ def network(vm, directory):
         time.sleep(2)
     vm.console.append('>> portas minixp-rede:\n' + portas)
     vm.console.append('>> diag servicos:\n' + vm.cmd('pgrep -af servicos.py || true'))
-    vm.console.append('>> LOG minixp-rede.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede.log 2>&1 || true'))
-    vm.console.append('>> LOG minixp-rede-erros.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede-erros.log 2>&1 || true'))
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
