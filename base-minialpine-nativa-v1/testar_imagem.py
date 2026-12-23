@@ -20,7 +20,7 @@ class ImagemPreparacao(unittest.TestCase):
         self.temp.cleanup()
 
     def archive(self):
-        return tarfile.open(self.dest / 'minixp-nativo.apkovl.tar.gz', 'r:gz')
+        return tarfile.open(self.dest / 'minialpine-nativo.apkovl.tar.gz', 'r:gz')
 
     def test_01_overlay_reproduzivel(self):
         self.assertEqual(imagem.overlay_bytes(), imagem.overlay_bytes())
@@ -38,11 +38,11 @@ class ImagemPreparacao(unittest.TestCase):
 
     def test_03_usuario_antes_do_desktop(self):
         with self.archive() as tar:
-            text = tar.extractfile('etc/init.d/minixp-identidade').read().decode()
-            self.assertIn('before minixp-pastas lightdm', text)
+            text = tar.extractfile('etc/init.d/minialpine-identidade').read().decode()
+            self.assertIn('before minialpine-pastas lightdm', text)
             self.assertIn('adduser -D -u 1000', text)
             self.assertNotIn('passwd -d', text)
-            for service in ('minixp-identidade', 'minixp-pastas', 'lightdm'):
+            for service in ('minialpine-identidade', 'minialpine-pastas', 'lightdm'):
                 self.assertTrue(tar.getmember('etc/runlevels/default/' + service).issym())
 
     def test_04_aviso_RAM_visivel(self):
@@ -65,9 +65,9 @@ class ImagemPreparacao(unittest.TestCase):
         self.assertNotIn('--allow-untrusted', text)
 
     def test_07_sintaxe_scripts(self):
-        for name in ('mkimg.minixp.sh', 'genapkovl-minixp.sh'):
+        for name in ('mkimg.minialpine.sh', 'genapkovl-minialpine.sh'):
             subprocess.run(['sh', '-n', str(self.dest / name)], check=True)
-        for name in ('etc/init.d/minixp-identidade', 'etc/icewm/startup'):
+        for name in ('etc/init.d/minialpine-identidade', 'etc/icewm/startup'):
             p = Path(self.temp.name) / Path(name).name
             p.write_text(imagem.LIVE_FILES[name])
             subprocess.run(['sh', '-n', str(p)], check=True)
@@ -86,7 +86,7 @@ class ImagemPreparacao(unittest.TestCase):
 
     def test_10_nao_confunde_overlay_com_ISO(self):
         with self.assertRaises(ValueError):
-            imagem.measure(self.dest / 'minixp-nativo.apkovl.tar.gz')
+            imagem.measure(self.dest / 'minialpine-nativo.apkovl.tar.gz')
         fake = self.dest / 'falsa.iso'
         fake.write_bytes(b'\0' * 40000)
         with self.assertRaises(ValueError):
@@ -124,10 +124,10 @@ class ImagemPreparacao(unittest.TestCase):
         work = Path(self.temp.name) / 'work'
         work.mkdir()
         import os
-        env = dict(os.environ, MINIXP_APKOVL_ARCHIVE=str(self.dest / 'minixp-nativo.apkovl.tar.gz'))
-        cmd = ['sh', str(self.dest / 'genapkovl-minixp.sh'), 'minixp-nativo']
+        env = dict(os.environ, MINIALPINE_APKOVL_ARCHIVE=str(self.dest / 'minialpine-nativo.apkovl.tar.gz'))
+        cmd = ['sh', str(self.dest / 'genapkovl-minialpine.sh'), 'minialpine-nativo']
         subprocess.run(cmd, cwd=work, env=env, check=True)
-        p = work / 'minixp-nativo.apkovl.tar.gz'
+        p = work / 'minialpine-nativo.apkovl.tar.gz'
         before = p.read_bytes()
         result = subprocess.run(cmd, cwd=work, env=env, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
@@ -141,8 +141,8 @@ class ImagemPreparacao(unittest.TestCase):
             (upstream / name).write_text('# fixture de layout; não constrói imagem\n')
         destination = Path(self.temp.name) / 'construcao'
         scripts = imagem.stage_workspace(self.dest, upstream, destination)
-        self.assertTrue((scripts / 'mkimg.minixp.sh').is_file())
-        self.assertTrue((destination / 'genapkovl-minixp.sh').stat().st_mode & 0o111)
+        self.assertTrue((scripts / 'mkimg.minialpine.sh').is_file())
+        self.assertTrue((destination / 'genapkovl-minialpine.sh').stat().st_mode & 0o111)
         with self.assertRaises(FileExistsError):
             imagem.stage_workspace(self.dest, upstream, destination)
 
@@ -156,8 +156,8 @@ class ImagemPreparacao(unittest.TestCase):
         image_files = Path(self.temp.name) / 'somente-overlay'
         image_files.mkdir()
         import os
-        env = dict(os.environ, MINIXP_APKOVL_SCRIPT='genapkovl-minixp.sh',
-                   MINIXP_APKOVL_ARCHIVE=str(self.dest / 'minixp-nativo.apkovl.tar.gz'),
+        env = dict(os.environ, MINIALPINE_APKOVL_SCRIPT='genapkovl-minialpine.sh',
+                   MINIALPINE_APKOVL_ARCHIVE=str(self.dest / 'minialpine-nativo.apkovl.tar.gz'),
                    OFICIAIS=str(scripts), DESTDIR=str(image_files))
         # Executa só as funções oficiais do overlay. fakeroot é dispensável nesta
         # cópia de bytes; nenhuma seção de kernel/APK/ISO é executada neste teste.
@@ -166,9 +166,9 @@ scriptdir="$OFICIAIS"
 ARCH=x86
 . "$scriptdir/mkimg.base.sh"
 . "$scriptdir/mkimg.standard.sh"
-. "$scriptdir/mkimg.minixp.sh"
-profile_minixp
-[ "$apkovl" = genapkovl-minixp.sh ]
+. "$scriptdir/mkimg.minialpine.sh"
+profile_minialpine
+[ "$apkovl" = genapkovl-minialpine.sh ]
 [ -f "$apkovl" ]
 msg() { :; }
 checksum() { sha256sum | cut -d ' ' -f 1; }
@@ -181,8 +181,8 @@ build_section() {
 section_apkovl
 '''
         subprocess.run(['sh', '-c', script], cwd=destination, env=env, check=True)
-        self.assertEqual((image_files / 'minixp-nativo.apkovl.tar.gz').read_bytes(),
-                         (self.dest / 'minixp-nativo.apkovl.tar.gz').read_bytes())
+        self.assertEqual((image_files / 'minialpine-nativo.apkovl.tar.gz').read_bytes(),
+                         (self.dest / 'minialpine-nativo.apkovl.tar.gz').read_bytes())
 
     def test_17_adaptacao_so_muda_selecao_firmware(self):
         source = Path(self.temp.name) / 'update-kernel-original'

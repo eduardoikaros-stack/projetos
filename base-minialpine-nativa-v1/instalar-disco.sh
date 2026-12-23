@@ -3,12 +3,12 @@
 # Nada é executado no boot automaticamente. Exige alvo e confirmação literal.
 set -eu
 [ "${1:-}" = --apagar-e-instalar ] && [ "$#" -eq 2 ] || {
-    echo 'Uso: minixp-instalar --apagar-e-instalar /dev/DISCO' >&2
+    echo 'Uso: minialpine-instalar --apagar-e-instalar /dev/DISCO' >&2
     echo 'ATENÇÃO: apaga TODO o disco escolhido. Faça backup antes.' >&2
     exit 2
 }
 [ "$(id -u)" -eq 0 ] || { echo 'Abra o Terminal e use su - para entrar como administrador.' >&2; exit 1; }
-[ -f /etc/alpine-release ] && [ "$(apk --print-arch)" = x86 ] || { echo 'Requer MiniXP Alpine x86.' >&2; exit 1; }
+[ -f /etc/alpine-release ] && [ "$(apk --print-arch)" = x86 ] || { echo 'Requer MiniAlpine Alpine x86.' >&2; exit 1; }
 [ ! -d /sys/firmware/efi ] || { echo 'Este instalador foi preparado para BIOS legado, não UEFI.' >&2; exit 1; }
 tipo=$(awk '$2 == "/" {print $3}' /proc/mounts)
 case "$tipo" in tmpfs|rootfs) ;; *) echo 'Recusado: use a sessão live em RAM, não um sistema já instalado.' >&2; exit 1 ;; esac
@@ -61,18 +61,18 @@ done
 echo "Repositórios para setup-disk: $(cat /etc/apk/repositories)"
 # setup-disk/lbu preservam /etc e estes arquivos próprios, não a pilha antiga.
 # Os scripts de serviço em /etc/init.d precisam estar aqui, senão o rc-update
-# do live não persiste e o sistema instalado não reconhece minixp-rede.
-lbu include /usr/local/bin/minixp-sessao /usr/local/bin/minixp-terminal \
-    /usr/local/bin/minixp-rede /usr/local/bin/minixp-instalar \
-    /etc/init.d/minixp-rede /etc/init.d/minixp-pastas \
-    /usr/local/lib/minixp /usr/share/xsessions/minixp.desktop /usr/share/minixp /home/minixp
-cp /usr/share/minixp/menu-instalado /etc/icewm/menu
+# do live não persiste e o sistema instalado não reconhece minialpine-rede.
+lbu include /usr/local/bin/minialpine-sessao /usr/local/bin/minialpine-terminal \
+    /usr/local/bin/minialpine-rede /usr/local/bin/minialpine-instalar \
+    /etc/init.d/minialpine-rede /etc/init.d/minialpine-pastas \
+    /usr/local/lib/minialpine /usr/share/xsessions/minialpine.desktop /usr/share/minialpine /home/minialpine
+cp /usr/share/minialpine/menu-instalado /etc/icewm/menu
 cat > /etc/motd <<'EOF'
-MiniXP Nativo — Alpine x86 instalado em disco.
+MiniAlpine Nativo — Alpine x86 instalado em disco.
 Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticação.
-Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+Use minialpine-rede no perfil local para consultar o acesso aos compartilhamentos.
 EOF
-rc-update add minixp-rede default
+rc-update add minialpine-rede default
 # A confirmação já foi feita para este único alvo literal. setup-disk faz o
 # particionamento, ext4, swap e bootloader; não há dd ou particionador caseiro.
 # BOOTLOADER via variável de ambiente: a opção -B não existe no setup-disk
@@ -87,7 +87,7 @@ setup-disk -m sys -k lts -s 256 "$disco"
 sync
 # setup-disk instala apenas o Alpine base. Os pacotes da candidata (xorg,
 # icewm, python3, py3-pyftpdlib, etc.) não estão no sistema novo, então o
-# serviço minixp-rede falha. Entra com chroot no root instalado e instala
+# serviço minialpine-rede falha. Entra com chroot no root instalado e instala
 # os pacotes oficiais da mesma série, com validação TLS e assinatura.
 # Monta por path de dispositivo, não por UUID: após o setup-disk o
 # /dev/disk/by-uuid ainda não está recreado, e mount por UUID falha com
@@ -109,7 +109,7 @@ for sd in /sys/class/block/"${base_disk}"*; do
 done
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
 echo "Root escolhido: $root_part ($root_size bytes)"
-montagem=/mnt/minixp-novo
+montagem=/mnt/minialpine-novo
 mkdir -p "$montagem"
 mount "$root_part" "$montagem"
 # A ISO já contém todos os APKs; usar o repo local do CD-ROM no chroot

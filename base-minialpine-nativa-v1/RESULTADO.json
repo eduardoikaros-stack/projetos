@@ -1,0 +1,31 @@
+{
+  "etapa": "PREPARACAO_NAO_BOOTAVEL",
+  "testes_executados": 18,
+  "falhas": 0,
+  "erros": 0,
+  "boot_32bits_testado": false,
+  "mouse_teclado_hardware_testados": false,
+  "pacotes_instalados_no_guest": false,
+  "persistencia_reboot_testada": false,
+  "servidores_LAN_FTP_implementados": false,
+  "host_VPS_Drive_alterados": false,
+  "fontes_e_gerados_sha256": {
+    "preparar.py": "e0b9858fcc37c552e7fb392c6fa267566b24897f941766544ed8b1ad5438dedd",
+    "testar.py": "9fa9869c37e358e93521a29e458f57661d7d74455f7c1f16b4700eade71cb4ef",
+    "LEIA-ME.md": "fb0a6512fadaee651ee4f32be273eb1acd9c62b649c9a9620dc52578e44b5668",
+    "TESTES.txt": "baddaf0c04fbfcbd5c3f6c147c1fe56498bb65b9cc4b447c568f0a7b55487599",
+    "saida-v1/LEIA-ME.md": "fb0a6512fadaee651ee4f32be273eb1acd9c62b649c9a9620dc52578e44b5668",
+    "saida-v1/PLANO.json": "3d8173294a34e3cfd0146bf75186ac2b46f4b51b56c3f221423758f48b5b24ff",
+    "saida-v1/instalar-no-alpine.sh": "79f890d7056e5f2954eb87c95f4a42667832d6d1dd165cc0cc1a4777d3876904",
+    "saida-v1/rootfs/usr/share/xsessions/minixp.desktop": "54a6537ebd22761cd8ec3a6cc171347fc0095810b2f907a59daaefba8c7ae9e9",
+    "saida-v1/rootfs/usr/local/bin/minixp-sessao": "d7f0cb0b9d548ea95e0d45859d34cf11c06522ef9d5ecfc4968c3259e4c91dcc",
+    "saida-v1/rootfs/usr/local/bin/minixp-terminal": "7b9b1871b384b90cbe0aed324d3494740e312ed68269ab7174ce254a528fa976",
+    "saida-v1/rootfs/etc/icewm/menu": "8f78a418952df0906fded2719ae63d89a65b161f8afa91bfaea2c0ed1649aad6",
+    "saida-v1/rootfs/etc/icewm/toolbar": "f049d6056a6b60d019d9e8bed3f0ae0e767b18d48ebafd61f1d532dbc3219f87",
+    "saida-v1/rootfs/etc/icewm/preferences": "c0a4943910222977b47f7ec4b19f7a6097f171610ed0187b72d78ee984d2025e",
+    "saida-v1/rootfs/etc/X11/xorg.conf.d/40-minixp-teclado.conf": "ab6cd4b49b1fc9fa30589f6749a6c6289255e8b929c9accf3cd6ae7d552b4a45",
+    "saida-v1/rootfs/etc/X11/xorg.conf.d/41-minixp-mouse.conf": "daab09874289a2023bc9c5849fe0529422999ff591f9c8aa739464fbcb878cd4",
+    "saida-v1/rootfs/etc/lightdm/lightdm.conf.d/50-minixp.conf": "febb64560984cf71d6a28ef86d21899a2c0b7cae0dab6d72a9a740ddb6af51a7",
+    "saida-v1/rootfs/etc/init.d/minixp-pastas": "ed2a792ee8621b4cce0d67ef0f139888211bdc4a39ff0afb32a7bdc9845e2e69"
+  }
+}

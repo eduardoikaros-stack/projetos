@@ -1,13 +1,13 @@
-name: MiniXP nativo x86 — construção e validação
+name: MiniAlpine nativo x86 — construção e validação
 
 on:
   push:
     branches:
       - arena/af9be5fc-projetos
     paths:
-      - 'base-minixp-nativa-v1/**'
-      - '!base-minixp-nativa-v1/ci/entregas/**'
-      - '.github/workflows/minixp-nativo-v1.yml'
+      - 'base-minialpine-nativa-v1/**'
+      - '!base-minialpine-nativa-v1/ci/entregas/**'
+      - '.github/workflows/minialpine-nativo-v1.yml'
   workflow_dispatch:
 
 defaults:
@@ -19,7 +19,7 @@ permissions:
   checks: write
 
 concurrency:
-  group: minixp-nativo-${{ github.ref }}
+  group: minialpine-nativo-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -35,51 +35,51 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            base-minixp-nativa-v1
+            base-minialpine-nativa-v1
           sparse-checkout-cone-mode: true
       - name: Testes locais de preparação e serviços
         run: |
-          python3 -m venv /tmp/minixp-testes
-          /tmp/minixp-testes/bin/pip install 'pyftpdlib==1.5.10' 'pyOpenSSL==25.3.0'
-          /tmp/minixp-testes/bin/python -m unittest discover -s base-minixp-nativa-v1 -p 'testar*.py' -v
+          python3 -m venv /tmp/minialpine-testes
+          /tmp/minialpine-testes/bin/pip install 'pyftpdlib==1.5.10' 'pyOpenSSL==25.3.0'
+          /tmp/minialpine-testes/bin/python -m unittest discover -s base-minialpine-nativa-v1 -p 'testar*.py' -v
       - name: Construir com Alpine oficial de 32 bits
         run: |
-          mkdir -p "$RUNNER_TEMP/minixp-construcao"
+          mkdir -p "$RUNNER_TEMP/minialpine-construcao"
           docker pull --platform linux/386 alpine:3.23
-          docker image inspect alpine:3.23 --format '{{json .RepoDigests}}' > "$RUNNER_TEMP/minixp-construcao/CONTAINER.json"
+          docker image inspect alpine:3.23 --format '{{json .RepoDigests}}' > "$RUNNER_TEMP/minialpine-construcao/CONTAINER.json"
           set -euo pipefail
           docker run --rm --platform linux/386 \
-            --mount type=bind,src="$GITHUB_WORKSPACE/base-minixp-nativa-v1",dst=/src,readonly \
-            --mount type=bind,src="$RUNNER_TEMP/minixp-construcao",dst=/build \
-            alpine:3.23 /bin/sh /src/ci/construir.sh 2>&1 | tee "$RUNNER_TEMP/minixp-construcao/CONSTRUTOR.log"
+            --mount type=bind,src="$GITHUB_WORKSPACE/base-minialpine-nativa-v1",dst=/src,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/minialpine-construcao",dst=/build \
+            alpine:3.23 /bin/sh /src/ci/construir.sh 2>&1 | tee "$RUNNER_TEMP/minialpine-construcao/CONSTRUTOR.log"
       - name: Homologar em VM de 512 MiB com disco descartável
         timeout-minutes: 35
         run: |
-          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/minixp-construcao"
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/minialpine-construcao"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils python3-pil
-          imagens=("$RUNNER_TEMP"/minixp-construcao/construcao/imagens/*.iso)
+          imagens=("$RUNNER_TEMP"/minialpine-construcao/construcao/imagens/*.iso)
           test "${#imagens[@]}" -eq 1
           test -s "${imagens[0]}"
-          python3 base-minixp-nativa-v1/ci/homologar.py --iso "${imagens[0]}" \
-            --saida "$RUNNER_TEMP/minixp-construcao/homologacao" 2>&1 | tee "$RUNNER_TEMP/minixp-construcao/HOMOLOGADOR.log"
+          python3 base-minialpine-nativa-v1/ci/homologar.py --iso "${imagens[0]}" \
+            --saida "$RUNNER_TEMP/minialpine-construcao/homologacao" 2>&1 | tee "$RUNNER_TEMP/minialpine-construcao/HOMOLOGADOR.log"
       - name: Entregar somente após homologação e sessão Drive autorizada
         timeout-minutes: 17
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 base-minixp-nativa-v1/ci/entregar_drive.py --base "$RUNNER_TEMP/minixp-construcao"
+          python3 base-minialpine-nativa-v1/ci/entregar_drive.py --base "$RUNNER_TEMP/minialpine-construcao"
       - name: Preparar evidências públicas e anotar falhas
         if: always()
         env:
           RESULTADO: ${{ job.status }}
         run: |
-          sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao"
+          sudo chmod -R a+rX "$RUNNER_TEMP/minialpine-construcao"
           python3 - <<'PYTHON'
           import base64
           import os
           from pathlib import Path
-          base = Path(os.environ['RUNNER_TEMP']) / 'minixp-construcao'
+          base = Path(os.environ['RUNNER_TEMP']) / 'minialpine-construcao'
           measure = base / 'construcao/TAMANHO-REAL.json'
           if measure.is_file():
               print('::notice title=Medida da ISO::' + measure.read_text().replace('\n', '%0A'))
@@ -102,24 +102,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao" 2>/dev/null || true
-          mkdir -p "$RUNNER_TEMP/minixp-construcao/diagnostico"
-          base="$RUNNER_TEMP/minixp-construcao"
-          [ -f "$base/homologacao/HOMOLOGACAO.json" ] && cp "$base/homologacao/HOMOLOGACAO.json" "$RUNNER_TEMP/minixp-construcao/diagnostico/"
+          sudo chmod -R a+rX "$RUNNER_TEMP/minialpine-construcao" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/minialpine-construcao/diagnostico"
+          base="$RUNNER_TEMP/minialpine-construcao"
+          [ -f "$base/homologacao/HOMOLOGACAO.json" ] && cp "$base/homologacao/HOMOLOGACAO.json" "$RUNNER_TEMP/minialpine-construcao/diagnostico/"
           for f in HOMOLOGADOR.log homologacao/CONSOLE-SANITIZADO.txt homologacao/qemu.log; do
             src="$base/$f"
             if [ -f "$src" ]; then
-              tail -n 250 "$src" > "$RUNNER_TEMP/minixp-construcao/diagnostico/$(basename "$f")"
+              tail -n 250 "$src" > "$RUNNER_TEMP/minialpine-construcao/diagnostico/$(basename "$f")"
             fi
           done
-          ls -la "$RUNNER_TEMP/minixp-construcao/diagnostico" || true
+          ls -la "$RUNNER_TEMP/minialpine-construcao/diagnostico" || true
           # O download de artefatos sofre EOF do Azure e gists do token de
           # integracao nao sao visiveis; o canal confiavel é commitar o
           # diagnostico num branch dedicado que o host pode ler via git.
-          diag="$RUNNER_TEMP/minixp-construcao/diagnostico"
+          diag="$RUNNER_TEMP/minialpine-construcao/diagnostico"
           git init -q "$diag"
-          git -C "$diag" config user.email "ci@minixp.local"
-          git -C "$diag" config user.name "minixp-ci"
+          git -C "$diag" config user.email "ci@minialpine.local"
+          git -C "$diag" config user.name "minialpine-ci"
           git -C "$diag" add -A
           git -C "$diag" commit -q -m "diagnostico run ${GITHUB_RUN_ID}"
           git -C "$diag" push -q -u "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:ci-diag-${GITHUB_RUN_ID}" 2>&1 | tail -3
@@ -128,31 +128,31 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: minixp-diagnostico-${{ github.run_id }}
-          path: ${{ runner.temp }}/minixp-construcao/diagnostico
+          name: minialpine-diagnostico-${{ github.run_id }}
+          path: ${{ runner.temp }}/minialpine-construcao/diagnostico
           if-no-files-found: ignore
           retention-days: 14
       - name: Guardar somente imagem, medidas e logs públicos
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: minixp-x86-candidata-${{ github.run_id }}
+          name: minialpine-x86-candidata-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/minixp-construcao/CONTAINER.json
-            ${{ runner.temp }}/minixp-construcao/XORG-2D.json
-            ${{ runner.temp }}/minixp-construcao/XORG-COMPILACAO.log
-            ${{ runner.temp }}/minixp-construcao/RECIBO-ENVIO-DRIVE.json
-            ${{ runner.temp }}/minixp-construcao/CONSTRUTOR.log
-            ${{ runner.temp }}/minixp-construcao/HOMOLOGADOR.log
-            ${{ runner.temp }}/minixp-construcao/construcao/ferramentas-firmware/ADAPTACAO-FIRMWARE.json
-            ${{ runner.temp }}/minixp-construcao/construcao/COMANDO.txt
-            ${{ runner.temp }}/minixp-construcao/construcao/construcao.log
-            ${{ runner.temp }}/minixp-construcao/construcao/TAMANHO-REAL.json
-            ${{ runner.temp }}/minixp-construcao/construcao/imagens/*
-            ${{ runner.temp }}/minixp-construcao/homologacao/HOMOLOGACAO.json
-            ${{ runner.temp }}/minixp-construcao/homologacao/*.png
-            ${{ runner.temp }}/minixp-construcao/homologacao/CONSOLE-SANITIZADO.txt
-            ${{ runner.temp }}/minixp-construcao/homologacao/qemu.log
+            ${{ runner.temp }}/minialpine-construcao/CONTAINER.json
+            ${{ runner.temp }}/minialpine-construcao/XORG-2D.json
+            ${{ runner.temp }}/minialpine-construcao/XORG-COMPILACAO.log
+            ${{ runner.temp }}/minialpine-construcao/RECIBO-ENVIO-DRIVE.json
+            ${{ runner.temp }}/minialpine-construcao/CONSTRUTOR.log
+            ${{ runner.temp }}/minialpine-construcao/HOMOLOGADOR.log
+            ${{ runner.temp }}/minialpine-construcao/construcao/ferramentas-firmware/ADAPTACAO-FIRMWARE.json
+            ${{ runner.temp }}/minialpine-construcao/construcao/COMANDO.txt
+            ${{ runner.temp }}/minialpine-construcao/construcao/construcao.log
+            ${{ runner.temp }}/minialpine-construcao/construcao/TAMANHO-REAL.json
+            ${{ runner.temp }}/minialpine-construcao/construcao/imagens/*
+            ${{ runner.temp }}/minialpine-construcao/homologacao/HOMOLOGACAO.json
+            ${{ runner.temp }}/minialpine-construcao/homologacao/*.png
+            ${{ runner.temp }}/minialpine-construcao/homologacao/CONSOLE-SANITIZADO.txt
+            ${{ runner.temp }}/minialpine-construcao/homologacao/qemu.log
           if-no-files-found: warn
           retention-days: 14
           compression-level: 0

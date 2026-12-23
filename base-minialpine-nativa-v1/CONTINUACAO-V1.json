@@ -1,0 +1,64 @@
+{
+  "estado": "NAO_CONCLUIDO_BLOQUEADO_ANTES_DA_ISO_E_DO_BOOT",
+  "mudancas_executadas": [
+    "Alpine x86 oficial executado em isolamento; APK confirma x86",
+    "LAN HTTPS e FTPS autenticados implementados; 14 testes de integração por sockets reais no host",
+    "Identidade e arquivos preservados após reinício de processos de serviços, não reboot do SO",
+    "Inicialização OpenRC e menu gerados para instalação persistente; live RAM-only mantém serviços desabilitados",
+    "Corrigido caminho do gerador apkovl para compatibilidade com funções oficiais do mkimage",
+    "Scripts oficiais verificados incluídos na preparação sem depender exclusivamente de cache"
+  ],
+  "testes": {
+    "preparacao": 18,
+    "empacotamento_e_compatibilidade_overlay": 16,
+    "servicos_socket_host": 14,
+    "total": 48,
+    "falhas": 0,
+    "ignorados": 0,
+    "log": "TESTES-CONTINUACAO.txt",
+    "ensaios_adicionais_alpine_x86": "Sintaxe ash; guarda recusa tmpfs e aceita ext4 RW. Não executam desktop/serviços no guest."
+  },
+  "dependencias_ensaio_host": {
+    "pyftpdlib": "1.5.10",
+    "pyOpenSSL": "25.3.0",
+    "cryptography": "46.0.7"
+  },
+  "arquivos_fonte_sha256": {
+    "preparar.py": "661567724ac9d150ecb70e76e3bfa11d161de6cca6256ef4adb8aee7ccb811b8",
+    "imagem.py": "0bd31b797034c6bb69905563401b25b9f240828b588d79cfba5bfcf2fca4d433",
+    "servicos.py": "31867c695af051628d649b9388bd3e48d31359f50d362c80c94687484f810b26",
+    "testar.py": "0f01d8509e3a6d50d2f21c52a34751c913bd9da60098f48eac5988cfed91f543",
+    "testar_imagem.py": "e34678be89c132a3bea5d6e84ac11dd03aedf9c44e6bb22a8573db6e6efd7e66",
+    "testar_servicos.py": "b17e7e87f9ecdc787f9bf915f573f02e110df1a6ac03ff8c7256c8961273cad9"
+  },
+  "bloqueios": {
+    "rede": "apk update falhou TLS nos repositórios oficiais Alpine; índices e pacotes não obtidos. Não contornada restrição de rede.",
+    "espaco_livre_bytes": 545513472,
+    "reserva_construcao_bytes": 6442450944,
+    "construtor": "Minirootfs não contém o conjunto de ferramentas, pacotes e chave local exigidos pelo mkimage."
+  },
+  "nao_comprovado": [
+    "ISO construída",
+    "Boot da nova imagem",
+    "Desktop, mouse, teclado ABNT2 e Terminal no guest",
+    "Operação com 512 MiB",
+    "Instalação de programa e persistência de arquivos/programas após reboot do sistema",
+    "Serviços de rede no boot Alpine, acesso externo LAN e recuperação após perda de rede",
+    "Integração e recuperação completa do MCP existente"
+  ],
+  "iso_nova": null,
+  "drive_upload_executado": false,
+  "versoes_antigas_preservadas": true,
+  "vps_alterada": false,
+  "commit_ou_push": false,
+  "novas_preparacoes": [
+    "saida-v1-rede/",
+    "preparacao-iso-v1-rede/"
+  ],
+  "nao_equivalencias": [
+    "Minirootfs não é ISO",
+    "Teste de processo não é reboot",
+    "Socket no host não é teste de rede no guest",
+    "48 testes não homologam sistema operacional"
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAN HTTPS somente leitura e FTP explícito com TLS obrigatório (FTPS).
 
-Executar como usuário minixp, nunca como root. Não é um desktop web nem MCP.
+Executar como usuário minialpine, nunca como root. Não é um desktop web nem MCP.
 A identidade destes serviços é independente do token do MCP existente.
 """
 import argparse
@@ -79,12 +79,12 @@ def prepare(base):
             pending.mkdir(mode=0o700, exist_ok=False)
             try:
                 subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:3072', '-sha256',
-                                '-nodes', '-days', '3650', '-subj', '/CN=minixp-nativo',
-                                '-addext', 'subjectAltName=DNS:minixp-nativo,DNS:localhost,IP:127.0.0.1',
+                                '-nodes', '-days', '3650', '-subj', '/CN=minialpine-nativo',
+                                '-addext', 'subjectAltName=DNS:minialpine-nativo,DNS:localhost,IP:127.0.0.1',
                                 '-keyout', str(pending / 'chave.pem'),
                                 '-out', str(pending / 'certificado.pem')],
                                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-                identity = {'usuario': 'minixp', 'senha': secrets.token_urlsafe(32)}
+                identity = {'usuario': 'minialpine', 'senha': secrets.token_urlsafe(32)}
                 (pending / 'acesso.json').write_text(json.dumps(identity) + '\n', encoding='utf-8')
                 for path in paths:
                     source = pending / path.name
@@ -101,7 +101,7 @@ def prepare(base):
         for path in paths:
             private_file(path)
         identity = json.loads(paths[0].read_text())
-        if identity.get('usuario') != 'minixp' or len(identity.get('senha', '')) < 32:
+        if identity.get('usuario') != 'minialpine' or len(identity.get('senha', '')) < 32:
             raise RuntimeError('Identidade local inválida; não substituir automaticamente.')
         # Confere se chave/certificado combinam sem desabilitar TLS.
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -151,7 +151,7 @@ def lan_handler(directory, identity):
     root = Path(directory)
 
     class LAN(http.server.BaseHTTPRequestHandler):
-        server_version = 'MiniXP-LAN'
+        server_version = 'MiniAlpine-LAN'
         sys_version = ''
 
         def log_message(self, *args):
@@ -168,7 +168,7 @@ def lan_handler(directory, identity):
             supplied = self.headers.get('Authorization', '').encode('utf-8')
             if len(supplied) > 512 or not hmac.compare_digest(supplied, expected):
                 self.send_response(401)
-                self.send_header('WWW-Authenticate', 'Basic realm="MiniXP LAN", charset="UTF-8"')
+                self.send_header('WWW-Authenticate', 'Basic realm="MiniAlpine LAN", charset="UTF-8"')
                 self.send_header('Content-Length', '0')
                 self.end_headers()
                 return
@@ -252,7 +252,7 @@ def create_servers(base, state, identity, context, host='0.0.0.0', lan_port=8443
         timeout = 60
         auth_failed_timeout = 2
         max_login_attempts = 3
-        banner = 'MiniXP FTPS; autentique com TLS.'
+        banner = 'MiniAlpine FTPS; autentique com TLS.'
 
         def on_connect(self):
             if not local_address(self.remote_ip):
@@ -277,13 +277,13 @@ def create_servers(base, state, identity, context, host='0.0.0.0', lan_port=8443
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('acao', choices=('preparar', 'executar', 'acesso'))
-    parser.add_argument('--base', type=Path, default=Path('/var/lib/minixp'))
+    parser.add_argument('--base', type=Path, default=Path('/var/lib/minialpine'))
     parser.add_argument('--host', default='0.0.0.0')
     parser.add_argument('--lan-port', type=int, default=8443)
     parser.add_argument('--ftp-port', type=int, default=2121)
     args = parser.parse_args()
     if os.getuid() == 0:
-        parser.exit(1, 'Recusado: execute como usuário minixp, nunca como root.\n')
+        parser.exit(1, 'Recusado: execute como usuário minialpine, nunca como root.\n')
     os.umask(0o077)
     base, state, identity, context = prepare(args.base)
     if args.acao == 'acesso':

@@ -1,0 +1,33 @@
+{
+  "nome": "MiniXP Nativo — preparação V1",
+  "base": "Alpine Linux instalado em disco gravável e persistente",
+  "arquitetura_alvo": "x86 (32 bits)",
+  "desktop": "IceWM nativo sobre Xorg",
+  "terminal": "Terminal (XTerm executando /bin/ash real)",
+  "pacotes": [
+    "xorg-server",
+    "xinit",
+    "xf86-input-libinput",
+    "xf86-video-vesa",
+    "mesa-dri-gallium",
+    "icewm",
+    "xterm",
+    "font-dejavu",
+    "setxkbmap",
+    "xkeyboard-config",
+    "dbus",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "python3",
+    "eudev",
+    "alpine-conf"
+  ],
+  "pastas": [
+    "/var/lib/minixp/LAN",
+    "/var/lib/minixp/FTP"
+  ],
+  "compartilhamentos_de_rede": "PENDENTES: pastas locais não implicam LAN/FTP online",
+  "boot_iso": "NÃO CONSTRUÍDO",
+  "hardware_mouse_teclado_video": "CONFIGURADO EM CÓDIGO, AINDA NÃO VALIDADO NO GUEST",
+  "persistencia_apos_reboot": "NÃO TESTADA; instalador recusa raiz temporária"
+}

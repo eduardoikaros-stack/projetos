@@ -20,7 +20,7 @@ Para a construção, a guarda reserva pelo menos **6 GiB de espaço de trabalho*
 
 Repositório `alpinelinux/aports`, referência `3.23-stable`, commit fixado em `FERRAMENTAS-OFICIAIS.json`. Os quatro scripts consultados são `mkimage.sh`, `mkimage-yaml.sh`, `mkimg.base.sh` e `mkimg.standard.sh`.
 
-As URLs e hashes estão no manifesto. Cópias oficiais verificadas estão em `ferramentas-oficiais/`, incluídas nesta preparação; não foram modificadas. Há também o cache original em `.cache/minixp-mkimage-oficial/`. O construtor verifica os hashes antes de usá-las e copia para um diretório novo, sem alterar o repositório original.
+As URLs e hashes estão no manifesto. Cópias oficiais verificadas estão em `ferramentas-oficiais/`, incluídas nesta preparação; não foram modificadas. Há também o cache original em `.cache/minialpine-mkimage-oficial/`. O construtor verifica os hashes antes de usá-las e copia para um diretório novo, sem alterar o repositório original.
 
 A série v3.23 é uma **referência técnica desta receita**, não uma declaração de que seja a versão mais recente ou adequada para distribuição em produção. Antes da primeira entrega final, verificar manutenção dos repositórios main/community, pacotes x86 e suporte à CPU alvo. Atualizar série e referências conjuntamente, sem misturar pacotes de séries diferentes.
 
@@ -28,15 +28,15 @@ A série v3.23 é uma **referência técnica desta receita**, não uma declaraç
 
 ```sh
 # Gerar em diretório novo; não instala nem constrói o sistema.
-python3 base-minixp-nativa-v1/imagem.py preparar CAMINHO-NOVO
+python3 base-minialpine-nativa-v1/imagem.py preparar CAMINHO-NOVO
 
 # Somente num ambiente construtor Alpine previamente preparado:
 # precisa das ferramentas oficiais, utilitários, chave de empacotamento e espaço.
-python3 base-minixp-nativa-v1/imagem.py construir \
+python3 base-minialpine-nativa-v1/imagem.py construir \
   CAMINHO-DA-PREPARACAO CAMINHO-DOS-SCRIPTS-OFICIAIS CAMINHO-NOVO-DE-SAIDA
 
 # Medir uma ISO realmente produzida:
-python3 base-minixp-nativa-v1/imagem.py medir CAMINHO-DA-IMAGEM.iso
+python3 base-minialpine-nativa-v1/imagem.py medir CAMINHO-DA-IMAGEM.iso
 ```
 
 Dependências do construtor incluem abuild/apk-tools, alpine-conf/update-kernel, fakeroot, syslinux, xorriso, squashfs-tools e o ambiente Python que executa o wrapper. O wrapper não instala ferramentas automaticamente nem formata discos.
@@ -62,7 +62,7 @@ Para aprovar a base final será necessário validar o caminho de instalação/ar
 
 ## Correção adicional da integração com mkimage
 
-O wrapper agora coloca `genapkovl-minixp.sh` no diretório de trabalho e passa seu **nome relativo** ao perfil. O mkimage oficial lê esse caminho para calcular o checksum e só depois procura/executa o gerador. Passar o caminho absoluto como antes era incompatível com essa busca.
+O wrapper agora coloca `genapkovl-minialpine.sh` no diretório de trabalho e passa seu **nome relativo** ao perfil. O mkimage oficial lê esse caminho para calcular o checksum e só depois procura/executa o gerador. Passar o caminho absoluto como antes era incompatível com essa busca.
 
 O novo teste executa `section_apkovl`/`build_apkovl` das cópias oficiais verificadas e compara o overlay resultante byte a byte. Só essa seção é ensaiada: não se afirma ter construído kernel, pacotes ou ISO. Também há recusa antecipada se faltar a chave pública do empacotador.
 

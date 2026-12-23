@@ -1,0 +1,31 @@
+{
+  "solicitacao": "Testar a base e salvar no Drive como Base V1 somente se funcionar bem",
+  "resultado": "BLOQUEADO_ANTES_DO_TESTE_DE_BOOT",
+  "testes_de_preparacao_executados": 34,
+  "falhas_nos_testes_de_preparacao": 0,
+  "imagem_bootavel_nova_encontrada": false,
+  "recursos": {
+    "disco_livre_aproximado_MiB": 520,
+    "reserva_de_trabalho_do_construtor_GiB": 6
+  },
+  "boot_desktop_mouse_teclado_terminal": "NAO_TESTADOS_NA_NOVA_BASE",
+  "persistencia_apos_reinicio": "NAO_TESTADA",
+  "servicos_LAN_FTP": "IMPLEMENTADOS_E_TESTADOS_POR_SOCKETS_NO_HOST; NAO_HOMOLOGADOS_NO_BOOT_ALPINE",
+  "drive": {
+    "conector": "HABILITADO",
+    "upload_executado": false,
+    "motivo": "A condição de funcionamento solicitada pelo usuário não foi comprovada. Não enviar scripts ou configuração como se fossem uma base pronta."
+  },
+  "alteracao_de_VPS": false,
+  "versoes_antigas_substituidas": false,
+  "testes_de_servicos_por_socket_no_host": 14,
+  "total_de_testes_automatizados": 48,
+  "falhas_nos_testes_de_servicos": 0,
+  "alpine_x86": "MINIROOTFS_OFICIAL_EXECUTADO_EM_ISOLAMENTO; NAO_E_BOOT",
+  "acesso_repositorios_alpine": "APK_UPDATE_FALHOU_TLS; SEM_INDICES_OU_PACOTES_GRAFICOS",
+  "tentativa_anterior_de_construcao_no_host": {
+    "codigo_saida": 1,
+    "mensagem": "Construção requer ambiente Alpine preparado; não instalar ferramentas neste host automaticamente."
+  },
+  "relatorio_atual": "CONTINUACAO-V1.json"
+}

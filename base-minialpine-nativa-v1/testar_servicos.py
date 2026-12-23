@@ -20,7 +20,7 @@ import servicos
 class Servicos(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory(prefix='minixp-servicos-')
+        cls.temp = tempfile.TemporaryDirectory(prefix='minialpine-servicos-')
         cls.base = Path(cls.temp.name) / 'dados'
         cls.process = None
         cls.start()
@@ -28,7 +28,7 @@ class Servicos(unittest.TestCase):
         cls.identity = json.loads((cls.state / 'acesso.json').read_text())
         cls.context = ssl.create_default_context(cafile=str(cls.state / 'certificado.pem'))
         cls.headers = {'Authorization': 'Basic ' + base64.b64encode(
-            ('minixp:' + cls.identity['senha']).encode()).decode()}
+            ('minialpine:' + cls.identity['senha']).encode()).decode()}
 
     @classmethod
     def start(cls):
@@ -126,17 +126,17 @@ class Servicos(unittest.TestCase):
         with ftplib.FTP() as ftp:
             ftp.connect('127.0.0.1', self.ports['ftps_porta'], timeout=8)
             with self.assertRaises(ftplib.error_perm):
-                ftp.login('minixp', self.identity['senha'])
+                ftp.login('minialpine', self.identity['senha'])
 
     def test_07_ftps_dados_sem_protecao_recusados(self):
         with ftplib.FTP_TLS(context=self.context) as ftp:
             ftp.connect('localhost', self.ports['ftps_porta'], timeout=8)
-            ftp.login('minixp', self.identity['senha'])
+            ftp.login('minialpine', self.identity['senha'])
             with self.assertRaises(ftplib.error_perm):
                 ftp.retrlines('LIST')
 
     def test_08_ftps_anonimo_e_senha_errada_recusados(self):
-        for user, password in (('anonymous', ''), ('minixp', 'errada')):
+        for user, password in (('anonymous', ''), ('minialpine', 'errada')):
             with ftplib.FTP_TLS(context=self.context) as ftp:
                 ftp.connect('localhost', self.ports['ftps_porta'], timeout=8)
                 with self.assertRaises(ftplib.error_perm):

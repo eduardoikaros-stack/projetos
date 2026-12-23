@@ -30,35 +30,35 @@ ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown
 ''',
-    'usr/share/minixp/menu-instalado': preparar.FILES['etc/icewm/menu'],
+    'usr/share/minialpine/menu-instalado': preparar.FILES['etc/icewm/menu'],
     # A live não oferece identidade persistente: não anunciar serviços online aqui.
-    'etc/icewm/menu': '''prog "Terminal" xterm /usr/local/bin/minixp-terminal
+    'etc/icewm/menu': '''prog "Terminal" xterm /usr/local/bin/minialpine-terminal
 separator
-prog "LAN — pasta local; live em RAM" folder /usr/local/bin/minixp-terminal lan
-prog "FTP — pasta local; live em RAM" folder /usr/local/bin/minixp-terminal ftp
+prog "LAN — pasta local; live em RAM" folder /usr/local/bin/minialpine-terminal lan
+prog "FTP — pasta local; live em RAM" folder /usr/local/bin/minialpine-terminal ftp
 ''',
-    'etc/hostname': 'minixp-nativo\n',
-    'etc/motd': '''MiniXP Nativo — candidata de teste, Alpine x86.
+    'etc/hostname': 'minialpine-nativo\n',
+    'etc/motd': '''MiniAlpine Nativo — candidata de teste, Alpine x86.
 SESSÃO LIVE EM RAM: documentos e pacotes podem desaparecer ao desligar.
-Para instalar: como root, minixp-instalar --apagar-e-instalar /dev/DISCO
+Para instalar: como root, minialpine-instalar --apagar-e-instalar /dev/DISCO
 ATENÇÃO: esse comando exige confirmação e APAGA TODO o disco escolhido.
 LAN e FTP são pastas locais nesta live; serviços exigem instalação persistente.
 ''',
     'etc/network/interfaces': 'auto lo\niface lo inet loopback\nauto eth0\niface eth0 inet dhcp\n',
-    'etc/init.d/minixp-identidade': '''#!/sbin/openrc-run
+    'etc/init.d/minialpine-identidade': '''#!/sbin/openrc-run
 description="Prepara somente o usuário local da candidata live"
 depend() {
     need localmount
-    before minixp-pastas lightdm
+    before minialpine-pastas lightdm
 }
 start() {
-    ebegin "Preparando usuário local minixp"
-    if ! id minixp >/dev/null 2>&1; then
-        adduser -D -u 1000 -s /bin/ash minixp || return 1
+    ebegin "Preparando usuário local minialpine"
+    if ! id minialpine >/dev/null 2>&1; then
+        adduser -D -u 1000 -s /bin/ash minialpine || return 1
     fi
-    [ "$(id -u minixp)" = 1000 ] || return 1
+    [ "$(id -u minialpine)" = 1000 ] || return 1
     if ! grep -q '^autologin:' /etc/group; then addgroup -S autologin || return 1; fi
-    if ! id -nG minixp | tr ' ' '\\n' | grep -qx autologin; then addgroup minixp autologin || return 1; fi
+    if ! id -nG minialpine | tr ' ' '\\n' | grep -qx autologin; then addgroup minialpine autologin || return 1; fi
     eend 0
 }
 ''',
@@ -70,7 +70,7 @@ xterm -T "Terminal" -e /bin/ash -lc 'cat /etc/motd; exec /bin/ash -l' &
 RUNLEVELS = {
     'sysinit': ('devfs', 'dmesg', 'udev', 'udev-trigger', 'hwdrivers', 'modloop'),
     'boot': ('hwclock', 'modules', 'sysctl', 'hostname', 'bootmisc', 'syslog', 'localmount', 'networking'),
-    'default': ('dbus', 'minixp-identidade', 'minixp-pastas', 'lightdm'),
+    'default': ('dbus', 'minialpine-identidade', 'minialpine-pastas', 'lightdm'),
     'shutdown': ('mount-ro', 'killprocs'),
 }
 
@@ -95,7 +95,7 @@ def overlay_bytes():
     with gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, filename='') as gz:
         with tarfile.open(fileobj=gz, mode='w', format=tarfile.USTAR_FORMAT) as tar:
             for name in sorted(files):
-                add_file(tar, name, files[name], name in preparar.EXECUTABLES or name in ('etc/init.d/minixp-identidade', 'etc/icewm/startup'))
+                add_file(tar, name, files[name], name in preparar.EXECUTABLES or name in ('etc/init.d/minialpine-identidade', 'etc/icewm/startup'))
             for level, services in sorted(RUNLEVELS.items()):
                 for service in services:
                     info = tarfile.TarInfo(f'etc/runlevels/{level}/{service}')
@@ -112,13 +112,13 @@ def overlay_bytes():
 def profile():
     packages = ' '.join(LIVE_PACKAGES)
     return '''# Perfil próprio; requer mkimg.base.sh e mkimg.standard.sh oficiais.
-profile_minixp() {
+profile_minialpine() {
     profile_standard
-    title="MiniXP Nativo — candidata de teste"
+    title="MiniAlpine Nativo — candidata de teste"
     desc="Alpine x86, IceWM e Terminal nativos. Sessão live em RAM."
-    profile_abbrev="minixp"
+    profile_abbrev="minialpine"
     arch="x86"
-    image_name="minixp-nativo"
+    image_name="minialpine-nativo"
     kernel_flavors="lts"
     kernel_cmdline="console=tty0 console=ttyS0,115200"
     kernel_addons=""
@@ -137,8 +137,8 @@ profile_minixp() {
             build_section kernel $ARCH $_f "$_id" $_pkgs
         done
     }
-    hostname="minixp-nativo"
-    apkovl="${MINIXP_APKOVL_SCRIPT:?defina MINIXP_APKOVL_SCRIPT}"
+    hostname="minialpine-nativo"
+    apkovl="${MINIALPINE_APKOVL_SCRIPT:?defina MINIALPINE_APKOVL_SCRIPT}"
 }
 '''
 
@@ -147,15 +147,15 @@ def generate(destination):
     destination = Path(destination).absolute()
     destination.mkdir(parents=True, exist_ok=False)
     data = overlay_bytes()
-    (destination / 'minixp-nativo.apkovl.tar.gz').write_bytes(data)
-    (destination / 'mkimg.minixp.sh').write_text(profile(), encoding='utf-8')
-    script = destination / 'genapkovl-minixp.sh'
+    (destination / 'minialpine-nativo.apkovl.tar.gz').write_bytes(data)
+    (destination / 'mkimg.minialpine.sh').write_text(profile(), encoding='utf-8')
+    script = destination / 'genapkovl-minialpine.sh'
     script.write_text('''#!/bin/sh
 set -eu
-[ "${1:-}" = minixp-nativo ] || { echo 'Hostname inesperado' >&2; exit 1; }
-[ -f "${MINIXP_APKOVL_ARCHIVE:?}" ] || exit 1
-[ ! -e minixp-nativo.apkovl.tar.gz ] || { echo 'Não sobrescrever apkovl existente' >&2; exit 1; }
-cp "$MINIXP_APKOVL_ARCHIVE" minixp-nativo.apkovl.tar.gz
+[ "${1:-}" = minialpine-nativo ] || { echo 'Hostname inesperado' >&2; exit 1; }
+[ -f "${MINIALPINE_APKOVL_ARCHIVE:?}" ] || exit 1
+[ ! -e minialpine-nativo.apkovl.tar.gz ] || { echo 'Não sobrescrever apkovl existente' >&2; exit 1; }
+cp "$MINIALPINE_APKOVL_ARCHIVE" minialpine-nativo.apkovl.tar.gz
 ''', encoding='utf-8')
     script.chmod(0o755)
     report = {'estado': 'ENTRADAS_DE_CONSTRUCAO_NAO_ISO', 'alpine_repositorio': ALPINE_BRANCH,
@@ -207,8 +207,8 @@ def stage_workspace(prepared, upstream, destination):
     scripts.mkdir()
     for name in ('mkimage.sh', 'mkimage-yaml.sh', 'mkimg.base.sh', 'mkimg.standard.sh'):
         shutil.copy2(upstream / name, scripts / name)
-    shutil.copy2(prepared / 'mkimg.minixp.sh', scripts / 'mkimg.minixp.sh')
-    helper = destination / 'genapkovl-minixp.sh'
+    shutil.copy2(prepared / 'mkimg.minialpine.sh', scripts / 'mkimg.minialpine.sh')
+    helper = destination / 'genapkovl-minialpine.sh'
     shutil.copy2(prepared / helper.name, helper)
     helper.chmod(0o755)
     return scripts
@@ -250,11 +250,11 @@ def build(prepared, upstream, destination):
         if not (upstream / name).is_file():
             raise FileNotFoundError('Falta ferramenta oficial: ' + name)
     verify_upstream(upstream)
-    for name in ('minixp-nativo.apkovl.tar.gz', 'mkimg.minixp.sh', 'genapkovl-minixp.sh', 'PREPARACAO.json'):
+    for name in ('minialpine-nativo.apkovl.tar.gz', 'mkimg.minialpine.sh', 'genapkovl-minialpine.sh', 'PREPARACAO.json'):
         if not (prepared / name).is_file():
             raise FileNotFoundError('Falta preparação: ' + name)
     info = json.loads((prepared / 'PREPARACAO.json').read_text())
-    if hashlib.sha256((prepared / 'minixp-nativo.apkovl.tar.gz').read_bytes()).hexdigest() != info['apkovl_sha256']:
+    if hashlib.sha256((prepared / 'minialpine-nativo.apkovl.tar.gz').read_bytes()).hexdigest() != info['apkovl_sha256']:
         raise RuntimeError('Overlay mudou desde a preparação; recusado.')
     if not os.environ.get('PACKAGER_PRIVKEY') or not Path(os.environ['PACKAGER_PRIVKEY']).is_file():
         raise RuntimeError('Falta chave de assinatura local do construtor. Não desativar verificação de pacotes.')
@@ -268,14 +268,14 @@ def build(prepared, upstream, destination):
     updater = limited_kernel_updater(shutil.which('update-kernel'), destination / 'ferramentas-firmware')
     env = dict(os.environ,
                PATH=str(updater.parent) + os.pathsep + os.environ.get('PATH', ''),
-               MINIXP_APKOVL_SCRIPT='genapkovl-minixp.sh',
-               MINIXP_APKOVL_ARCHIVE=str(prepared / 'minixp-nativo.apkovl.tar.gz'),
+               MINIALPINE_APKOVL_SCRIPT='genapkovl-minialpine.sh',
+               MINIALPINE_APKOVL_ARCHIVE=str(prepared / 'minialpine-nativo.apkovl.tar.gz'),
                SOURCE_DATE_EPOCH='0')
-    command = ['sh', str(scripts / 'mkimage.sh'), '--arch', 'x86', '--profile', 'minixp',
+    command = ['sh', str(scripts / 'mkimage.sh'), '--arch', 'x86', '--profile', 'minialpine',
                '--tag', 'v1-candidata', '--workdir', str(destination / 'trabalho'),
                '--outdir', str(destination / 'imagens'), '--checksum']
-    if os.environ.get('MINIXP_EXTRA_REPOSITORY'):
-        command += ['--repository', os.environ['MINIXP_EXTRA_REPOSITORY']]
+    if os.environ.get('MINIALPINE_EXTRA_REPOSITORY'):
+        command += ['--repository', os.environ['MINIALPINE_EXTRA_REPOSITORY']]
     command += ['--repository', f'https://dl-cdn.alpinelinux.org/alpine/{ALPINE_BRANCH}/main',
                '--repository', f'https://dl-cdn.alpinelinux.org/alpine/{ALPINE_BRANCH}/community']
     # Nenhum valor secreto entra no log, nem se copia a chave para o artefato.

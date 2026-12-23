@@ -110,14 +110,14 @@ def main():
         parser.exit(1, 'Identificador de execução inválido.\n')
     repository = os.environ['GITHUB_REPOSITORY']
     branch = os.environ['GITHUB_REF_NAME']
-    relative = 'base-minixp-nativa-v1/ci/entregas/drive-' + run + '.cms'
+    relative = 'base-minialpine-nativa-v1/ci/entregas/drive-' + run + '.cms'
     endpoint = ('https://api.github.com/repos/' + repository + '/contents/' + relative +
                 '?ref=' + urllib.parse.quote(branch, safe=''))
-    with tempfile.TemporaryDirectory(prefix='minixp-canal-privado-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='minialpine-canal-privado-') as temporary:
         temp = Path(temporary)
         key, certificate = temp / 'chave.pem', temp / 'certificado.pem'
         subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-days', '1',
-                        '-subj', '/CN=MiniXP-entrega-' + run, '-keyout', str(key), '-out', str(certificate)],
+                        '-subj', '/CN=MiniAlpine-entrega-' + run, '-keyout', str(key), '-out', str(certificate)],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         key.chmod(0o600)
         channel = check_report(repository, {

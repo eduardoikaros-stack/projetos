@@ -33,8 +33,8 @@ class InstaladorDisco(unittest.TestCase):
             self.assertLess(self.text.index(guard), install)
         self.assertIn('ERASE_DISKS="$disco"', self.text)
         self.assertNotIn('dd if=', self.text)
-        self.assertEqual(preparar.FILES['usr/local/bin/minixp-instalar'], self.text)
-        self.assertIn('usr/local/bin/minixp-instalar', preparar.EXECUTABLES)
+        self.assertEqual(preparar.FILES['usr/local/bin/minialpine-instalar'], self.text)
+        self.assertIn('usr/local/bin/minialpine-instalar', preparar.EXECUTABLES)
 
 
 if __name__ == '__main__':

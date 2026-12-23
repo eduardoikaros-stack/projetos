@@ -11,19 +11,19 @@
 
 ## LAN/FTP implementados
 
-- **LAN:** HTTPS na porta 8443, leitura autenticada de `/var/lib/minixp/LAN`. Não é Samba/SMB, não aparece automaticamente como unidade de rede Windows e não permite upload HTTP.
-- **FTP:** FTPS explícito na porta 2121, com TLS obrigatório no login e nos dados; permite upload/download em `/var/lib/minixp/FTP`. Portas passivas 30000–30009. FTP sem TLS e acesso anônimo são recusados.
+- **LAN:** HTTPS na porta 8443, leitura autenticada de `/var/lib/minialpine/LAN`. Não é Samba/SMB, não aparece automaticamente como unidade de rede Windows e não permite upload HTTP.
+- **FTP:** FTPS explícito na porta 2121, com TLS obrigatório no login e nos dados; permite upload/download em `/var/lib/minialpine/FTP`. Portas passivas 30000–30009. FTP sem TLS e acesso anônimo são recusados.
 - Aceitam somente conexões IPv4 de loopback, RFC1918 ou link-local. A máquina pode ficar sem rede no boot: o serviço escuta em todas as interfaces IPv4, sem gravar um IP DHCP fixo. A recuperação após queda real de rede ainda não foi ensaiada.
-- Usuário de rede `minixp`, senha aleatória e certificado próprio gerados na primeira execução. Não há senha fixa, publicada ou incluída no overlay. Os serviços rodam sem root.
-- A identidade fica em `/var/lib/minixp/.servicos`, diretório 0700 e arquivos 0600. Reiniciar o processo não troca senha, chave nem certificado. Uma identidade parcial provoca erro e exige restauração: não ocorre rotação automática.
-- O comando local **`minixp-rede`**, também no menu “Acesso LAN/FTP”, mostra senha e impressão SHA-256 do certificado. Só deve ser consultado no perfil local autorizado. A senha não é escrita no log de inicialização.
-- O certificado é autoassinado. Confira a impressão digital por canal confiável e configure a confiança no cliente; o certificado inclui `minixp-nativo`, `localhost` e `127.0.0.1`, não futuros IPs DHCP. Acesso pelo IP pode exigir configuração de nome/confiança no cliente. Não desative indiscriminadamente a validação de TLS e não exponha estas portas à Internet.
+- Usuário de rede `minialpine`, senha aleatória e certificado próprio gerados na primeira execução. Não há senha fixa, publicada ou incluída no overlay. Os serviços rodam sem root.
+- A identidade fica em `/var/lib/minialpine/.servicos`, diretório 0700 e arquivos 0600. Reiniciar o processo não troca senha, chave nem certificado. Uma identidade parcial provoca erro e exige restauração: não ocorre rotação automática.
+- O comando local **`minialpine-rede`**, também no menu “Acesso LAN/FTP”, mostra senha e impressão SHA-256 do certificado. Só deve ser consultado no perfil local autorizado. A senha não é escrita no log de inicialização.
+- O certificado é autoassinado. Confira a impressão digital por canal confiável e configure a confiança no cliente; o certificado inclui `minialpine-nativo`, `localhost` e `127.0.0.1`, não futuros IPs DHCP. Acesso pelo IP pode exigir configuração de nome/confiança no cliente. Não desative indiscriminadamente a validação de TLS e não exponha estas portas à Internet.
 - Os diretórios de LAN e FTP são separados do diretório privado. HTTPS recusa arquivos ocultos, travessia e symlinks. FTPS usa o confinamento de diretório do pyftpdlib, também ensaiado contra escape por symlink.
 - Isso **não altera, recria nem integra o MCP existente**. O token do MCP não é usado como senha de compartilhamento.
 
 ## Inicialização na instalação persistente
 
-O gerador `preparar.py` agora inclui o serviço OpenRC `minixp-rede`, dependente das pastas, e os pacotes Alpine `py3-pyftpdlib` e `openssl`. A conta dona das pastas é `minixp`, sem tornar os diretórios graváveis por todos. O serviço é adicionado ao runlevel `default` pelo instalador. Seu supervisor foi configurado para reiniciar o processo em caso de falha.
+O gerador `preparar.py` agora inclui o serviço OpenRC `minialpine-rede`, dependente das pastas, e os pacotes Alpine `py3-pyftpdlib` e `openssl`. A conta dona das pastas é `minialpine`, sem tornar os diretórios graváveis por todos. O serviço é adicionado ao runlevel `default` pelo instalador. Seu supervisor foi configurado para reiniciar o processo em caso de falha.
 
 O serviço verifica o tipo de armazenamento e se está gravável; **recusa uma live em RAM**, inclusive se o diretório dos documentos estiver em montagem temporária separada. Assim não apresenta uma identidade descartável como persistente.
 
@@ -38,10 +38,10 @@ Os testes abrem processos e sockets reais, com certificado verificado pelo clien
 Para reproduzir no host de testes, sem instalar dependências globalmente:
 
 ```sh
-python3 -m pip install --target .cache/minixp-testes-servicos \
+python3 -m pip install --target .cache/minialpine-testes-servicos \
   'pyftpdlib==1.5.10' 'pyOpenSSL==25.3.0'
-PYTHONPATH="$PWD/.cache/minixp-testes-servicos" \
-  python3 base-minixp-nativa-v1/testar_servicos.py
+PYTHONPATH="$PWD/.cache/minialpine-testes-servicos" \
+  python3 base-minialpine-nativa-v1/testar_servicos.py
 ```
 
 Os testes usam uma pasta temporária e encerram os processos. Não deixam um compartilhamento ativo nem incluem credenciais nos relatórios. A versão `1.5.10` do pyftpdlib corresponde ao APKBUILD oficial consultado no commit Alpine registrado em `FERRAMENTAS-OFICIAIS.json`; instalação e compatibilidade dos pacotes no guest continuam pendentes.

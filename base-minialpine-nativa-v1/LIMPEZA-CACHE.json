@@ -1,0 +1,50 @@
+{
+  "livre_antes_bytes": 35536896,
+  "arquivos": [
+    {
+      "path": "/home/user/projetos/computador-deep-freeze/.cache/opera-1797292736308068245/prefix/drive_c/users/wine/AppData/Roaming/Opera Software/Opera Stable/Crash Reports/reports/d060e006-f07f-4b14-8cb8-566e24888934.dmp",
+      "bytes": 10886672,
+      "sha256": "b70e8e75be225527c9b913bcebefd3a525976305b269a9c7671d1b1f70ddcad2",
+      "motivo": "dump binário de falha de ensaio antigo",
+      "removido": true
+    },
+    {
+      "path": "/home/user/projetos/computador-deep-freeze/.cache/opera-1797292736308068245/prefix/drive_c/users/wine/AppData/Roaming/Opera Software/Opera Stable/Crash Reports/reports/eb71454a-1e3b-4ab4-89d3-93d28386afd7.dmp",
+      "bytes": 10891344,
+      "sha256": "7be9b9f8a5047fb67f6509867bcfb38836d1a7ef4143bce1149cb3998a05c765",
+      "motivo": "dump binário de falha de ensaio antigo",
+      "removido": true
+    },
+    {
+      "path": "/home/user/projetos/computador-deep-freeze/.cache/opera-1797292955808535052/prefix/drive_c/users/wine/AppData/Roaming/Opera Software/Opera Stable/Crash Reports/reports/2b8581e1-0af5-4ad1-9a35-9e963a2a4647.dmp",
+      "bytes": 10854592,
+      "sha256": "53574ce6cdfd1fdcf0f94e47af2e9c1ec9888e87338b2fcfa811ab0c6367fa11",
+      "motivo": "dump binário de falha de ensaio antigo",
+      "removido": true
+    },
+    {
+      "path": "/home/user/projetos/computador-deep-freeze/.cache/opera-1797292955808535052/prefix/drive_c/users/wine/AppData/Roaming/Opera Software/Opera Stable/Crash Reports/reports/6180a26b-a9e9-4856-9786-794490b33598.dmp",
+      "bytes": 10862352,
+      "sha256": "9754461eb311380dfc52ffe10b396d70257f25093d48153dfdf07f2c08520a7e",
+      "motivo": "dump binário de falha de ensaio antigo",
+      "removido": true
+    },
+    {
+      "path": "/home/user/projetos/computador-deep-freeze/.cache/opera-1797292955808535052/prefix/drive_c/OperaDiagnostico/Crash Reports/reports/ff47a995-8a5a-4e01-b84d-75446ef7bd55.dmp",
+      "bytes": 454218748,
+      "sha256": "f4b995bb29484a03a989809fc850801b88afd922cb566c721cd454c3d5e9c94e",
+      "motivo": "dump binário de falha de ensaio antigo",
+      "removido": true
+    },
+    {
+      "path": "/tmp/x/opencv_python_headless-4.10.0.84-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "bytes": 49858781,
+      "sha256": "377d08a7e48a1405b5e84afcbe4798464ce7ee17081c1c23619c8b398ff18295",
+      "motivo": "cópia duplicada; original idêntico preservado em /tmp/whl",
+      "removido": true
+    }
+  ],
+  "preservado_pacote": "/tmp/whl/opencv_python_headless-4.10.0.84-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "livre_depois_bytes": 583122944,
+  "espaco_liberado_bytes": 547586048
+}

@@ -1,4 +1,4 @@
-# MiniXP Nativo — base V1 em homologação
+# MiniAlpine Nativo — base V1 em homologação
 
 **Ainda não aprovada para entrega como “Base V1”.** Existe uma ISO Alpine x86 realmente construída no GitHub Actions. Construção e testes de código não equivalem a homologação completa do sistema.
 
@@ -9,7 +9,7 @@ Na execução [51187925457](https://github.com/eduardoikaros-stack/projetos/acti
 - ISO: **158.334.976 bytes / 158,33 MB decimais / 151,0 MiB**, dentro da meta de 230.000.000 bytes.
 - SHA-256: `04be0b9f811a643a3a753ccbf1b9b5e83a87869b223fa6696e1a28af73278227`.
 - Boot real em QEMU, CPU Atom N270 emulada, **512 MiB**, BIOS legado, Alpine **x86/32 bits**.
-- Xorg/IceWM como usuário `minixp`, não-root; XTerm nativo; layout brasileiro ABNT2; digitação de **ç** por scancode PS/2 até um arquivo pelo Terminal.
+- Xorg/IceWM como usuário `minialpine`, não-root; XTerm nativo; layout brasileiro ABNT2; digitação de **ç** por scancode PS/2 até um arquivo pelo Terminal.
 - LLVM deixou de ser necessário no sistema live. A instalação de ferramentas de ensaio via APK passou sem aquele erro de espaço em RAM.
 - **Falha no teste de arraste por mouse USB/QMP.** Instalação em disco, serviços no guest e persistência após reiniciar ainda não foram aprovados nessa execução.
 
@@ -29,7 +29,7 @@ A mídia live é **RAM-only**: arquivos e programas nela podem desaparecer ao de
 
 1. Fazer backup e conferir SHA-256 da ISO.
 2. Iniciar por BIOS legado. UEFI/Secure Boot não estão homologados.
-3. A sessão local entra como `minixp`, sem privilégios administrativos. Há entrada **Terminal** no menu e na barra.
+3. A sessão local entra como `minialpine`, sem privilégios administrativos. Há entrada **Terminal** no menu e na barra.
 4. No Terminal: `id`, `uname -m`, `cat /etc/alpine-release`, `free -m` executam comandos reais.
 5. Na candidata live, a conta administrativa `root` ainda não tem senha; não há SSH habilitado. Essa mídia é para ensaio local confiável, não ambiente multiusuário protegido. A instalação exige definir senha de root antes de prosseguir.
 
@@ -38,7 +38,7 @@ A mídia live é **RAM-only**: arquivos e programas nela podem desaparecer ao de
 **Este procedimento APAGA TODO o disco, incluindo sistemas e documentos.** Não executar no computador de trabalho sem backup. Na live, entrar como administrador com `su -` e identificar o disco inteiro correto. Exemplo para um disco de ensaio `/dev/sda`:
 
 ```sh
-minixp-instalar --apagar-e-instalar /dev/sda
+minialpine-instalar --apagar-e-instalar /dev/sda
 ```
 
 Exige a confirmação literal `APAGAR /dev/sda`, disco inteiro gravável de pelo menos 4 GiB, BIOS/x86, raiz live em RAM e alvo sem partições montadas ou swap em uso. Usa `setup-disk` oficial, ext4, syslinux e swap de 256 MiB. A confirmação não é autorização para usar esse exemplo no disco real do usuário.
@@ -47,10 +47,10 @@ A mensagem de conclusão do instalador não prova boot: desligar, remover a ISO,
 
 ### LAN e FTP na instalação persistente
 
-- `/var/lib/minixp/LAN`: HTTPS autenticado, somente leitura, porta **8443**.
-- `/var/lib/minixp/FTP`: FTPS explícito com autenticação/TLS obrigatórios, porta **2121**, passivas **30000–30009**.
+- `/var/lib/minialpine/LAN`: HTTPS autenticado, somente leitura, porta **8443**.
+- `/var/lib/minialpine/FTP`: FTPS explícito com autenticação/TLS obrigatórios, porta **2121**, passivas **30000–30009**.
 - Atalhos locais no perfil; dados no disco instalado. Não é SMB/Samba nem FTP sem criptografia.
-- `minixp-rede`, executado no perfil local, mostra o acesso. Não publicar sua saída: contém a senha local.
+- `minialpine-rede`, executado no perfil local, mostra o acesso. Não publicar sua saída: contém a senha local.
 - Serviço sem root, supervisionado por OpenRC. A identidade é criada localmente no armazenamento persistente; não vem com senha fixa na ISO.
 - Certificado próprio: confiar explicitamente no certificado e usar nome compatível com seu SAN. Não desabilitar a verificação TLS.
 - Na live, LAN/FTP são somente pastas locais; esses serviços não são ativados para criar identidade descartável.
@@ -69,7 +69,7 @@ O usuário autorizou publicar **somente os arquivos necessários desta base/work
 Para testar o código localmente, instalar as dependências de teste em ambiente isolado e executar:
 
 ```sh
-python3 -m unittest discover -s base-minixp-nativa-v1 -p 'testar*.py' -v
+python3 -m unittest discover -s base-minialpine-nativa-v1 -p 'testar*.py' -v
 ```
 
 `preparar.py --gerar DIRETORIO_NOVO` e `imagem.py preparar DIRETORIO_NOVO` geram **configurações**, não uma ISO. As pastas `saida-v1*` e `preparacao-iso-v1*` antigas são preservadas e não devem ser confundidas com a imagem construída no CI. Consulte `CONSTRUCAO-ISO.md`.

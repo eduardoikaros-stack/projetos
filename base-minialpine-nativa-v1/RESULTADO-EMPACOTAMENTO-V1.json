@@ -1,0 +1,22 @@
+{
+  "etapa": "PREPARACAO_DE_ISO_NAO_CONSTRUIDA",
+  "testes": 32,
+  "falhas": 0,
+  "erros": 0,
+  "meta_ISO_bytes": 230000000,
+  "tamanho_ISO_real_bytes": null,
+  "assinatura_modloop_habilitada": true,
+  "perfil_carregado_com_funcoes_oficiais": true,
+  "ferramentas_oficiais_hashes_conferidos": true,
+  "construcao": "RECUSADA: host não é construtor Alpine preparado",
+  "boot_hardware_persistencia": "NÃO TESTADOS",
+  "compartilhamentos_LAN_FTP_online": false,
+  "preparacao": "preparacao-iso-v1",
+  "fontes_sha256": {
+    "imagem.py": "90d2b28aa17049841331506d0eb54cb8a63177db52d6edcc6f8041ac9593f9aa",
+    "testar_imagem.py": "afe4af2ef618a32987e675400b79334b9f03b125acc14f12b5c0ef44a50e2a9b",
+    "preparar.py": "e0b9858fcc37c552e7fb392c6fa267566b24897f941766544ed8b1ad5438dedd",
+    "FERRAMENTAS-OFICIAIS.json": "19daa55f1dd28a6dfce42117f7a30206ec79963acc19e0a40378de980ef9417d",
+    "CONSTRUCAO-ISO.md": "1ad0ca39201438fc6f58aa9c0d0483d35e5e37211ff8094fda71d2eb00138bff"
+  }
+}

@@ -165,7 +165,7 @@ def gui(vm, prefix):
     deadline = time.monotonic() + 240
     while True:
         try:
-            vm.cmd('pgrep -u minixp -x icewm >/dev/null && test -S /tmp/.X11-unix/X0')
+            vm.cmd('pgrep -u minialpine -x icewm >/dev/null && test -S /tmp/.X11-unix/X0')
             break
         except RuntimeError:
             if time.monotonic() > deadline:
@@ -181,7 +181,7 @@ def gui(vm, prefix):
                             'ls -la /var/log/lightdm/ 2>&1 || true',
                             'rc-service dbus status || true',
                             'cat /etc/inittab 2>&1 | grep -v "^#" | head -30',
-                            'cat /etc/lightdm/lightdm.conf.d/50-minixp.conf 2>&1 || true',
+                            'cat /etc/lightdm/lightdm.conf.d/50-minialpine.conf 2>&1 || true',
                             'ls -la /usr/share/xsessions/ 2>&1 || true',
                             'ls -la /tmp/.X11-unix/ 2>&1 || true',
                             'rc-service lightdm log 2>&1 | tail -40 || true',
@@ -197,32 +197,32 @@ def gui(vm, prefix):
     vm.cmd('! apk info -e llvm21-libs')
     vm.cmd('apk add --no-cache xdotool xprop --repository https://dl-cdn.alpinelinux.org/alpine/v3.23/main '
            '--repository https://dl-cdn.alpinelinux.org/alpine/v3.23/community', timeout=240)
-    env = vm.cmd("p=$(pgrep -u minixp -x icewm | head -1); tr '\\0' '\\n' </proc/$p/environ | grep -E '^(DISPLAY|XAUTHORITY)='")
+    env = vm.cmd("p=$(pgrep -u minialpine -x icewm | head -1); tr '\\0' '\\n' </proc/$p/environ | grep -E '^(DISPLAY|XAUTHORITY)='")
     values = dict(line.strip().split('=', 1) for line in env.splitlines() if line.startswith(('DISPLAY=', 'XAUTHORITY=')))
     display = values.get('DISPLAY', ':0')
-    authority = values.get('XAUTHORITY', '/home/minixp/.Xauthority')
+    authority = values.get('XAUTHORITY', '/home/minialpine/.Xauthority')
 
     def x(command):
         script = 'export DISPLAY=' + shlex.quote(display) + ' XAUTHORITY=' + shlex.quote(authority) + '; ' + command
-        return vm.cmd('su minixp -s /bin/sh -c ' + shlex.quote(script))
+        return vm.cmd('su minialpine -s /bin/sh -c ' + shlex.quote(script))
 
     layout = x('setxkbmap -query')
     if not re.search(r'layout:\s+br', layout) or not re.search(r'model:\s+abnt2', layout):
         raise AssertionError('Layout ABNT2 não aplicado: ' + layout)
-    x('nohup xterm -T Terminal -geometry 80x20+80+100 -e /bin/ash >/tmp/minixp-terminal-teste.log 2>&1 </dev/null &')
+    x('nohup xterm -T Terminal -geometry 80x20+80+100 -e /bin/ash >/tmp/minialpine-terminal-teste.log 2>&1 </dev/null &')
     time.sleep(3)
     wid = re.findall(r'(?m)^\d+\r?$', x("xdotool search --onlyvisible --class XTerm | tail -1"))[-1].strip()
     x('xdotool windowactivate --sync ' + wid)
     # Digitação pelo XTest; o ç é produzido pelo scancode PS/2 real abaixo.
     before = "printf '"
-    after = "' > /home/minixp/teclado-prova.txt"
+    after = "' > /home/minialpine/teclado-prova.txt"
     x('xdotool type --clearmodifiers --delay 30 -- ' + shlex.quote(before))
     vm.q('send-key', {'keys': [{'type': 'qcode', 'data': 'semicolon'}], 'hold-time': 100})
     time.sleep(0.3)
     x('xdotool type --clearmodifiers --delay 30 -- ' + shlex.quote(after))
     vm.q('send-key', {'keys': [{'type': 'qcode', 'data': 'ret'}], 'hold-time': 100})
     time.sleep(1)
-    vm.cmd("test \"$(cat /home/minixp/teclado-prova.txt)\" = 'ç'")
+    vm.cmd("test \"$(cat /home/minialpine/teclado-prova.txt)\" = 'ç'")
     dimensions = [int(n) for n in re.findall(r'\d+', x('xdotool getdisplaygeometry').splitlines()[-1])]
     width, height = dimensions[:2]
 
@@ -293,8 +293,8 @@ def gui(vm, prefix):
 def network(vm, directory):
     # Garante a identidade/certificado (cria na primeira execução) e reinicia o
     # serviço para o executar rodar com a identidade já presente e servir.
-    vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'", timeout=90)
-    vm.cmd('rc-service minixp-rede restart', timeout=60)
+    vm.cmd("su minialpine -s /bin/sh -c 'python3 /usr/local/lib/minialpine/servicos.py acesso'", timeout=90)
+    vm.cmd('rc-service minialpine-rede restart', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     portas = ''
     for _ in range(40):
@@ -303,18 +303,18 @@ def network(vm, directory):
             break
         time.sleep(1)
     if '8443' not in portas or '2121' not in portas:
-        raise RuntimeError('Serviço minixp-rede não abriu as portas 8443/2121:\n' + portas)
-    text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
+        raise RuntimeError('Serviço minialpine-rede não abriu as portas 8443/2121:\n' + portas)
+    text = vm.cmd('cat /var/lib/minialpine/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
-    certificate = vm.cmd('cat /var/lib/minixp/.servicos/certificado.pem')
+    certificate = vm.cmd('cat /var/lib/minialpine/.servicos/certificado.pem')
     certificate = re.search(r'-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----', certificate, re.S).group()
     ca = directory / 'certificado-publico-ensaio.pem'
     ca.write_text(certificate + '\n')
     context = ssl.create_default_context(cafile=str(ca))
     token = base64.b64encode((identity['usuario'] + ':' + identity['senha']).encode()).decode()
     vm.redactions.append(token)
-    vm.cmd("su minixp -s /bin/sh -c \"printf 'LAN persistente\\n' > /var/lib/minixp/LAN/prova.txt\"")
+    vm.cmd("su minialpine -s /bin/sh -c \"printf 'LAN persistente\\n' > /var/lib/minialpine/LAN/prova.txt\"")
     con = http.client.HTTPSConnection('127.0.0.1', 28443, context=context, timeout=15)
     con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})
     response = con.getresponse()
@@ -348,19 +348,19 @@ def main():
         vm.start(live=True)
         result['live'] = gui(vm, '01-live')
         vm.cmd('echo ' + shlex.quote('root:' + vm.password) + ' | chpasswd')
-        vm.cmd("printf 'APAGAR /dev/sda\\n' | minixp-instalar --apagar-e-instalar /dev/sda", timeout=900)
+        vm.cmd("printf 'APAGAR /dev/sda\\n' | minialpine-instalar --apagar-e-instalar /dev/sda", timeout=900)
         vm.stop(graceful=True)
         vm.start(live=False)
         result['instalado'] = gui(vm, '02-instalado')
         vm.cmd('apk add --no-cache tree', timeout=240)
-        vm.cmd("su minixp -s /bin/sh -c \"printf 'documento persistente\\n' > /home/minixp/documento-prova.txt\"")
+        vm.cmd("su minialpine -s /bin/sh -c \"printf 'documento persistente\\n' > /home/minialpine/documento-prova.txt\"")
         result['rede_antes'] = network(vm, args.saida)
         vm.stop(graceful=True)
         vm.start(live=False)
         result['apos_desligar_e_iniciar_sem_iso'] = gui(vm, '03-reinicio')
-        vm.cmd("test \"$(cat /home/minixp/documento-prova.txt)\" = 'documento persistente'; tree --version; apk info -e tree")
-        assert vm.cmd('sha256sum /var/lib/minixp/FTP/enviado-pelo-host.txt').split()[0] == result['rede_antes']['ftps_arquivo_sha256']
-        vm.cmd("test \"$(cat /var/lib/minixp/LAN/prova.txt)\" = 'LAN persistente'")
+        vm.cmd("test \"$(cat /home/minialpine/documento-prova.txt)\" = 'documento persistente'; tree --version; apk info -e tree")
+        assert vm.cmd('sha256sum /var/lib/minialpine/FTP/enviado-pelo-host.txt').split()[0] == result['rede_antes']['ftps_arquivo_sha256']
+        vm.cmd("test \"$(cat /var/lib/minialpine/LAN/prova.txt)\" = 'LAN persistente'")
         result['rede_depois'] = network(vm, args.saida)
         assert result['rede_antes']['identidade_sha256'] == result['rede_depois']['identidade_sha256']
         assert result['rede_antes']['certificado_sha256'] == result['rede_depois']['certificado_sha256']
