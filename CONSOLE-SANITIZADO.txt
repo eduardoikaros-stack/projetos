@@ -1,0 +1,250 @@
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+Password: [REDACTED]
+
+MiniXP Nativo — Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autentica��ão.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_c37cc7c144ddebec__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_c37cc7c144ddebec_%s__\n' "$__rc"
+
+__INICIO_c37cc7c144ddebec__
+
+__FIM_c37cc7c144ddebec_0__
+
+__INICIO_6e57ac5013b90f45__
+
+__FIM_6e57ac5013b90f45_0__
+
+__INICIO_3ca1f3efa863a6f5__
+
+__FIM_3ca1f3efa863a6f5_1__
+
+__INICIO_b933fe57e77802c4__
+
+__FIM_b933fe57e77802c4_0__
+
+__INICIO_09a007917d2f01d0__
+
+__FIM_09a007917d2f01d0_0__
+
+__INICIO_7adf218c67e5a55e__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_7adf218c67e5a55e_0__
+
+__INICIO_1a3976fee5bed071__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_1a3976fee5bed071_0__
+
+__INICIO_099875227cc0d828__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_099875227cc0d828_0__
+
+__INICIO_85494fb09533bd5c__
+
+__FIM_85494fb09533bd5c_0__
+
+__INICIO_a683e09a12c03633__
+4194316
+
+__FIM_a683e09a12c03633_0__
+
+__INICIO_565c7026124797a9__
+
+__FIM_565c7026124797a9_0__
+
+__INICIO_cff0ff1fecdf5522__
+
+__FIM_cff0ff1fecdf5522_0__
+
+__INICIO_f70978e109b3be73__
+
+__FIM_f70978e109b3be73_0__
+
+__INICIO_58fbec3e290debec__
+
+__FIM_58fbec3e290debec_0__
+
+__INICIO_be09c8141b28e14b__
+1280 800
+
+__FIM_be09c8141b28e14b_0__
+
+__INICIO_bb4a28d0c85f9393__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_bb4a28d0c85f9393_0__
+
+__INICIO_da281c746f3be8ba__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_da281c746f3be8ba_0__
+
+__INICIO_dd98672812194ec2__
+
+__FIM_dd98672812194ec2_0__
+
+__INICIO_f8d1dc3a5be73488__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_f8d1dc3a5be73488_0__
+
+__INICIO_5a6167d6f833a539__
+
+__FIM_5a6167d6f833a539_0__
+
+__INICIO_9780626dd5a437e2__
+
+__FIM_9780626dd5a437e2_0__
+
+__INICIO_7fd267dab5a2e65b__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_7fd267dab5a2e65b_0__
+
+__INICIO_1f89c2c881a2f40e__
+
+__FIM_1f89c2c881a2f40e_0__
+
+__INICIO_f57f11a317c9f860__
+              total        used        free      shared  buff/cache   available
+Mem:            485          40         358           8          87         424
+Swap:           256           0         256
+
+__FIM_f57f11a317c9f860_0__
+
+__INICIO_76e8ed66b0ba391a__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% ██████���████��██                              8[0K7100% ███���██���█��██��█████��██���██���████████��█████��███���█8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_76e8ed66b0ba391a_0__
+
+__INICIO_e938ca17ccb87738__
+
+__FIM_e938ca17ccb87738_0__
+
+__INICIO_5c8fa71a4d637ccb__
+ [1m[32m*[m status: started[K
+
+__FIM_5c8fa71a4d637ccb_0__
+
+__INICIO_e45f2b3467ade5cb__
+ [1m[33m*[m WARNING: minixp-rede has already been started[K
+
+__FIM_e45f2b3467ade5cb_0__
+
+__INICIO_81a93d086dd31e7a__
+
+__FIM_81a93d086dd31e7a_0__
+>> diag: ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true
+
+__INICIO_b53d978e85e4aa73__
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2305 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_b53d978e85e4aa73_0__
+>> diag: pgrep -af servicos.py || true
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2305 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_5d0b3c180913c69b__
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+
+__FIM_5d0b3c180913c69b_0__
+>> diag: tail -40 /var/log/minixp-rede-erros.log 2>&1 || true
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+__INICIO_d561ad8b3dec7fa6__
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+
+__FIM_d561ad8b3dec7fa6_0__
+>> diag: tail -40 /var/log/minixp-rede.log 2>&1 || true
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+__INICIO_0da4567ee266212f__
+ls: /var/lib/minixp/.servicos: No such file or directory
+
+__FIM_0da4567ee266212f_0__
+>> diag: ls -la /var/lib/minixp/.servicos 2>&1 || true
+ls: /var/lib/minixp/.servicos: No such file or directory
+__INICIO_da2f9a56fd849dfc__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 49f7a318b2c22adcef9503fdc4aeb712d46b59c25b2e8afce759e878e3a167d7
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+
+__FIM_da2f9a56fd849dfc_0__
+>> diag servicos.py acesso:
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 49f7a318b2c22adcef9503fdc4aeb712d46b59c25b2e8afce759e878e3a167d7
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+__INICIO_49e3af2d543787f0__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_49e3af2d543787f0_0__
+
+__INICIO_3521f9895d675b7e__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUBleetnjd2DMvUbgtKrBXczS931IwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwNTIxMzlaFw0z
+NjEyMjAwNTIxNDBaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQC6uwN5iR9+1pl53RMbbtgv3LtDbk0CI+XR
+0iiSchpifX0LEW/lhlApcTA8QkaoFG6dJhvdZs4LT3QNoENMjfITUM8q1WJ0zGPD
+GC3jyiXqKnsBqrvuDgevMwnWlR+hXH51LdRA+xdnBwaUluKCRnT+6nm0KFi1P1wF
+/rNGUn8fp0PBfgjpd1PXitwAVic2JyBayRqdyLGCK/55qNJZBRj3UTb9BsdbEOku
+tbJ9qm78pVCJv39osmcLXBz8jBxYb+qiwwnnVPy/7HbsFELqC70lVvx1fqXWk4HR
+K9wYI/sMyaLKTn9Z2F15Q7RNSrHoZiABVmqb2axtZEwQPMHYFhMRQHewfn1cOHuT
+uGb7F/ZMRE/FWVVwU+Ua8+ORYjsrfZ8fdYo5gFH72XI77EZkeTViEHCPEk14t5/w
+6/x6FxYRevhsT8G1soqvirW0x6GXHK8erzno1lgvXO8KtunLOLK64+LlKY1vVCwh
+JX4MoFRjHji2FDWARYMoHc4mIJL11e0CAwEAAaN+MHwwHQYDVR0OBBYEFIVv8t0z
+iYFSUhesoLkCxGaAhcMWMB8GA1UdIwQYMBaAFIVv8t0ziYFSUhesoLkCxGaAhcMW
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQBBxp7Nn+9pN9S5+nkLXaCB
+ORImUhYurMBRjNhuMWod09NbskyTKjBTNUmsozcfAmmWBs7+Cc+5vWkPjopD4HZW
+cV3PGS9ju8QoUl2Mq8C9MP+Sl0I1nwr94rcqi+GDpa4lxz1FzzfFvuXnJgF7PVck
+fWZX4T14Qn1lxGFM3mCnjDRM4JiFf4Dp+CwxWh+zLMzimC4lBQ5jKS5WlX3OysKB
+eV4LLVDd1om/fzRXEZ4iAcwYVNB4qlgYVcDmJART4mA9CtIF/hn9p+uy02Dj1Cz1
+5yE7WpHsW2/Va/EqHe2ionRmgNoDd57v/AVAV/o245GwIvuLvea8M4tmhpM9dPdy
+ZLjkdJOHtU0iyqZVOsARhsJ11vtD5G8uERmfvX8kzV0k3qZotKLgPGeVa1kARTQR
+5IlGn7/liNg5k8vZ2GHgOl5B/Rbiijs9IFqBqpGyNDrtlESQCb21UoB4EVpGI2QM
+nM+isbD65NRLrvbXFmQGLPK851O0SAUsIM6IOXAEUjw=
+-----END CERTIFICATE-----
+
+__FIM_3521f9895d675b7e_0__
+
+__INICIO_1ed0b6715c1592df__
+
+__FIM_1ed0b6715c1592df_0__
