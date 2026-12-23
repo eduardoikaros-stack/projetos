@@ -94,6 +94,28 @@ jobs:
                       text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                       print('::error title=Diagnóstico ' + filename + '::' + text)
           PYTHON
+      - name: Diagnostico pequeno para leitura local
+        if: always()
+        run: |
+          sudo chmod -R a+rX "$RUNNER_TEMP/minixp-construcao" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/minixp-construcao/diagnostico"
+          base="$RUNNER_TEMP/minixp-construcao"
+          [ -f "$base/homologacao/HOMOLOGACAO.json" ] && cp "$base/homologacao/HOMOLOGACAO.json" "$RUNNER_TEMP/minixp-construcao/diagnostico/"
+          for f in HOMOLOGADOR.log homologacao/CONSOLE-SANITIZADO.txt homologacao/qemu.log; do
+            src="$base/$f"
+            if [ -f "$src" ]; then
+              tail -n 250 "$src" > "$RUNNER_TEMP/minixp-construcao/diagnostico/$(basename "$f")"
+            fi
+          done
+          ls -la "$RUNNER_TEMP/minixp-construcao/diagnostico" || true
+      - name: Upload diagnostico pequeno
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: minixp-diagnostico-${{ github.run_id }}
+          path: ${{ runner.temp }}/minixp-construcao/diagnostico
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Guardar somente imagem, medidas e logs públicos
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

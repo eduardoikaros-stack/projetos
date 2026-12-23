@@ -180,7 +180,13 @@ def gui(vm, prefix):
                             'pgrep -a Xorg || true',
                             'ls -la /var/log/lightdm/ 2>&1 || true',
                             'rc-service dbus status || true',
-                            'cat /etc/inittab 2>&1 | grep -v "^#" | head -30'):
+                            'cat /etc/inittab 2>&1 | grep -v "^#" | head -30',
+                            'cat /etc/lightdm/lightdm.conf.d/50-minixp.conf 2>&1 || true',
+                            'ls -la /usr/share/xsessions/ 2>&1 || true',
+                            'ls -la /tmp/.X11-unix/ 2>&1 || true',
+                            'rc-service lightdm log 2>&1 | tail -40 || true',
+                            'dmesg 2>&1 | tail -25 || true',
+                            'tail -40 /var/log/messages 2>&1 || true'):
                     try:
                         vm.console.append('>> ' + cmd + '\n' + vm.cmd(cmd))
                     except RuntimeError:
