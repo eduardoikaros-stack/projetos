@@ -69,6 +69,13 @@ def prepare(base):
         if not any(present):
             # Área privada, nomes reservados e sem substituir identidade preexistente.
             pending = state / 'nova-identidade'
+            # Resíduo de prepare anterior que foi morto antes do cleanup:
+            # remove antes de recriar, senão mkdir(exist_ok=False) falha.
+            if pending.exists():
+                for name in ('acesso.json', 'certificado.pem', 'chave.pem'):
+                    with contextlib.suppress(FileNotFoundError):
+                        (pending / name).unlink()
+                pending.rmdir()
             pending.mkdir(mode=0o700, exist_ok=False)
             try:
                 subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:3072', '-sha256',
