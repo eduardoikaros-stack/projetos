@@ -161,18 +161,25 @@ class VM:
 
 def gui(vm, prefix):
     # Diagnóstico obtido do guest, não inferido de screenshot antigo.
-    deadline = time.monotonic() + 150
+    # ISO com mais pacotes pode demorar mais para bootar o desktop.
+    deadline = time.monotonic() + 240
     while True:
         try:
             vm.cmd('pgrep -u minixp -x icewm >/dev/null && test -S /tmp/.X11-unix/X0')
             break
         except RuntimeError:
             if time.monotonic() > deadline:
-                for f in ('/var/log/lightdm/lightdm.log', '/var/log/Xorg.0.log'):
+                for f in ('/var/log/lightdm/lightdm.log', '/var/log/Xorg.0.log',
+                          '/var/log/messages', '/var/log/boot.log'):
                     try:
-                        vm.console.append(vm.cmd('tail -100 ' + f))
+                        vm.console.append('== ' + f + ' ==\n' + vm.cmd('tail -60 ' + f))
                     except RuntimeError:
                         pass
+                try:
+                    vm.console.append('lightdm status: ' + vm.cmd('rc-service lightdm status'))
+                    vm.console.append('procs: ' + vm.cmd('ps aux | grep -E "lightdm|Xorg|icewm" | grep -v grep'))
+                except RuntimeError:
+                    pass
                 vm.screenshot(prefix + '-falha-desktop')
                 raise
             time.sleep(3)
