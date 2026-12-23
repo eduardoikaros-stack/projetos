@@ -294,20 +294,25 @@ def network(vm, directory):
     # Garante a identidade/certificado (cria na primeira execução) e reinicia o
     # serviço para o executar rodar com a identidade já presente e servir.
     vm.cmd("su minialpine -s /bin/sh -c 'python3 /usr/local/lib/minialpine/servicos.py acesso'", timeout=90)
+    # Trunca os logs antes do restart: o executar.out persiste no disco entre
+    # reboots, e uma linha ESCUTANDO antiga faria a espera quebrar antes do
+    # serviço realmente subir nesta boot.
+    vm.cmd(': > /var/lib/minialpine/executar.out; : > /var/lib/minialpine/executar.err', timeout=30)
     vm.cmd('rc-service minialpine-rede restart', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
     # Sinal confiável: o estado ESCUTANDO impresso no executar.out, que o
-    # serviço só escreve após bind succeeded. O ss do guest (busybox) pode
-    # ser instável; a conexão real é confirmada depois via hostfwd 28443/22121.
+    # serviço só escreve após bind succeeded. A conexão real é confirmada
+    # depois via hostfwd 28443/22121.
     escutando = ''
     for _ in range(150):
         escutando = vm.cmd('tail -c 400 /var/lib/minialpine/executar.out 2>/dev/null || true')
         if 'ESCUTANDO' in escutando:
             break
         time.sleep(1)
-    if 'ESCUTANDO' not in escutando:
-        diag = (
-            'Serviço minialpine-rede não chegou a ESCUTANDO:\n' + escutando +
+
+    def diag_rede(motivo):
+        return (
+            'Falha de rede (' + motivo + '):\n' +
             '\n--- rc-service status ---\n' +
             vm.cmd('rc-service minialpine-rede status 2>&1 || true') +
             '\n--- ps servicos ---\n' +
@@ -319,7 +324,9 @@ def network(vm, directory):
             '\n--- ss completo ---\n' +
             vm.cmd('ss -tlnp 2>/dev/null || true')
         )
-        raise RuntimeError(diag)
+
+    if 'ESCUTANDO' not in escutando:
+        raise RuntimeError(diag_rede('serviço não chegou a ESCUTANDO'))
     text = vm.cmd('cat /var/lib/minialpine/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
@@ -332,19 +339,26 @@ def network(vm, directory):
     vm.redactions.append(token)
     vm.cmd("su minialpine -s /bin/sh -c \"printf 'LAN persistente\\n' > /var/lib/minialpine/LAN/prova.txt\"")
     con = http.client.HTTPSConnection('127.0.0.1', 28443, context=context, timeout=15)
-    con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})
-    response = con.getresponse()
-    assert response.status == 200 and response.read() == b'LAN persistente\n'
-    con.close()
+    try:
+        con.request('GET', '/prova.txt', headers={'Authorization': 'Basic ' + token})
+        response = con.getresponse()
+        assert response.status == 200 and response.read() == b'LAN persistente\n'
+    except Exception as exc:
+        raise RuntimeError(diag_rede('HTTPS ' + repr(exc))) from None
+    finally:
+        con.close()
     content = b'Arquivo enviado pelo cliente externo ao guest.\n' * 100
-    with ftplib.FTP_TLS(context=context, timeout=15) as ftp:
-        ftp.connect('127.0.0.1', 22121)
-        ftp.login(identity['usuario'], identity['senha'])
-        ftp.prot_p()
-        ftp.storbinary('STOR enviado-pelo-host.txt', io.BytesIO(content))
-        result = io.BytesIO()
-        ftp.retrbinary('RETR enviado-pelo-host.txt', result.write)
-        assert result.getvalue() == content
+    try:
+        with ftplib.FTP_TLS(context=context, timeout=15) as ftp:
+            ftp.connect('127.0.0.1', 22121)
+            ftp.login(identity['usuario'], identity['senha'])
+            ftp.prot_p()
+            ftp.storbinary('STOR enviado-pelo-host.txt', io.BytesIO(content))
+            result = io.BytesIO()
+            ftp.retrbinary('RETR enviado-pelo-host.txt', result.write)
+            assert result.getvalue() == content
+    except Exception as exc:
+        raise RuntimeError(diag_rede('FTPS ' + repr(exc))) from None
     return {'https_leitura_de_outro_sistema': True, 'ftps_upload_download_de_outro_sistema': True,
             'ftps_arquivo_sha256': hashlib.sha256(content).hexdigest(),
             'identidade_sha256': hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest(),
