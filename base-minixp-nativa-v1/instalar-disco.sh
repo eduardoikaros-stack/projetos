@@ -89,7 +89,10 @@ sync
 # icewm, python3, py3-pyftpdlib, etc.) não estão no sistema novo, então o
 # serviço minixp-rede falha. Entra com chroot no root instalado e instala
 # os pacotes oficiais da mesma série, com validação TLS e assinatura.
-root_part=$(blkid -l -o value -s UUID -t TYPE=ext4 "$disco")
+# Monta por path de dispositivo, não por UUID: após o setup-disk o
+# /dev/disk/by-uuid ainda não está recreado, e mount por UUID falha com
+# "Can't lookup blockdev". -l pega a última partição ext4 (a raiz).
+root_part=$(blkid -l -o device -t TYPE=ext4 "$disco")
 [ -n "$root_part" ] || { echo 'Root ext4 não encontrado após setup-disk.' >&2; exit 1; }
 montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
