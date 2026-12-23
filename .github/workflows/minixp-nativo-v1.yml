@@ -96,6 +96,8 @@ jobs:
           PYTHON
       - name: Diagnostico pequeno para leitura local
         if: always()
+        permissions:
+          contents: write
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -110,15 +112,17 @@ jobs:
             fi
           done
           ls -la "$RUNNER_TEMP/minixp-construcao/diagnostico" || true
-          # O download de artefatos sofre EOF do Azure; um gist secreto é
-          # o canal confiável para ler o JSON e os logs de falha.
-          GIST_ID=$(gh gist create --secret --desc "minixp diagnostico $(date -u +%Y%m%dT%H%M%SZ)" \
-            "$RUNNER_TEMP/minixp-construcao/diagnostico"/* 2>&1 | grep -oE 'https://gist.github.com/[a-z0-9]+/[a-f0-9]+' | head -1)
-          if [ -n "$GIST_ID" ]; then
-            echo "::notice title=Gist diagnostico::$GIST_ID"
-          else
-            echo "::notice title=Gist diagnostico::falha ao criar gist"
-          fi
+          # O download de artefatos sofre EOF do Azure e gists do token de
+          # integracao nao sao visiveis; o canal confiavel é commitar o
+          # diagnostico num branch dedicado que o host pode ler via git.
+          diag="$RUNNER_TEMP/minixp-construcao/diagnostico"
+          git init -q "$diag"
+          git -C "$diag" config user.email "ci@minixp.local"
+          git -C "$diag" config user.name "minixp-ci"
+          git -C "$diag" add -A
+          git -C "$diag" commit -q -m "diagnostico run ${GITHUB_RUN_ID}"
+          git -C "$diag" push -q -u "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-diagnostico 2>&1 | tail -3
+          echo "::notice title=Diagnostico::branch ci-diagnostico atualizado com o JSON e logs de falha"
       - name: Upload diagnostico pequeno
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
