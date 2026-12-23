@@ -1,0 +1,16 @@
+Formatting '/home/runner/work/_temp/minixp-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 400, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 369, in main
+    result['rede_antes'] = network(vm, args.saida)
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 313, in network
+    diag = vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 109, in cmd
+    result = self.until((r'\r?\n' + end + r'\d+__\r?\n').encode(), timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py", line 91, in until
+    raise TimeoutError('Console sem resposta para ' + repr(expression))
+TimeoutError: Console sem resposta para b'\\r?\\n__FIM_bebbfe17dc9e470e_\\d+__\\r?\\n'
