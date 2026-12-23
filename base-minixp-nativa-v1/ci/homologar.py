@@ -291,29 +291,23 @@ def gui(vm, prefix):
 
 
 def network(vm, directory):
-    # Inicia o serviço se não estiver rodando; ele cria a identidade/certificado
-    # na primeira execução, e a leitura abaixo depende desses arquivos.
-    status = vm.cmd('rc-service minixp-rede status', timeout=30)
-    if 'running' not in status:
-        vm.cmd('rc-service minixp-rede start', timeout=60)
-        time.sleep(2)
-    # Diagnóstico completo: porta aberta, processo, logs e acesso manual.
-    for cmd in ('apk info -e py3-openssl py3-pyftpdlib 2>&1 || true',
-                'timeout 8 su minixp -s /bin/sh -c "python3 -u /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_executar=$?"',
-                'ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true',
-                'pgrep -af servicos.py || true',
-                'fuser /var/lib/minixp/.servicos/trava 2>&1 || true; ls -la /var/lib/minixp/.servicos 2>&1 || true'):
-        try:
-            vm.console.append('>> diag: ' + cmd + '\n' + vm.cmd(cmd))
-        except RuntimeError:
-            vm.console.append('>> diag: ' + cmd + '\n(falha ao executar)')
+    # Garante a identidade/certificado (cria na primeira execução) e reinicia
+    # o serviço para o executar rodar com a identidade já presente e servir.
+    vm.console.append('>> diag apk: ' + vm.cmd('apk info -e py3-openssl py3-pyftpdlib 2>&1 || true'))
     try:
-        diag = vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'",
-                      timeout=60)
-        vm.console.append('>> diag servicos.py acesso:\n' + diag)
+        vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'", timeout=90)
     except RuntimeError as exc:
-        vm.console.append('>> diag servicos.py acesso FALHOU:\n' + str(exc))
-    time.sleep(1)
+        vm.console.append('>> acesso FALHOU: ' + str(exc))
+    vm.cmd('rc-service minixp-rede restart', timeout=60)
+    # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
+    portas = ''
+    for _ in range(25):
+        portas = vm.cmd('ss -tlnp 2>/dev/null | grep -E "8443|2121" || true')
+        if '8443' in portas and '2121' in portas:
+            break
+        time.sleep(2)
+    vm.console.append('>> portas minixp-rede:\n' + portas)
+    vm.console.append('>> diag servicos:\n' + vm.cmd('pgrep -af servicos.py || true'))
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
