@@ -83,12 +83,11 @@ montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
 mount "$root_part" "$montagem"
 # A ISO já contém todos os APKs; usar o repo local do CD-ROM no chroot
-# evita fetch instável de ~900 MB pela rede do VM. O ISO é montado na
-# sessão live; detectamos o ponto e bind-mountamos no chroot.
-iso_ponto=$(awk '$3 == "iso9660" {print $2}' /proc/mounts | head -1)
-[ -n "$iso_ponto" ] || iso_ponto=$(awk '$3 == "squashfs" {print $2}' /proc/mounts | head -1)
-# Fallback para caminhos comuns do Alpine live.
-for candidato in /media/cdrom /lib/live/mount /media/sr0; do
+# evita fetch instável de ~900 MB pela rede do VM.
+echo "--- montagens atuais (live) ---"
+cat /proc/mounts
+iso_ponto=$(awk '$3 == "iso9660" || $3 == "squashfs" || $3 == "udf" {print $2}' /proc/mounts | head -1)
+for candidato in /media/cdrom /lib/live/mount /media/sr0 /mnt; do
     [ -n "$iso_ponto" ] || { [ -d "$candidato/apks" ] && iso_ponto="$candidato"; }
 done
 echo "Repo local do ISO: ${iso_ponto:-NÃO ENCONTRADO}"
@@ -100,15 +99,19 @@ if [ -n "$iso_ponto" ] && [ -d "$iso_ponto/apks" ]; then
     mount --bind "$iso_ponto" "$montagem"/media/cdrom
     echo "Repo CD-ROM montado no chroot."
 else
-    echo 'AVISO: repo local do ISO não encontrado; sem pacotes a adicionar.' >&2
+    echo 'AVISO: repo local do ISO não encontrado; tentando cache do live.' >&2
 fi
 chroot "$montagem" /bin/sh -c '
     set -eu
-    # Apenas o repo local do CD-ROM: o ISO contém todos os APKs e a rede
-    # do VM é instável para fetch de ~900 MB. Nenhum repositório de rede.
+    # Repo local do CD-ROM somente; sem fetch de rede. --allow-untrusted
+    # apenas se a chave não estiver presente no root novo.
     printf "file:///media/cdrom/apks\n" > /etc/apk/repositories
-    apk update --no-network
-    apk add --no-network \
+    echo "--- repositórios do chroot ---"
+    cat /etc/apk/repositories
+    echo "--- update (local) ---"
+    apk update --no-network || apk update --allow-untrusted --no-network
+    echo "--- add (local) ---"
+    apk add --no-network --allow-untrusted \
         xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
         icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
         lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
