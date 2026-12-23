@@ -1,0 +1,22 @@
+Formatting '/home/runner/work/_temp/minialpine-construcao/homologacao/ensaio-descartavel.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 lazy_refcounts=off refcount_bits=16
+Traceback (most recent call last):
+  File "/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py", line 406, in <module>
+    main()
+  File "/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py", line 375, in main
+    result['rede_antes'] = network(vm, args.saida)
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py", line 324, in network
+    raise RuntimeError(diag)
+RuntimeError: Serviço minialpine-rede não abriu as portas 8443/2121:
+
+--- rc-service status ---
+[1m[32m*[m status: started[K
+--- ps servicos ---
+2334 root      0:00 supervise-daemon minialpine-rede --start --chdir /var/lib/minialpine --stdout /var/lib/minialpine/executar.out --stderr /var/lib/minialpine/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minialpine minialpine /usr/bin/python3 -- /usr/local/lib/minialpine/servicos.py executar
+ 2335 minialpi  0:04 /usr/bin/python3 /usr/local/lib/minialpine/servicos.py executar
+--- executar.out (tail) ---
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+--- executar.err (tail) ---
+
+--- ss completo ---
+

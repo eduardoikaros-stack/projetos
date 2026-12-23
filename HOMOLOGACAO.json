@@ -1,0 +1,51 @@
+{
+  "aprovada": false,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          90         206         352         223\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          48         339           8          99         416\r\nSwap:           256           0         256"
+  },
+  "erro": "Serviço minialpine-rede não abriu as portas 8443/2121:\n\n--- rc-service status ---\n\u001b[1m\u001b[32m*\u001b[m status: started\u001b[K\n--- ps servicos ---\n2334 root      0:00 supervise-daemon minialpine-rede --start --chdir /var/lib/minialpine --stdout /var/lib/minialpine/executar.out --stderr /var/lib/minialpine/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minialpine minialpine /usr/bin/python3 -- /usr/local/lib/minialpine/servicos.py executar\r\n 2335 minialpi  0:04 /usr/bin/python3 /usr/local/lib/minialpine/servicos.py executar\n--- executar.out (tail) ---\n{\"estado\": \"ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA\", \"https_porta\": 8443, \"ftps_porta\": 2121}\n--- executar.err (tail) ---\n\n--- ss completo ---\n",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py\", line 375, in main\n    result['rede_antes'] = network(vm, args.saida)\n                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minialpine-nativa-v1/ci/homologar.py\", line 324, in network\n    raise RuntimeError(diag)\nRuntimeError: Serviço minialpine-rede não abriu as portas 8443/2121:\n\n--- rc-service status ---\n\u001b[1m\u001b[32m*\u001b[m status: started\u001b[K\n--- ps servicos ---\n2334 root      0:00 supervise-daemon minialpine-rede --start --chdir /var/lib/minialpine --stdout /var/lib/minialpine/executar.out --stderr /var/lib/minialpine/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minialpine minialpine /usr/bin/python3 -- /usr/local/lib/minialpine/servicos.py executar\r\n 2335 minialpi  0:04 /usr/bin/python3 /usr/local/lib/minialpine/servicos.py executar\n--- executar.out (tail) ---\n{\"estado\": \"ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA\", \"https_porta\": 8443, \"ftps_porta\": 2121}\n--- executar.err (tail) ---\n\n--- ss completo ---\n\n"
+}

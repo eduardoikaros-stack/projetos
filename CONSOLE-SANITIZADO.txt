@@ -1,0 +1,250 @@
+__FIM_67d4f023b4131a2e_0__
+
+__INICIO_3db1ccfbd13ec961__
+
+__FIM_3db1ccfbd13ec961_0__
+
+__INICIO_844e69c9cf36f2e8__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_844e69c9cf36f2e8_0__
+
+__INICIO_f748a083f8b0d3b5__
+
+__FIM_f748a083f8b0d3b5_0__
+
+__INICIO_f58855ad421413a3__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_f58855ad421413a3_0__
+
+__INICIO_00547f576587587e__
+
+__FIM_00547f576587587e_0__
+
+__INICIO_fec03b6c3a4cdeef__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_fec03b6c3a4cdeef_0__
+
+__INICIO_e4c88c196cd30230__
+
+__FIM_e4c88c196cd30230_0__
+
+__INICIO_f3b9fe4e05ec4e2c__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_f3b9fe4e05ec4e2c_0__
+
+__INICIO_c180466d642083e8__
+
+__FIM_c180466d642083e8_0__
+
+__INICIO_c4b2aac2c6c87ee5__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_c4b2aac2c6c87ee5_0__
+
+__INICIO_c6a0f3015d575bec__
+
+__FIM_c6a0f3015d575bec_0__
+
+__INICIO_1b42004e5cac7617__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_1b42004e5cac7617_0__
+
+__INICIO_0423626e3a47494c__
+
+__FIM_0423626e3a47494c_0__
+
+__INICIO_1882922f0fdf92e4__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_1882922f0fdf92e4_0__
+
+__INICIO_050bec999c2739fd__
+
+__FIM_050bec999c2739fd_0__
+
+__INICIO_f4dc09fb0a8cf60a__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_f4dc09fb0a8cf60a_0__
+
+__INICIO_ac5d60cf95964a06__
+
+__FIM_ac5d60cf95964a06_0__
+
+__INICIO_2fc479f17b580178__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_2fc479f17b580178_0__
+
+__INICIO_5a483a86b4b1ca52__
+
+__FIM_5a483a86b4b1ca52_0__
+
+__INICIO_c7f33d52ede2040b__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_c7f33d52ede2040b_0__
+
+__INICIO_adde08ec12c59866__
+
+__FIM_adde08ec12c59866_0__
+
+__INICIO_55b87d51f00f796c__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_55b87d51f00f796c_0__
+
+__INICIO_1dd8958daecfe37d__
+
+__FIM_1dd8958daecfe37d_0__
+
+__INICIO_e01474d73761e29b__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_e01474d73761e29b_0__
+
+__INICIO_f8cdf33223d75ffc__
+
+__FIM_f8cdf33223d75ffc_0__
+
+__INICIO_5c8a5cec12d48dc6__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_5c8a5cec12d48dc6_0__
+
+__INICIO_6d4233a064595f5e__
+
+__FIM_6d4233a064595f5e_0__
+
+__INICIO_fcdf9675d4ba70a0__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_fcdf9675d4ba70a0_0__
+
+__INICIO_cd26df0bbb7f6195__
+
+__FIM_cd26df0bbb7f6195_0__
+
+__INICIO_1e7a37586be2917e__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_1e7a37586be2917e_0__
+
+__INICIO_cda85aaab5f0970a__
+
+__FIM_cda85aaab5f0970a_0__
+
+__INICIO_f28b3296ac680931__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_f28b3296ac680931_0__
+
+__INICIO_ff0a5b25eb54092a__
+
+__FIM_ff0a5b25eb54092a_0__
+
+__INICIO_1655dfc16528d187__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_1655dfc16528d187_0__
+
+__INICIO_b4848a2d80e685f6__
+
+__FIM_b4848a2d80e685f6_0__
+
+__INICIO_978a172db721d874__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_978a172db721d874_0__
+
+__INICIO_3f1ea58421562981__
+
+__FIM_3f1ea58421562981_0__
+
+__INICIO_d0677a99b00780a8__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_d0677a99b00780a8_0__
+
+__INICIO_63e0dcfcf5769333__
+
+__FIM_63e0dcfcf5769333_0__
+
+__INICIO_7d6c33b8d8c3c602__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_7d6c33b8d8c3c602_0__
+
+__INICIO_346a5ff238307eba__
+
+__FIM_346a5ff238307eba_0__
+
+__INICIO_c621817f61d55e04__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_c621817f61d55e04_0__
+
+__INICIO_3042f662810ae724__
+
+__FIM_3042f662810ae724_0__
+
+__INICIO_4f91a16d5045dfb6__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_4f91a16d5045dfb6_0__
+
+__INICIO_0710ec772597f0ff__
+
+__FIM_0710ec772597f0ff_0__
+
+__INICIO_0d9ac4586492dc56__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_0d9ac4586492dc56_0__
+
+__INICIO_555a076fe1b944d5__
+
+__FIM_555a076fe1b944d5_0__
+
+__INICIO_899c283f416d2e86__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_899c283f416d2e86_0__
+
+__INICIO_94cef23f132d01d9__
+
+__FIM_94cef23f132d01d9_0__
+
+__INICIO_82aaaf839cf24a1e__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_82aaaf839cf24a1e_0__
+
+__INICIO_2b11c66b3ca2e535__
+ [1m[32m*[m status: started[K
+
+__FIM_2b11c66b3ca2e535_0__
+
+__INICIO_4d7af926cf4ce911__
+ 2334 root      0:00 supervise-daemon minialpine-rede --start --chdir /var/lib/minialpine --stdout /var/lib/minialpine/executar.out --stderr /var/lib/minialpine/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minialpine minialpine /usr/bin/python3 -- /usr/local/lib/minialpine/servicos.py executar
+ 2335 minialpi  0:04 /usr/bin/python3 /usr/local/lib/minialpine/servicos.py executar
+
+__FIM_4d7af926cf4ce911_0__
+
+__INICIO_f900ead1522bef7d__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_f900ead1522bef7d_0__
+
+__INICIO_70c9e40db825a6f9__
+
+__FIM_70c9e40db825a6f9_0__
+
+__INICIO_6986b49d7df7da3f__
+
+__FIM_6986b49d7df7da3f_0__
