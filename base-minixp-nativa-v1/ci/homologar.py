@@ -308,6 +308,8 @@ def network(vm, directory):
         time.sleep(2)
     vm.console.append('>> portas minixp-rede:\n' + portas)
     vm.console.append('>> diag servicos:\n' + vm.cmd('pgrep -af servicos.py || true'))
+    vm.console.append('>> LOG minixp-rede.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede.log 2>&1 || true'))
+    vm.console.append('>> LOG minixp-rede-erros.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede-erros.log 2>&1 || true'))
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
