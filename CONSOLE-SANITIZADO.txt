@@ -1,0 +1,250 @@
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_de58c5f3e1cb27c1_0__
+
+__INICIO_86fd48508a5ec101__
+
+__FIM_86fd48508a5ec101_0__
+
+__INICIO_c1bf6730d6c46c67__
+              total        used        free      shared  buff/cache   available
+Mem:            485          55         336           8          95         409
+Swap:           256           0         256
+
+__FIM_c1bf6730d6c46c67_0__
+
+__INICIO_6a5db57c13a8ddd5__
+tree v2.2.1 © 1996 - 2024 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro
+tree
+
+__FIM_6a5db57c13a8ddd5_0__
+
+__INICIO_269fe3ab2010856e__
+2d0f9bfdb1bafdcb7d419a91264047143237d81e46664a17a355312822aadf0d  /var/lib/minixp/FTP/enviado-pelo-host.txt
+
+__FIM_269fe3ab2010856e_0__
+
+__INICIO_3ec758939d454307__
+
+__FIM_3ec758939d454307_0__
+
+__INICIO_c7875127a259fc77__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_c7875127a259fc77_0__
+>> diag apk: py3-openssl
+py3-pyftpdlib
+__INICIO_3c00da230c43eccc__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigat��rio; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: 5fd9a10a2affa2b1953f6d7c007d0766e099d770ddbb9f45e2dc7fc787735f36
+Confira o certificado por canal confiável. Não exponha estes serviços na Internet.
+
+__FIM_3c00da230c43eccc_0__
+
+__INICIO_6361ca8396b75077__
+ [1m[32m*[m Stopping minixp-rede[K ...
+ [ ok ]
+
+__FIM_6361ca8396b75077_0__
+
+__INICIO_815fc3ad741f0260__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+rc_executar=0
+
+__FIM_815fc3ad741f0260_0__
+>> EXECUTAR foreground:
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+rc_executar=0
+__INICIO_d4db5d2ab7ff30b3__
+Terminated
+
+__FIM_d4db5d2ab7ff30b3_143__
+>> EXECUTAR mimico FALHOU: Comando guest falhou (143): timeout 8 su minixp -s /bin/sh -c "cd /var/lib/minixp && env -i /usr/bin/python3 /usr/local/lib/minixp/servicos.py executar" 2>&1; echo "rc_sim=$?"
+Terminated
+
+__FIM_d4db5d2ab7ff30b3_143__
+
+__INICIO_64432742de318c0b__
+ [1m[32m*[m Starting minixp-rede[K ...
+ [ ok ]
+rc_start=0
+
+__FIM_64432742de318c0b_0__
+>> START minixp-rede:
+[1m[32m*[m Starting minixp-rede[K ...
+ [ ok ]
+rc_start=0
+__INICIO_677952ac4fc27da9__
+/usr/libexec/rc/sh/openrc-run.sh: line 405: log: not found
+
+__FIM_677952ac4fc27da9_0__
+>> LOG openrc:
+/usr/libexec/rc/sh/openrc-run.sh: line 405: log: not found
+__INICIO_0c61600739aedccf__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+
+__FIM_0c61600739aedccf_0__
+>> LOG executar.out:
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+__INICIO_12ee15f6381d95fb__
+
+__FIM_12ee15f6381d95fb_0__
+>> LOG executar.err:
+
+__INICIO_24a9df3852cf9dd3__
+
+__FIM_24a9df3852cf9dd3_0__
+
+__INICIO_7738ffc1fba61154__
+
+__FIM_7738ffc1fba61154_0__
+
+__INICIO_1d474543cb6ba2ab__
+
+__FIM_1d474543cb6ba2ab_0__
+
+__INICIO_57e873a58ec71875__
+
+__FIM_57e873a58ec71875_0__
+
+__INICIO_f5ce37d24beab6fa__
+
+__FIM_f5ce37d24beab6fa_0__
+
+__INICIO_83e97907b055b12f__
+
+__FIM_83e97907b055b12f_0__
+
+__INICIO_07b098df5ae1e1e3__
+
+__FIM_07b098df5ae1e1e3_0__
+
+__INICIO_e059ea69596b6ad2__
+
+__FIM_e059ea69596b6ad2_0__
+
+__INICIO_a0e905803e73d482__
+
+__FIM_a0e905803e73d482_0__
+
+__INICIO_896bc6dbf144c56c__
+
+__FIM_896bc6dbf144c56c_0__
+
+__INICIO_dd3f85ae4d969c66__
+
+__FIM_dd3f85ae4d969c66_0__
+
+__INICIO_357b893d01f53826__
+
+__FIM_357b893d01f53826_0__
+
+__INICIO_0c6b96454bbe04ef__
+
+__FIM_0c6b96454bbe04ef_0__
+
+__INICIO_108a4ab9fdc7cbc1__
+
+__FIM_108a4ab9fdc7cbc1_0__
+
+__INICIO_1e89b56b7c0c989b__
+
+__FIM_1e89b56b7c0c989b_0__
+
+__INICIO_65eaf231da07d847__
+
+__FIM_65eaf231da07d847_0__
+
+__INICIO_219606d8f0f72a65__
+
+__FIM_219606d8f0f72a65_0__
+
+__INICIO_f14bb8cb82f0b5a4__
+
+__FIM_f14bb8cb82f0b5a4_0__
+
+__INICIO_8df25e2980b9ede7__
+
+__FIM_8df25e2980b9ede7_0__
+
+__INICIO_7b27622ee7e5f1a6__
+
+__FIM_7b27622ee7e5f1a6_0__
+
+__INICIO_40107c84d4a5c4d8__
+
+__FIM_40107c84d4a5c4d8_0__
+
+__INICIO_a3d16d89943455c7__
+
+__FIM_a3d16d89943455c7_0__
+
+__INICIO_709099c7f17404e6__
+
+__FIM_709099c7f17404e6_0__
+
+__INICIO_cdb51444de308b87__
+
+__FIM_cdb51444de308b87_0__
+
+__INICIO_9fc51a75099c941a__
+
+__FIM_9fc51a75099c941a_0__
+>> portas minixp-rede:
+
+__INICIO_5e20c8f99fbf28d5__
+2346 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/lib/minixp/executar.out --stderr /var/lib/minixp/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2347 /usr/bin/python3 /usr/local/lib/minixp/servicos.py executar
+2449 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_5e20c8f99fbf28d5_0__
+>> diag servicos:
+2346 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/lib/minixp/executar.out --stderr /var/lib/minixp/executar.err --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2347 /usr/bin/python3 /usr/local/lib/minixp/servicos.py executar
+2449 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_50f4acd297043935__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_50f4acd297043935_0__
+
+__INICIO_f6620cea1d20992d__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUbRbm2jw2stFOR94YykCjGaJGCwEwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMxMTM0MjlaFw0z
+NjEyMjAxMTM0MjlaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQC6grkoeyMYqxepIeq+8lQB6I7FAJjqHUtA
+OUp8HCVrwkzTFk4vn8i+PoUNb3vHRoDPqFYTXrDXGR/ylQNW6yrm3hWfWsk+A76+
+8ka3/W/R0m558FY64/1cTY9nTZtuvpggmSUMbgSVptbukOPpxXdxHVUDECBNaYV3
+0ZvCvRx4waOBqoz42vSWqPw3VCpZnk7RVn8iKxQ5uFNejV6D+/F4kHMzn3fEmrrX
+iuDlH/YsMyFAaivQDtK9WAybRSjShBsDr+Yot4iiKEwBPwC6pWkxWpnXl5PiVUS1
+Mu94lLUm9Re1LAkcR6bcEbNCVL//l2hP9r9ya2VIL0Q1wNvbBye1xfQOMWbF2sNc
+BJxrns4BdG9CdMpDORcvU9y+a3zt/LTBBKasz5elQkQ7bb+ze8vEI6MmGxEGm471
+spKuq5Ha92UHe/hvPbzAjdwRHNjmSmAUo56dw5YLxsRKM4SxOT3g8uGXwMRH2g/M
+GHnrx7gRLC0dkbiBmrh5TpL7MzoilHECAwEAAaN+MHwwHQYDVR0OBBYEFNLqziL6
+aNOMDh2YWnsrvCgqFbiqMB8GA1UdIwQYMBaAFNLqziL6aNOMDh2YWnsrvCgqFbiq
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQBk2dA133yh3fflwInjbj7Q
+mwhS1+gCju88jKfNdLTtyXyBLcGx+6bPQn0odjMHS/xp0WKOT/8BNF7FO15V1RUL
+yONjKrKYWcGO7MY+7Ha6QwuFLJ20HSwPI8HHZ3reVNzSpTgtCVcGsW3JqM+bVMkE
+cG0nVPqOrSx4OlQO6urzBkkPAedEb7mEfPsR+xfFGbqcYDpl6OoDNtzLpv1lNhDf
+f8b0UlvspgqQAQTVgq5KRw3K0P1PzpAJUh01gmILTtdSXozp7TGdvOC4yUB2eEIr
+SLbZEiH+3mpvY6HkW70PIyYfmLP83TVkOZd/nkb5FFPDUUGTwpLmRC2GL53+KeI1
+zmf0x9kcD5AWTANtse1569dfvPEw1L8tN6NmDUbZ1hZS8lmIhBPBVOEpXtJ0Kzbw
+qKqEgrCAA5HUndNcXOGkwQOFSV/1qh5cqiGpw2uHL2/+kLEY83uPff2O1CP0Hlym
+mGilQtMkefgz30rUZhcbQmQxI12kxwiOI/2w1Yzapi4=
+-----END CERTIFICATE-----
+
+__FIM_f6620cea1d20992d_0__
+
+__INICIO_887e732bfbb61d04__
+
+__FIM_887e732bfbb61d04_0__
