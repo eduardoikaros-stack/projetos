@@ -82,13 +82,33 @@ root_part=$(blkid -l -o value -s UUID -t ext4 "$disco")
 montagem=/mnt/minixp-novo
 mkdir -p "$montagem"
 mount "$root_part" "$montagem"
-# apk --root é a forma suportada de instalar em um root alvo; monta os
-# dispositivos necessários internamente, sem depender de chroot manual.
-apk --root "$montagem" --repositories-file /etc/apk/repositories update
-apk --root "$montagem" --repositories-file /etc/apk/repositories add \
-    xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
-    icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
-    lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl
+# chroot com dispositivos necessários, mais confiável que apk --root para
+# fetch de pacotes. Retries contra falha de rede transiente.
+mkdir -p "$montagem"/{proc,sys,dev}
+mount -t proc proc "$montagem"/proc
+mount -t sysfs sys "$montagem"/sys
+mount -t devtmpfs dev "$montagem"/dev 2>/dev/null || true
+chroot "$montagem" /bin/sh -c '
+    set -eu
+    for repositorio in main community; do
+        url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
+        grep -Fxq "$url" /etc/apk/repositories || printf "%s\n" "$url" >> /etc/apk/repositories
+    done
+    for tentativa in 1 2 3; do
+        apk --network-timeout 60 update && break
+        echo "Retry update ($tentativa)" >&2; sleep 3
+    done
+    for tentativa in 1 2 3; do
+        apk add --network-timeout 60 \
+            xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
+            icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
+            lightdm-gtk-greeter python3 eudev alpine-conf py3-pyftpdlib openssl \
+            && break
+        echo "Retry apk add ($tentativa)" >&2; sleep 5
+    done
+    apk info xorg-server icewm python3 py3-pyftpdlib
+'
+umount "$montagem"/proc "$montagem"/sys "$montagem"/dev 2>/dev/null || true
 umount "$montagem"
 sync
 echo 'Instalação concluída pelo setup-disk com pacotes do sistema. Desligue, remova a mídia live e inicie pelo disco.'
