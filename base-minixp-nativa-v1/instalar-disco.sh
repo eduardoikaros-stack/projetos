@@ -43,21 +43,21 @@ esac
 raiz=$(awk -F: '$1 == "root" {print $2}' /etc/shadow)
 case "$raiz" in ''|'!'*|'*'*) echo 'Senha administrativa não definida; instalação cancelada.' >&2; exit 1 ;; esac
 # O setup-disk usa /etc/apk/repositories para baixar os pacotes do sistema.
-# A rede do VM é instável para fetch; a ISO já contém o repo local. Forçamos
-# apenas o repo local do ISO, sem os repos de rede, para evitar fetch instável.
+# A ISO contém o repo local com quase tudo; os repos de rede são reserva
+# para os poucos pacotes que não estão na ISO (linux-lts, xdotool, xprop).
+# O fetch da rede é apenas esses 3, não o pacote completo.
 iso_ponto=$(awk '$3 == "iso9660" || $3 == "squashfs" || $3 == "udf" {print $2}' /proc/mounts | head -1)
 for candidato in /media/cdrom /lib/live/mount /media/sr0; do
     [ -n "$iso_ponto" ] || { [ -d "$candidato/apks" ] && iso_ponto="$candidato"; }
 done
+printf '%s\n' > /etc/apk/repositories
 if [ -n "$iso_ponto" ] && [ -d "$iso_ponto/apks" ]; then
-    printf 'file://%s/apks\n' "$iso_ponto" > /etc/apk/repositories
-else
-    # Sem repo local detectado: manter os oficiais como reserva.
-    for repositorio in main community; do
-        url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
-        grep -Fxq "$url" /etc/apk/repositories || printf '%s\n' "$url" >> /etc/apk/repositories
-    done
+    printf 'file://%s/apks\n' "$iso_ponto" >> /etc/apk/repositories
 fi
+for repositorio in main community; do
+    url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
+    printf '%s\n' "$url" >> /etc/apk/repositories
+done
 echo "Repositórios para setup-disk: $(cat /etc/apk/repositories)"
 # setup-disk/lbu preservam /etc e estes arquivos próprios, não a pilha antiga.
 # Os scripts de serviço em /etc/init.d precisam estar aqui, senão o rc-update

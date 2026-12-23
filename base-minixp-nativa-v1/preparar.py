@@ -14,9 +14,9 @@ PACKAGES = (
     # O setup-disk com bootloader syslinux precisa desses no repo local
     # da ISO, senão falha com "unable to select packages".
     'syslinux', 'util-linux',
-    # Kernel e ferramentas que o world do live refere; sem eles no repo
-    # local o setup-disk não consegue selecionar os pacotes.
-    'linux-lts', 'xdotool', 'xprop',
+    # linux-lts, xdotool e xprop NÃO vão na ISO: adicionar o kernel à
+    # lista de APKs atrapalha o boot do live. O instalador deixa os
+    # repos de rede como reserva para o setup-disk pegar esses três.
 )
 FILES = {
     'usr/share/xsessions/minixp.desktop': '''[Desktop Entry]
