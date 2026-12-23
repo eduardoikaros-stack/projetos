@@ -11,6 +11,9 @@ PACKAGES = (
     'xf86-video-fbdev', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
     'xkeyboard-config', 'dbus', 'lightdm', 'lightdm-gtk-greeter', 'python3',
     'eudev', 'alpine-conf', 'py3-pyftpdlib', 'openssl',
+    # O setup-disk com bootloader syslinux precisa desses no repo local
+    # da ISO, senão falha com "unable to select packages".
+    'syslinux', 'util-linux',
 )
 FILES = {
     'usr/share/xsessions/minixp.desktop': '''[Desktop Entry]
