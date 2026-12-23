@@ -1,0 +1,51 @@
+{
+  "aprovada": false,
+  "cpu_emulada": "Intel Atom N270",
+  "ram_MiB": 512,
+  "hardware_fisico_testado": false,
+  "mcp_integrado": false,
+  "live": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          44          89         206         352         222\r\nSwap:             0           0           0"
+  },
+  "instalado": {
+    "icewm_uid_nao_root": true,
+    "teclado_abnt2": "rules:      evdev\r\nmodel:      abnt2\r\nlayout:     br",
+    "scancode_cedilha": "PASSOU",
+    "arraste_mouse_usb": {
+      "antes": {
+        "X": 84,
+        "Y": 124,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      },
+      "depois": {
+        "X": 158,
+        "Y": 193,
+        "WIDTH": 484,
+        "HEIGHT": 264
+      }
+    },
+    "terminal_xterm": true,
+    "memoria_real": "total        used        free      shared  buff/cache   available\r\nMem:            485          42         357           8          87         422\r\nSwap:           256           0         256"
+  },
+  "erro": "Console sem resposta para b'\\\\r?\\\\n__FIM_891f396ac3323d61_\\\\d+__\\\\r?\\\\n'",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 369, in main\n    result['rede_antes'] = network(vm, args.saida)\n                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 313, in network\n    diag = vm.cmd(\"su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'\",\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 109, in cmd\n    result = self.until((r'\\r?\\n' + end + r'\\d+__\\r?\\n').encode(), timeout)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/projetos/projetos/base-minixp-nativa-v1/ci/homologar.py\", line 91, in until\n    raise TimeoutError('Console sem resposta para ' + repr(expression))\nTimeoutError: Console sem resposta para b'\\\\r?\\\\n__FIM_891f396ac3323d61_\\\\d+__\\\\r?\\\\n'\n"
+}

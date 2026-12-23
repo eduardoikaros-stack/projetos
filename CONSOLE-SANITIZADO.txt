@@ -1,0 +1,250 @@
+eth0: IAID 00:12:34:56
+eth0: soliciting an IPv6 router
+eth0: Router Advertisement from fe80::2
+eth0: adding address fec0::71ff:ca68:74a8:2d92/64
+eth0: adding route to fec0::/64
+eth0: adding default route via fe80::2
+eth0: soliciting a DHCP lease
+eth0: offered 10.0.2.15 from 10.0.2.2
+eth0: probing address 10.0.2.15/24
+eth0: leased 10.0.2.15 for 86400 seconds
+eth0: adding route to 10.0.2.0/24
+eth0: adding default route via 10.0.2.2
+ [ ok ]
+ * Starting busybox syslog ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Preparando pastas LAN e FTP ... * /var/lib/minixp: creating directory
+ * /var/lib/minixp: correcting owner
+ * /var/lib/minixp/LAN: creating directory
+ * /var/lib/minixp/LAN: correcting owner
+ * /var/lib/minixp/FTP: creating directory
+ * /var/lib/minixp/FTP: correcting owner
+ [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting minixp-rede ... [ ok ]
+
+Welcome to Alpine Linux 3.23
+Kernel 6.18.70-0-lts on i686 (/dev/ttyS0)
+
+minixp-nativo login: root
+Password: [REDACTED]
+
+MiniXP Nativo �� Alpine x86 instalado em disco.
+Arquivos e programas ficam no sistema instalado. LAN/FTPS exigem autenticação.
+Use minixp-rede no perfil local para consultar o acesso aos compartilhamentos.
+minixp-nativo:~# PS1=''; printf '\n__INICIO_bf2acd6e0d25c827__\n'; /bin/sh -ec '
+stty -echo cs8 -parenb -istrip iutf8; export TERM=dumb'; __rc=$?; printf '\n__FI
+M_bf2acd6e0d25c827_%s__\n' "$__rc"
+
+__INICIO_bf2acd6e0d25c827__
+
+__FIM_bf2acd6e0d25c827_0__
+
+__INICIO_4a38b9db13296146__
+
+__FIM_4a38b9db13296146_0__
+
+__INICIO_1dea975f533108ce__
+
+__FIM_1dea975f533108ce_1__
+
+__INICIO_9f127b230aad91bf__
+
+__FIM_9f127b230aad91bf_0__
+
+__INICIO_fe672e74a7af9f20__
+
+__FIM_fe672e74a7af9f20_0__
+
+__INICIO_24cdaba0dd35ebd1__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[syncing disks...]8[0KOK: 259.9 MiB in 252 packages
+
+__FIM_24cdaba0dd35ebd1_0__
+
+__INICIO_2d8a950f2a58def4__
+DISPLAY=:0
+XAUTHORITY=/home/minixp/.Xauthority
+
+__FIM_2d8a950f2a58def4_0__
+
+__INICIO_6272adf5b4c3313d__
+rules:      evdev
+model:      abnt2
+layout:     br
+
+__FIM_6272adf5b4c3313d_0__
+
+__INICIO_9f33ac5462f55ed3__
+
+__FIM_9f33ac5462f55ed3_0__
+
+__INICIO_3060a37f0b1629dd__
+4194316
+
+__FIM_3060a37f0b1629dd_0__
+
+__INICIO_f4b5a08d082edfac__
+
+__FIM_f4b5a08d082edfac_0__
+
+__INICIO_e190ccd2899ed3ab__
+
+__FIM_e190ccd2899ed3ab_0__
+
+__INICIO_6a78f9f577125c77__
+
+__FIM_6a78f9f577125c77_0__
+
+__INICIO_2ff15abe9a9c2d06__
+
+__FIM_2ff15abe9a9c2d06_0__
+
+__INICIO_f98c3a378dd6428c__
+1280 800
+
+__FIM_f98c3a378dd6428c_0__
+
+__INICIO_a7cd342ef8cee379__
+WINDOW=4194316
+X=84
+Y=124
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_a7cd342ef8cee379_0__
+
+__INICIO_29289dca238422ce__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_29289dca238422ce_0__
+
+__INICIO_a6774a66f950ec2b__
+
+__FIM_a6774a66f950ec2b_0__
+
+__INICIO_2ffcdf9206560498__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_2ffcdf9206560498_0__
+
+__INICIO_a9db3152fb659b56__
+
+__FIM_a9db3152fb659b56_0__
+
+__INICIO_e20a63186a1b5b76__
+
+__FIM_e20a63186a1b5b76_0__
+
+__INICIO_1cdcf3f0d5415a3d__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_1cdcf3f0d5415a3d_0__
+
+__INICIO_d6785cb9012e00de__
+
+__FIM_d6785cb9012e00de_0__
+
+__INICIO_4ca89db94256d5e4__
+              total        used        free      shared  buff/cache   available
+Mem:            485          42         357           8          87         422
+Swap:           256           0         256
+
+__FIM_4ca89db94256d5e4_0__
+
+__INICIO_9185fd750e093cdc__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% ██████��█��█��███                              8[0K7100% ���███████���█���███���█��█���█��█��██��████���█��████���█���████8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_9185fd750e093cdc_0__
+
+__INICIO_625bb5212d2b030e__
+
+__FIM_625bb5212d2b030e_0__
+
+__INICIO_10890cb53df4e0bf__
+ [1m[32m*[m status: started[K
+
+__FIM_10890cb53df4e0bf_0__
+
+__INICIO_8f64b744abab700b__
+ [1m[33m*[m WARNING: minixp-rede has already been started[K
+
+__FIM_8f64b744abab700b_0__
+
+__INICIO_4779b53ab629a762__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_4779b53ab629a762_0__
+>> diag: apk info -e py3-openssl py3-pyftpdlib 2>&1 || true
+py3-openssl
+py3-pyftpdlib
+__INICIO_67f4f7a89cafebd5__
+
+__FIM_67f4f7a89cafebd5_0__
+>> diag: ss -tlnp 2>/dev/null | grep -E "8443|2121" || netstat -tlnp 2>/dev/null | grep -E "8443|2121" || true
+
+__INICIO_8b6c7c27e19f14ff__
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2307 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_8b6c7c27e19f14ff_0__
+>> diag: pgrep -af servicos.py || true
+2184 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2307 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_c64b84cb043eade0__
+Terminated
+
+__FIM_c64b84cb043eade0_143__
+>> diag: nohup su minixp -s /bin/sh -c "python3 /usr/local/lib/minixp/servicos.py executar" > /tmp/executar.log 2>&1 & sleep 6; cat /tmp/executar.log 2>&1 || true; pkill -f "servicos.py executar" 2>/dev/null || true
+(falha ao executar)
+__INICIO_2d0ebf851ac0bfb7__
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+
+__FIM_2d0ebf851ac0bfb7_0__
+>> diag: tail -40 /var/log/minixp-rede-erros.log 2>&1 || true
+tail: can't open '/var/log/minixp-rede-erros.log': No such file or directory
+tail: no files
+__INICIO_0e7d71d7e282e9c7__
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+
+__FIM_0e7d71d7e282e9c7_0__
+>> diag: tail -40 /var/log/minixp-rede.log 2>&1 || true
+tail: can't open '/var/log/minixp-rede.log': No such file or directory
+tail: no files
+__INICIO_5446cb1ab131b124__
+total 12
+drwx------    3 minixp   minixp        4096 Dec 23 06:12 [1;34m.[m
+drwxr-x---    5 minixp   minixp        4096 Dec 23 06:12 [1;34m..[m
+drwx------    2 minixp   minixp        4096 Dec 23 06:12 [1;34mnova-identidade[m
+-rw-------    1 minixp   minixp           0 Dec 23 06:12 [0;0mtrava[m
+
+__FIM_5446cb1ab131b124_0__
+>> diag: ls -la /var/lib/minixp/.servicos 2>&1 || true
+total 12
+drwx------    3 minixp   minixp        4096 Dec 23 06:12 [1;34m.[m
+drwxr-x---    5 minixp   minixp        4096 Dec 23 06:12 [1;34m..[m
+drwx------    2 minixp   minixp        4096 Dec 23 06:12 [1;34mnova-identidade[m
+-rw-------    1 minixp   minixp           0 Dec 23 06:12 [0;0mtrava[m
+__INICIO_891f396ac3323d61__
