@@ -87,22 +87,27 @@ mount "$root_part" "$montagem"
 # sessão live; detectamos o ponto e bind-mountamos no chroot.
 iso_ponto=$(awk '$3 == "iso9660" {print $2}' /proc/mounts | head -1)
 [ -n "$iso_ponto" ] || iso_ponto=$(awk '$3 == "squashfs" {print $2}' /proc/mounts | head -1)
+# Fallback para caminhos comuns do Alpine live.
+for candidato in /media/cdrom /lib/live/mount /media/sr0; do
+    [ -n "$iso_ponto" ] || { [ -d "$candidato/apks" ] && iso_ponto="$candidato"; }
+done
+echo "Repo local do ISO: ${iso_ponto:-NÃO ENCONTRADO}"
 mkdir -p "$montagem"/{proc,sys,dev,media/cdrom}
 mount -t proc proc "$montagem"/proc
 mount -t sysfs sys "$montagem"/sys
 mount -t devtmpfs dev "$montagem"/dev 2>/dev/null || true
 if [ -n "$iso_ponto" ] && [ -d "$iso_ponto/apks" ]; then
     mount --bind "$iso_ponto" "$montagem"/media/cdrom
+    echo "Repo CD-ROM montado no chroot."
+else
+    echo 'AVISO: repo local do ISO não encontrado; sem pacotes a adicionar.' >&2
 fi
 chroot "$montagem" /bin/sh -c '
     set -eu
-    # Repo local do CD-ROM primeiro; rede só para o que faltar.
-    echo "file:///media/cdrom/apks" >> /etc/apk/repositories
-    for repositorio in main community; do
-        url="https://dl-cdn.alpinelinux.org/alpine/v3.23/$repositorio"
-        grep -Fxq "$url" /etc/apk/repositories || printf "%s\n" "$url" >> /etc/apk/repositories
-    done
-    apk update
+    # Apenas o repo local do CD-ROM: o ISO contém todos os APKs e a rede
+    # do VM é instável para fetch de ~900 MB. Nenhum repositório de rede.
+    printf "file:///media/cdrom/apks\n" > /etc/apk/repositories
+    apk update --no-network
     apk add --no-network \
         xorg-server xinit xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
         icewm xterm font-dejavu setxkbmap xkeyboard-config dbus lightdm \
