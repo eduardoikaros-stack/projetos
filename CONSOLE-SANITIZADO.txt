@@ -1,0 +1,250 @@
+HEIGHT=264
+SCREEN=0
+
+__FIM_2eddd427066cb7a8_0__
+
+__INICIO_4a72c3cb0349272e__
+X=640
+Y=400
+SCREEN=0
+WINDOW=91
+
+__FIM_4a72c3cb0349272e_0__
+
+__INICIO_05711d9e645016a2__
+
+__FIM_05711d9e645016a2_0__
+
+__INICIO_6897cc6a498a8ac4__
+WINDOW=4194316
+X=288
+Y=228
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_6897cc6a498a8ac4_0__
+
+__INICIO_420bbb9300254fb8__
+
+__FIM_420bbb9300254fb8_0__
+
+__INICIO_eb2fcd5041d0841a__
+
+__FIM_eb2fcd5041d0841a_0__
+
+__INICIO_8698bf232c59c695__
+WINDOW=4194316
+X=158
+Y=193
+WIDTH=484
+HEIGHT=264
+SCREEN=0
+
+__FIM_8698bf232c59c695_0__
+
+__INICIO_b6629b8144720aa8__
+
+__FIM_b6629b8144720aa8_0__
+
+__INICIO_2a1131136edc90ab__
+              total        used        free      shared  buff/cache   available
+Mem:            485          40         358           8          87         424
+Swap:           256           0         256
+
+__FIM_2a1131136edc90ab_0__
+
+__INICIO_22eada7e19ebc683__
+7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K7[fetch https://dl-cdn.alpinelinux.org/alpine...]8[0K(1/1) Installing tree (2.2.1-r0)
+7  0%                                             8[0K7 32% █████��██���██��██                              8[0K7100% ████���███████���█���██���█���██��█���█���██████��█��█��█���█���█���8[0KExecuting busybox-1.37.0-r34.trigger
+7[syncing disks...]8[0KOK: 260.0 MiB in 253 packages
+
+__FIM_22eada7e19ebc683_0__
+
+__INICIO_9237592a17998b02__
+
+__FIM_9237592a17998b02_0__
+
+__INICIO_15515f6920322b9b__
+py3-openssl
+py3-pyftpdlib
+
+__FIM_15515f6920322b9b_0__
+>> diag apk: py3-openssl
+py3-pyftpdlib
+__INICIO_aa93083af0f9d76e__
+HTTPS LAN: https://IP-DA-MAQUINA:8443/ (somente leitura)
+FTPS explícito: IP-DA-MAQUINA:2121; TLS obrigatório; pasta FTP com escrita.
+Usuário: minixp
+Senha local: [REDACTED]
+SHA256 do certificado: c1b987a47b86d3476bed15771fe094d9be68a63d88776294c96ac2e0d92373f1
+Confira o certificado por canal confi��vel. Não exponha estes servi��os na Internet.
+
+__FIM_aa93083af0f9d76e_0__
+
+__INICIO_819011b6bcb5786a__
+ [1m[32m*[m Stopping minixp-rede[K ...
+ [ ok ]
+
+__FIM_819011b6bcb5786a_0__
+
+__INICIO_33cad7a25ae6b9b2__
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+rc_executar=0
+
+__FIM_33cad7a25ae6b9b2_0__
+>> EXECUTAR foreground:
+{"estado": "ESCUTANDO_NAO_PROVA_CONECTIVIDADE_EXTERNA", "https_porta": 8443, "ftps_porta": 2121}
+rc_executar=0
+__INICIO_a085c86d6a11a127__
+ [1m[32m*[m Starting minixp-rede[K ...
+ [ ok ]
+
+__FIM_a085c86d6a11a127_0__
+
+__INICIO_ac7e030e6aa3afe0__
+
+__FIM_ac7e030e6aa3afe0_0__
+
+__INICIO_de0d1e584ebc1a5c__
+
+__FIM_de0d1e584ebc1a5c_0__
+
+__INICIO_457fb56485856596__
+
+__FIM_457fb56485856596_0__
+
+__INICIO_35964534adc78e9c__
+
+__FIM_35964534adc78e9c_0__
+
+__INICIO_b5e0dfe700426e51__
+
+__FIM_b5e0dfe700426e51_0__
+
+__INICIO_72d648508083531e__
+
+__FIM_72d648508083531e_0__
+
+__INICIO_fa2543eab8b1e9eb__
+
+__FIM_fa2543eab8b1e9eb_0__
+
+__INICIO_7f065e2d81d7aeba__
+
+__FIM_7f065e2d81d7aeba_0__
+
+__INICIO_3d7f1a4c3d1b7552__
+
+__FIM_3d7f1a4c3d1b7552_0__
+
+__INICIO_33b6b549040d0587__
+
+__FIM_33b6b549040d0587_0__
+
+__INICIO_2588797d05f0570e__
+
+__FIM_2588797d05f0570e_0__
+
+__INICIO_c391b25ad08d1412__
+
+__FIM_c391b25ad08d1412_0__
+
+__INICIO_0c651fa87e553177__
+
+__FIM_0c651fa87e553177_0__
+
+__INICIO_c6170e97710a6e5f__
+
+__FIM_c6170e97710a6e5f_0__
+
+__INICIO_b6684792196e85b2__
+
+__FIM_b6684792196e85b2_0__
+
+__INICIO_6c3f92e25c4cb75d__
+
+__FIM_6c3f92e25c4cb75d_0__
+
+__INICIO_d5c3890460a381e1__
+
+__FIM_d5c3890460a381e1_0__
+
+__INICIO_386dedd694d624d3__
+
+__FIM_386dedd694d624d3_0__
+
+__INICIO_805d8ce8ade11934__
+
+__FIM_805d8ce8ade11934_0__
+
+__INICIO_c6c11246027f4487__
+
+__FIM_c6c11246027f4487_0__
+
+__INICIO_037ab4195b0506d0__
+
+__FIM_037ab4195b0506d0_0__
+
+__INICIO_b6cc61059e14fe0e__
+
+__FIM_b6cc61059e14fe0e_0__
+
+__INICIO_859b32889040e5c2__
+
+__FIM_859b32889040e5c2_0__
+
+__INICIO_22d2bd63c2edb0c5__
+
+__FIM_22d2bd63c2edb0c5_0__
+
+__INICIO_bf014737c981f0aa__
+
+__FIM_bf014737c981f0aa_0__
+>> portas minixp-rede:
+
+__INICIO_dff8b940ff5bce7b__
+2343 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2424 /bin/sh -ec pgrep -af servicos.py || true
+
+__FIM_dff8b940ff5bce7b_0__
+>> diag servicos:
+2343 supervise-daemon minixp-rede --start --chdir /var/lib/minixp --stdout /var/log/minixp-rede.log --stderr /var/log/minixp-rede-erros.log --respawn-delay 5 --respawn-max 0 --respawn-period 1800 --user minixp minixp /usr/bin/python3 -- /usr/local/lib/minixp/servicos.py executar
+2424 /bin/sh -ec pgrep -af servicos.py || true
+__INICIO_b8a982eb925cea5b__
+{"usuario": "minixp", "senha": "[REDACTED]"}
+
+__FIM_b8a982eb925cea5b_0__
+
+__INICIO_f95418c0d0ceebdc__
+-----BEGIN CERTIFICATE-----
+MIIEPDCCAqSgAwIBAgIUaDg4syNF4kzTEGmKevlmGDyJLJswDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNbWluaXhwLW5hdGl2bzAeFw0yNjEyMjMwODAyMzBaFw0z
+NjEyMjAwODAyMzBaMBgxFjAUBgNVBAMMDW1pbml4cC1uYXRpdm8wggGiMA0GCSqG
+SIb3DQEBAQUAA4IBjwAwggGKAoIBgQDn7K+/WX7+gISEEeMEHH7trirdYySR8LRD
+BKavyK84riBZo5JmYvrwFfwFgw99CaVMc7JztvP3bzJkU74VpAIS/KMPIVBzt0lw
+1XNI4nrnxc2yBrSeo8z+q0EHZDivvfTp5ayY8fDRJff0rSmD/dgFOmZkpBYQESnm
+NUdJIan3PFuBLTntF+oWNjfd40reWitqc26K2H1VpCi88leRz5aVU0e0p3IH9O4b
+3eMVj59G95XQnEESCkau9tGeu3nDJl6t4/Mhv4N5YHedl53zNLMvY8ugMj98lml4
+ilLUHouKtirzapEDmH4PAMpdC7f2I9hY59liYf0QOdGKZTabjBO/W0GcfQzYmNOe
+reysEoSyMWObFBmRwL7IZk2kVYPP2CM78+IWg+Yh4v4/e3Y8vyC86MFMdeQg4gP2
+84zH2bEefkyb1pf+fFnj6lvfAQU1R2naKA6s8EodrL0KkT/gLLwL4lSxJNTzb5tu
+4Sy7RPBMBTHELPgv6KyfgJf5OAV45G8CAwEAAaN+MHwwHQYDVR0OBBYEFK6Vn09S
+pXtq5USpPhe3vF91B78uMB8GA1UdIwQYMBaAFK6Vn09SpXtq5USpPhe3vF91B78u
+MA8GA1UdEwEB/wQFMAMBAf8wKQYDVR0RBCIwIIINbWluaXhwLW5hdGl2b4IJbG9j
+YWxob3N0hwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBgQArj3+cuOxmcVnRaaJ0y4Gw
+IGx7uLtN9+nFQSqLHgPVt/CITMQzuVCx+Rotvbc9fRhY8UiZ776OPoE6r/ZW1LE+
+BMy6vdOyJpUC8Ey634hwkPSsFgYO4WkBBgBIwbncJS/pAfbo3prwtrKiC/oXWLC9
+NgyW70kDyJ8EQWHv+xIvvwfpwCtgFxSsKW//YK2jawEaRx9hJcGSjfHDZ28/NJmV
+CrmxOO0Zb61uzuQftFdam9p0T9ygxrXkkwR5wr1KuQ7+87i1Y/rJBMx57pvzEjI2
+ZgCny/A1lNgvBadah3d+6M3gZwoEasteltqpAgaUYnRtnNjGGTnU2WvZWEg0sncy
+ans/J3pObczd4/JWTus45QG/DFcLXQUeNN22SGi3AXPKjt3ewYYRIZKl7L2hN7bi
+L3ADI5yUEDHprtXstSfqD6WwHBy+N2Kyic7Z5ygXACkLgV3DU9bd4sRO6ja3KnKi
+C9WfhralG2zfDxhevQVLAaKyvJyFRj83u8Bf5lPTdJE=
+-----END CERTIFICATE-----
+
+__FIM_f95418c0d0ceebdc_0__
+
+__INICIO_b1840809cf20cc7d__
+
+__FIM_b1840809cf20cc7d_0__
