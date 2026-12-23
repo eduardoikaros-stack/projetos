@@ -10,7 +10,7 @@ PACKAGES = (
     'xorg-server', 'xinit', 'xf86-input-libinput', 'xf86-video-vesa',
     'xf86-video-fbdev', 'icewm', 'xterm', 'font-dejavu', 'setxkbmap',
     'xkeyboard-config', 'dbus', 'lightdm', 'lightdm-gtk-greeter', 'python3',
-    'eudev', 'alpine-conf', 'py3-pyftpdlib', 'openssl',
+    'eudev', 'alpine-conf', 'py3-pyftpdlib', 'py3-openssl', 'openssl',
     # O setup-disk com bootloader syslinux precisa desses no repo local
     # da ISO, senão falha com "unable to select packages".
     'syslinux', 'util-linux',
