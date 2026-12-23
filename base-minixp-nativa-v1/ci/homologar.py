@@ -297,6 +297,28 @@ def network(vm, directory):
     if 'running' not in status:
         vm.cmd('rc-service minixp-rede start', timeout=60)
         time.sleep(2)
+    # Diagnóstico: o serviço pode estar 'started' mas o acesso.json não
+    # existir (prepare do servicos.py falhando). Executa acesso manual
+    # para capturar o erro real.
+    try:
+        diag = vm.cmd("su minixp -s /bin/sh -c 'python3 /usr/local/lib/minixp/servicos.py acesso'",
+                      timeout=60)
+        vm.console.append('>> diag servicos.py acesso:\n' + diag)
+    except RuntimeError as exc:
+        vm.console.append('>> diag servicos.py acesso FALHOU:\n' + str(exc))
+        try:
+            vm.console.append('>> minixp-rede-erros.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede-erros.log 2>&1 || true'))
+        except RuntimeError:
+            pass
+        try:
+            vm.console.append('>> minixp-rede.log:\n' + vm.cmd('tail -40 /var/log/minixp-rede.log 2>&1 || true'))
+        except RuntimeError:
+            pass
+        try:
+            vm.console.append('>> ls .servicos:\n' + vm.cmd('ls -la /var/lib/minixp/.servicos 2>&1 || true'))
+        except RuntimeError:
+            pass
+    time.sleep(1)
     text = vm.cmd('cat /var/lib/minixp/.servicos/acesso.json')
     identity = json.loads(re.search(r'\{[^\r\n]+\}', text).group())
     vm.redactions.append(identity['senha'])
