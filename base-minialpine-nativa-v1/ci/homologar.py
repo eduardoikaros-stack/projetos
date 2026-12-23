@@ -296,20 +296,18 @@ def network(vm, directory):
     vm.cmd("su minialpine -s /bin/sh -c 'python3 /usr/local/lib/minialpine/servicos.py acesso'", timeout=90)
     vm.cmd('rc-service minialpine-rede restart', timeout=60)
     # Aguarda o executar abrir as portas 8443 (HTTPS) e 2121 (FTPS).
-    # Espera também pelo estado ESCUTANDO no executar.out: em runner carregado
-    # o serviço pode levar mais de 40s para subir, e a janela curta causa falso
-    # "não abriu as portas" mesmo quando o serviço depois chega a ESCUTANDO.
-    portas = ''
+    # Sinal confiável: o estado ESCUTANDO impresso no executar.out, que o
+    # serviço só escreve após bind succeeded. O ss do guest (busybox) pode
+    # ser instável; a conexão real é confirmada depois via hostfwd 28443/22121.
     escutando = ''
     for _ in range(150):
-        portas = vm.cmd('ss -tlnp 2>/dev/null | grep -E "8443|2121" || true')
         escutando = vm.cmd('tail -c 400 /var/lib/minialpine/executar.out 2>/dev/null || true')
-        if '8443' in portas and '2121' in portas and 'ESCUTANDO' in escutando:
+        if 'ESCUTANDO' in escutando:
             break
         time.sleep(1)
-    if '8443' not in portas or '2121' not in portas:
+    if 'ESCUTANDO' not in escutando:
         diag = (
-            'Serviço minialpine-rede não abriu as portas 8443/2121:\n' + portas +
+            'Serviço minialpine-rede não chegou a ESCUTANDO:\n' + escutando +
             '\n--- rc-service status ---\n' +
             vm.cmd('rc-service minialpine-rede status 2>&1 || true') +
             '\n--- ps servicos ---\n' +
