@@ -122,8 +122,8 @@ jobs:
           git -C "$diag" config user.name "minixp-ci"
           git -C "$diag" add -A
           git -C "$diag" commit -q -m "diagnostico run ${GITHUB_RUN_ID}"
-          git -C "$diag" push -q -u "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-diagnostico 2>&1 | tail -3
-          echo "::notice title=Diagnostico::branch ci-diagnostico atualizado com o JSON e logs de falha"
+          git -C "$diag" push -q -u "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:ci-diag-${GITHUB_RUN_ID}" 2>&1 | tail -3
+          echo "::notice title=Diagnostico::branch ci-diag-${GITHUB_RUN_ID} com o JSON e logs de falha"
       - name: Upload diagnostico pequeno
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
